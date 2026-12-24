@@ -1,0 +1,6 @@
+* text=auto
+# 해시를 비교하는 파일이다. Windows에서 줄바꿈이 바뀌면 data.lock.json과 달라진다
+*.sql text eol=lf
+contracts/*.json text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf

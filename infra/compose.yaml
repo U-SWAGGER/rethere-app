@@ -1,0 +1,20 @@
+# 개발용 DB. 저장소 맨 위에서 실행한다: docker compose --env-file .env -f infra/compose.yaml up -d
+# 버전 18은 제안이다 (docs/15-개발환경과DB설계.md)
+name: rethere
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?.env를 만든다}
+      POSTGRES_USER: ${POSTGRES_USER:?.env를 만든다}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env에 비밀번호를 적는다}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      retries: 10
+volumes:
+  db:

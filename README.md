@@ -1,0 +1,45 @@
+# Re:There
+
+**Re:There("다시 그곳에")** 는 예전 드라마와 영화의 촬영지를 찾아, 그때의 장면과 지금의 모습을 이어 주는 서비스다. 이 저장소에는 서비스의 코드와 문서를 둔다.
+
+**지금은 문서와 개발용 DB만 있다.** 백엔드와 프론트엔드는 아직 없다. 자세한 상태는 [HANDOFF.md](HANDOFF.md)에 있다.
+
+## 구조
+
+| 위치 | 내용 | 지금 |
+| --- | --- | --- |
+| `backend/` | Spring Boot. Flyway 파일도 여기에 둔다 | 아직 없음 |
+| `frontend/` | React + Vite | 아직 없음 |
+| `infra/` | 개발용 DB, 나중에 배포 설정 | DB만 있음 |
+| `contracts/` | 초기 데이터를 받는 약속, 표 초안 | 있음 |
+| `docs/` | 기획과 설계 | 있음 |
+
+## 개발용 DB 켜기
+
+Docker가 필요하다. 저장소 맨 위에서 실행한다.
+
+```bash
+cp .env.example .env      # 비밀번호를 채운다
+docker compose --env-file .env -f infra/compose.yaml up -d --wait
+docker compose --env-file .env -f infra/compose.yaml down      # 끄기. 데이터는 남는다
+```
+
+## 문서
+
+번호가 이어지지 않는 것은 데이터 문서가 `rethere-dataset`에 있어서다. 다른 문서에서 말하는 "데이터 저장소"가 그곳이다.
+
+| 문서 | 언제 보나 |
+| --- | --- |
+| [CLAUDE.md](CLAUDE.md) | 시작할 때. 꼭 지킬 규칙. AI 도구도 이 파일을 읽는다 |
+| [01 서비스 기획서](docs/01-서비스기획서.md) | 컨셉, 기능 비교, 로드맵, 위험과 정책 |
+| [02 팀 검토 질문지](docs/02-팀검토질문지.md) | **기능을 만들기 전에.** 기능마다 팀이 정한 내용 |
+| [03 방문 리뷰 양식](docs/03-방문리뷰양식.md) | 리뷰 화면을 만들 때 |
+| [04 데이터 구조](docs/04-데이터구조.md) | 표와 규칙 |
+| [05 백로그](docs/05-백로그.md) | 만들지 않기로 한 기능 |
+| [11 화면 데이터 계약](docs/11-화면데이터계약.md) | API와 화면에 무엇을 내보낼지 |
+| [15 개발 환경과 DB 설계](docs/15-개발환경과DB설계.md) | 스택, Flyway, 정할 것, 일 나누기 |
+| [contracts](contracts/README.md) | 초기 데이터를 받을 때 |
+
+## 데이터 버전
+
+받은 데이터가 아직 없다. 받으면 `contracts/data.lock.json`에 버전이 적힌다.
