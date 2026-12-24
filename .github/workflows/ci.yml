@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   backend:
-    name: 백엔드 시험
+    name: backend test
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -24,7 +24,7 @@ jobs:
       # 시험이 빈 PostgreSQL 18을 스스로 띄운다 (Testcontainers). 비밀번호나 .env가 필요 없다
       - run: ./gradlew build
   frontend:
-    name: 프론트엔드 빌드
+    name: frontend build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
