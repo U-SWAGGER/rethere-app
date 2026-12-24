@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: rethere
+  config:
+    # 저장소 맨 위의 .env를 읽는다. backend/에서 켜도, 저장소 맨 위에서 켜도 찾는다
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  datasource:
+    # infra/compose.yaml의 개발용 DB. 배포할 때는 SPRING_DATASOURCE_URL 환경 변수로 바꾼다
+    url: jdbc:postgresql://localhost:${DB_PORT:5432}/${POSTGRES_DB:rethere}
+    username: ${POSTGRES_USER:rethere}
+    password: ${POSTGRES_PASSWORD:}
+  jpa:
+    # 표는 Flyway로만 바꾼다. JPA는 표와 코드가 맞는지 확인만 한다
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false

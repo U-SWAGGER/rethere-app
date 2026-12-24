@@ -2,13 +2,13 @@
 
 초기 데이터는 데이터 저장소에서 만들어 파일로 받는다. 이 저장소의 CI와 서버는 데이터 저장소에 접근하지 않는다. 여기 있는 파일만으로 개발하고 시험할 수 있어야 한다. 표시가 없는 것은 [제안]이다.
 
-**지금 상태: 받은 데이터가 없다.** `schema.draft.sql`은 표 7개의 초안이다. 팀이 `V1`을 정하기 전이라 Flyway 폴더에 넣지 않는다.
+**지금 상태: 받은 데이터가 없다.** `V1__schema.sql`은 이 저장소에서 만들었다. `schema.draft.sql`에 위치 공개 칸([15 문서](../docs/15-개발환경과DB설계.md) 3장)을 더한 것이고, 초안은 이제 쓰지 않는다. **데이터 저장소의 표 설정에는 이 칸이 아직 없다. 같게 바꾼 뒤에 `V2`를 받는다.**
 
 ## 받는 파일
 
 | 받는 파일 | 둘 곳 | 내용 |
 | --- | --- | --- |
-| `schema.sql` | `backend/src/main/resources/db/migration/V1__schema.sql` | 표 7개. 처음 한 번만 받는다. 그 뒤로는 Flyway가 기준이다 |
+| `schema.sql` | 두지 않는다. `V1__schema.sql`과 표가 같은지 비교만 한다 | 표 7개. 기준은 Flyway다 |
 | `seed.sql` | 같은 폴더의 `V2__seed.sql` | 화면에 나올 수 있는 데이터만 있다 |
 | `public_view.json` | `contracts/public_view.json` | API가 돌려줘야 하는 값. 규칙은 [11 문서](../docs/11-화면데이터계약.md) |
 | `data.lock.json` | `contracts/data.lock.json` | 버전과 위 세 파일의 SHA-256, 표마다 줄 수 |
