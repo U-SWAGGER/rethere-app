@@ -2,13 +2,13 @@
 
 **Re:There("다시 그곳에")** 는 예전 드라마와 영화의 촬영지를 찾아, 그때의 장면과 지금의 모습을 이어 주는 서비스다. 이 저장소에는 서비스의 코드와 문서를 둔다.
 
-**지금은 문서와 개발용 DB만 있다.** 백엔드와 프론트엔드는 아직 없다. 자세한 상태는 [HANDOFF.md](HANDOFF.md)에 있다.
+**지금은 문서, 개발용 DB, 백엔드 뼈대가 있다.** 기능은 없고 프론트엔드도 아직 없다. 자세한 상태는 [HANDOFF.md](HANDOFF.md)에 있다.
 
 ## 구조
 
 | 위치 | 내용 | 지금 |
 | --- | --- | --- |
-| `backend/` | Spring Boot. Flyway 파일도 여기에 둔다 | 아직 없음 |
+| `backend/` | Spring Boot. Flyway 파일도 여기에 둔다 | 뼈대와 `V1`만 있음 |
 | `frontend/` | React + Vite | 아직 없음 |
 | `infra/` | 개발용 DB, 나중에 배포 설정 | DB만 있음 |
 | `contracts/` | 초기 데이터를 받는 약속, 표 초안 | 있음 |
@@ -22,6 +22,16 @@ Docker가 필요하다. 저장소 맨 위에서 실행한다.
 cp .env.example .env      # 비밀번호를 채운다
 docker compose --env-file .env -f infra/compose.yaml up -d --wait
 docker compose --env-file .env -f infra/compose.yaml down      # 끄기. 데이터는 남는다
+```
+
+## 백엔드 켜기
+
+Java 21이 필요하다. 개발용 DB를 먼저 켠다. DB 이름과 비밀번호는 저장소 맨 위의 `.env`에서 읽는다.
+
+```bash
+cd backend
+./gradlew bootRun      # http://localhost:8080/actuator/health 에 "status":"UP"이 보이면 켜진 것이다
+./gradlew test         # 시험. Docker가 켜져 있어야 한다. 개발용 DB는 쓰지 않는다
 ```
 
 ## 문서
