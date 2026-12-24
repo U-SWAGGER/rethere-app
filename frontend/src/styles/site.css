@@ -1,0 +1,114 @@
+/* rethere-design(커밋 0d817df)의 src/styles/site.css에서 색, 글꼴, 머리말, 꼬리말, 버튼에 필요한 줄만 그대로 옮겼다.
+   나머지 화면의 규칙은 그 화면을 만들 때 옮긴다. */
+
+:root { color-scheme: light; }
+body { margin: 0; background: #f2efe6; }
+.rs {
+  --ink: #24251f;
+  --ink-2: #45463f;
+  --muted: #77776d;
+  --paper: #f5f2e9;
+  --sheet: #fffdf7;
+  --linen: #eae5d9;
+  --line: #d4cec1;
+  --line-dark: #9e988b;
+  --red: #db5038;
+  --red-dark: #ad3629;
+  --green: #42664e;
+  --amber: #9b6d34;
+  --shadow: 0 18px 44px rgba(39, 36, 28, .09);
+  --serif: 'Noto Serif KR', 'Nanum Myeongjo', serif;
+  container: rs / inline-size;
+  position: relative;
+  min-height: 100vh;
+  overflow: clip;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif;
+  font-size: 16px;
+  line-height: 1.62;
+  letter-spacing: -.02em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+.rs *, .rs *::before, .rs *::after { box-sizing: border-box; }
+.rs h1, .rs h2, .rs h3, .rs p, .rs ul, .rs ol, .rs dl, .rs dd, .rs figure { margin: 0; padding: 0; }
+.rs ul, .rs ol { list-style: none; }
+.rs button, .rs input, .rs select, .rs textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+.rs button { cursor: pointer; }
+.rs svg { display: block; flex: none; }
+.rs a { color: inherit; }
+.rs :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.rs main { position: relative; }
+.rs main::before { content: ''; position: absolute; z-index: 2; top: 0; left: max(0px, calc((100% - 1440px)/2)); width: 42px; height: 4px; background: var(--red); }
+.wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 64px; }
+.h1, .rs h1 { font: 500 clamp(36px, 4vw, 58px)/1.18 var(--serif); letter-spacing: -.075em; text-wrap: balance; }
+.h2, .rs h2 { font: 500 clamp(23px, 2.3vw, 32px)/1.35 var(--serif); letter-spacing: -.055em; }
+.h3, .rs h3 { font-size: 18px; font-weight: 650; line-height: 1.45; letter-spacing: -.035em; }
+.sub, .cap { color: var(--muted); }
+.cap { font-size: 13px; line-height: 1.55; }
+
+/* 머리말 */
+.hdr { position: sticky; z-index: 30; top: 0; background: rgba(245,242,233,.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(14px); }
+.hdr .wrap { height: 82px; display: flex; align-items: center; gap: 34px; }
+.logo { position: relative; color: var(--ink); font: 700 25px/1 'Playfair Display', Georgia, serif; letter-spacing: -.06em; text-decoration: none; white-space: nowrap; }
+.logo::after { content: '↙'; display: inline-block; margin-left: 5px; color: var(--red); font: 700 19px/1 Pretendard, sans-serif; transform: translateY(-4px); }
+.nav { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.nav a { position: relative; min-height: 42px; padding: 0 12px; border-radius: 0; color: var(--ink-2); font-size: 14px; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.nav a::before { content: '—'; color: var(--line-dark); font-size: 10px; }
+.nav a:hover, .nav a[aria-current='page'], .nav a[aria-current='true'] { color: var(--red); background: transparent; }
+.nav a[aria-current='page']::after, .nav a[aria-current='true']::after { content: ''; position: absolute; bottom: -20px; left: 12px; right: 12px; height: 2px; background: var(--red); }
+.hdr-r { display: flex; align-items: center; gap: 8px; }
+.hs { width: 44px; height: 44px; padding: 0; border: 0; color: var(--ink); text-decoration: none; display: flex; align-items: center; justify-content: center; }
+.lgn { min-height: 40px !important; padding: 0 13px !important; box-shadow: none !important; }
+.burger { display: none !important; }
+.mnav { padding: 8px 22px 22px; border-top: 1px solid var(--line); background: var(--paper); }
+.mnav a { min-height: 52px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; display: flex; align-items: center; }
+
+/* 버튼 */
+.btn { min-height: 46px; padding: 0 17px; border: 1px solid var(--line-dark); border-radius: 2px; background: transparent; font-size: 14px; font-weight: 650; line-height: 1.25; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 9px; transition: .18s ease; }
+.btn.pri, .pri { border-color: var(--ink); background: var(--ink); color: var(--sheet) !important; }
+.btn.pri:hover, .pri:hover { border-color: var(--red); background: var(--red); }
+.btn.sec2, .sec2 { border-color: var(--line-dark); background: transparent; color: var(--ink) !important; }
+.btn.sec2:hover, .sec2:hover { border-color: var(--red); background: rgba(219,80,56,.05); }
+.ib, .sv { width: 42px; height: 42px; padding: 0; border: 1px solid transparent; border-radius: 0; background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+.ib:hover, .sv:hover { border-color: var(--line); background: var(--sheet); }
+
+/* 꼬리말 */
+.ftr { margin-top:90px; border-top:1px solid var(--line); background:var(--paper); color:var(--muted); }
+.ftr .wrap { padding-top:24px; padding-bottom:30px; }
+.ftr .in { padding-top:17px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; gap:6px 20px; }
+.ftr .in nav { margin-left:auto; }
+.ftr .logo { font-size:19px; }
+.ftr nav { display:flex; flex-wrap:wrap; gap:0 17px; }
+.ftr nav a { min-height:38px; color:var(--ink-2); font-size:12px; text-decoration:none; display:flex; align-items:center; }
+.ftr nav a:hover { color:var(--red); }
+
+/* 화면 폭. 창이 아니라 .rs의 폭을 본다 */
+@container rs (max-width:1100px) {
+  .wrap { padding-inline:38px; }
+}
+@container rs (max-width:820px) {
+  .wrap { padding-inline:26px; }
+  .hdr .wrap { gap:18px; }
+  .nav { gap:0; }
+  .nav a { padding-inline:8px; }
+}
+@container rs (max-width:600px) {
+  .wrap { padding-inline:18px; }
+  .hdr .wrap { height:64px; gap:4px; }
+  .logo { font-size:21px; }
+  .nav, .lgn { display:none !important; }
+  .hdr-r { margin-left:auto; gap:0; }
+  .burger { display:inline-flex !important; }
+  .hdr .hs { display:none; }
+  .mnav { padding-inline:18px; }
+  .h1 { font-size:36px; }
+  .h2 { font-size:24px; }
+  .ftr { margin-top:60px; }
+  .ftr .wrap { padding-top:21px; }
+  .ftr .in { display:block; }
+  .ftr .in nav { margin:8px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .rs *, .rs *::before, .rs *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
