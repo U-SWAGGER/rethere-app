@@ -11,9 +11,10 @@
 | 초기 표 (`V1__schema.sql`) | 위치 공개 칸까지 넣었다 | Spring Boot 4.2.1로 빈 PostgreSQL 18에 넣는 시험이 통과한다 |
 | 프론트엔드 (`frontend/`) | 머리말, 꼬리말, 로그인 창, 가입 화면(`/join`)이 있다. 나머지는 빈 화면이다 | 데모와 세 가지 폭에서 머리말과 꼬리말의 위치, 스타일을 비교했다 |
 | 개발용 DB (`infra/compose.yaml`) | 켜진다 | PC에서 PostgreSQL 18로 켜 봤다 |
+| 배포용 구성 (`infra/compose.deploy.yaml`) | PC에서 켜진다. 서버에는 올리지 않았다. 켜는 방법과 올리는 순서는 [infra](infra/README.md)에 있다 | `bash infra/smoke.sh`가 통과한다 |
 | 표 초안 (`contracts/schema.draft.sql`) | `V1`로 대신했다. 이제 쓰지 않는다 | - |
 | 초기 데이터 | **받지 않았다** | 데이터 저장소에서 좌표 두 곳의 검수를 기다린다 |
-| CI (`.github/workflows/ci.yml`) | 백엔드 시험, 프론트엔드 빌드. `main`과 `develop`의 PR과 병합 뒤에 돈다 | GitHub에서 통과했다 |
+| CI (`.github/workflows/ci.yml`) | 백엔드 시험, 프론트엔드 빌드, 배포용 구성 확인(필수 아님). `main`과 `develop`의 PR과 병합 뒤에 돈다 | GitHub에서 통과했다 |
 | 브랜치 | `develop`이 기본 브랜치다. `main`과 `develop`에 보호 규칙이 있다 ([16 문서](docs/16-Git협업규칙.md)) | GitHub API로 적용된 규칙을 조회했다 |
 | AWS | **없다** | - |
 
