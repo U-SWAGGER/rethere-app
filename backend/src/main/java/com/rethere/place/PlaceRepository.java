@@ -1,6 +1,5 @@
 package com.rethere.place;
 
-import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -15,8 +14,6 @@ public interface PlaceRepository extends Repository<Place, Integer> {
         String getAccess();
 
         String getBusiness();
-
-        LocalDate getLastCheckedOn();
     }
 
     interface SceneRow {
@@ -34,7 +31,12 @@ public interface PlaceRepository extends Repository<Place, Integer> {
             + " WHERE p.id = :placeId AND p.visible AND a.visible ORDER BY w.yearlyViews DESC NULLS LAST, w.id")
     List<Appearance> findAppearances(Integer placeId);
 
-    @Query(nativeQuery = true, value = "SELECT existence, access, business, last_checked_on FROM place_status"
+    /** 이 작품을 찍은 곳. 숨긴 장소와 숨긴 촬영 사실은 없다. */
+    @Query("SELECT a FROM Appearance a JOIN FETCH a.work w JOIN FETCH a.place p"
+            + " WHERE w.id = :workId AND p.visible AND a.visible ORDER BY a.id")
+    List<Appearance> findPlacesOf(Integer workId);
+
+    @Query(nativeQuery = true, value = "SELECT existence, access, business FROM place_status"
             + " WHERE place_id = :placeId")
     Optional<StatusRow> findStatus(Integer placeId);
 

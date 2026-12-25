@@ -74,7 +74,7 @@ class PlaceDetailTest {
 
         assertThat(body).doesNotContain("금지", "3.25", "4.25", "2026-05-01", "2026-04", "example.com");
         Map<String, Object> json = JsonPath.read(body, "$");
-        assertThat(json).containsOnlyKeys("id", "name", "type", "notice", "address", "addressOld", "gone", "addable",
+        assertThat(json).containsOnlyKeys("id", "name", "type", "notice", "address", "addressOld", "gone", "visitState", "addable",
                 "locationOpen", "latitude", "longitude", "aliases", "status", "closedDays", "works")
                 .containsEntry("name", "지어낸 장소").containsEntry("type", "건물").containsEntry("notice", "승인한 안내")
                 .containsEntry("address", locationVisibility.equals("HIDDEN") ? null : "지어낸시 가짜동")
@@ -112,7 +112,7 @@ class PlaceDetailTest {
     @Test
     void 없어진_촬영지는_보여주되_담지_못한다() throws Exception {
         call(TestPlaces.place(jdbc, "없어진 촬영지")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.gone").value(true)).andExpect(jsonPath("$.addable").value(false));
+                .andExpect(jsonPath("$.visitState").value("GONE")).andExpect(jsonPath("$.gone").value(true)).andExpect(jsonPath("$.addable").value(false));
     }
 
     @Test

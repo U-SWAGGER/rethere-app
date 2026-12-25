@@ -1,11 +1,14 @@
 package com.rethere.place;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import org.hibernate.annotations.Formula;
 
 /**
@@ -18,12 +21,25 @@ import org.hibernate.annotations.Formula;
 @Table(name = "places")
 public class Place {
 
+    /**
+     * 지금 갈 수 있는가. OPEN은 갈 수 있고 확인한 날이 있다. BLOCKED는 불가, 통제, 사유지다. GONE은 없어진 촬영지다.
+     * 나머지는 WAITING이고 화면에 "확인 중"으로 보여준다.
+     */
+    public enum VisitState { OPEN, WAITING, BLOCKED, GONE }
+
     // 위치를 공개하지 않는 곳은 승인한 안내가 없으면 통째로 뺀다
     private static final String VISIBLE =
             "(visibility <> '숨김' AND (location_visibility = 'EXACT' OR COALESCE(notice, '') <> ''))";
     private static final String LOCATION_OPEN = "(" + VISIBLE + " AND location_visibility = 'EXACT')";
     private static final String ADDABLE = "(" + VISIBLE + " AND visibility = '보임' AND NOT EXISTS ("
             + "SELECT 1 FROM place_status s WHERE s.place_id = id AND s.access = '불가'))";
+    private static final String ACCESS = "(SELECT s.access FROM place_status s WHERE s.place_id = id)";
+    private static final String LAST_CHECKED = "(SELECT s.last_checked_on FROM place_status s WHERE s.place_id = id)";
+    private static final String VISIT_STATE = "(CASE WHEN visibility = '없어진 촬영지' OR EXISTS ("
+            + "SELECT 1 FROM place_status s WHERE s.place_id = id AND s.existence = '없어짐') THEN 'GONE'"
+            + " WHEN " + ACCESS + " IN ('불가', '통제', '사유지') THEN 'BLOCKED'"
+            + " WHEN " + ACCESS + " IN ('자유', '유료·예약') AND " + LAST_CHECKED + " IS NOT NULL THEN 'OPEN'"
+            + " ELSE 'WAITING' END)";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -51,6 +67,16 @@ public class Place {
     @Formula(ADDABLE)
     private boolean addable;
 
+    @Formula(ACCESS)
+    private String access;
+
+    @Formula(LAST_CHECKED)
+    private LocalDate lastCheckedOn;
+
+    @Formula(VISIT_STATE)
+    @Enumerated(EnumType.STRING)
+    private VisitState visitState;
+
     protected Place() {
     }
 
@@ -72,6 +98,21 @@ public class Place {
     /** 없어진 촬영지인가. */
     public boolean isGone() {
         return "없어진 촬영지".equals(visibility);
+    }
+
+    /** 지금 갈 수 있는가. 조회할 때는 {@code p.visitState}로 거른다. */
+    public VisitState getVisitState() {
+        return visitState;
+    }
+
+    /** 출입. 자유, 유료·예약, 사유지, 통제, 불가, 모름 가운데 하나다. */
+    public String getAccess() {
+        return access == null ? "모름" : access;
+    }
+
+    /** 리뷰로 마지막에 확인한 날. null이면 "확인 중"이다. */
+    public LocalDate getLastCheckedOn() {
+        return locationOpen ? lastCheckedOn : null;
     }
 
     public Integer getId() {
