@@ -3,6 +3,7 @@ package com.rethere.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -63,6 +64,10 @@ class SignupTest {
         int id = TestUsers.notJoined(jdbc);
         signup(id, nickname, true, true, true).andExpect(status().isBadRequest());
         assertNotJoined(id);
+
+        int member = TestUsers.member(jdbc);
+        rename(member, nickname).andExpect(status().isBadRequest());
+        assertThat(nickname(member)).isEqualTo("지어낸 회원");
     }
 
     @Test
@@ -79,14 +84,38 @@ class SignupTest {
     void 이미_가입했으면_409이고_이름이_바뀌지_않는다() throws Exception {
         int id = TestUsers.member(jdbc);
         signup(id, "다른 이름", true, true, true).andExpect(status().isConflict());
-        assertThat(jdbc.queryForObject("SELECT nickname FROM users WHERE id = ?", String.class, id))
-                .isEqualTo("지어낸 회원");
+        assertThat(nickname(id)).isEqualTo("지어낸 회원");
     }
 
     @Test
     void 로그인하지_않으면_가입할_수_없다() throws Exception {
         mvc.perform(post("/api/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void 이름을_고치면_내_이름만_바뀐다() throws Exception {
+        int me = TestUsers.member(jdbc);
+        int other = TestUsers.member(jdbc);
+
+        rename(me, " 새 이름 ").andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/me").with(TestUsers.login(me))).andExpect(jsonPath("$.nickname").value("새 이름"));
+        assertThat(nickname(other)).isEqualTo("지어낸 회원");
+    }
+
+    @Test
+    void 가입을_끝내지_않으면_이름을_고칠_수_없다() throws Exception {
+        rename(TestUsers.notJoined(jdbc), "새 이름").andExpect(status().isForbidden());
+    }
+
+    private ResultActions rename(int id, String nickname) throws Exception {
+        return mvc.perform(patch("/api/me").with(TestUsers.login(id)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"nickname\":\"%s\"}".formatted(nickname)));
+    }
+
+    private String nickname(int id) {
+        return jdbc.queryForObject("SELECT nickname FROM users WHERE id = ?", String.class, id);
     }
 
     private ResultActions signup(int id, String nickname, boolean age, boolean terms, boolean privacy) throws Exception {
