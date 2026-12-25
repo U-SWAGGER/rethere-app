@@ -52,6 +52,10 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  mvc:
+    # 오류 응답을 표준 모양(status, title, detail)으로 준다. ResponseStatusException에 적은 이유는 detail에 들어간다
+    problemdetails:
+      enabled: true
 rethere:
   # 사진을 두는 폴더. 상대 경로면 서버를 켠 폴더가 기준이다. 배포할 때는 절대 경로를 적는다
   photo-dir: ${PHOTO_DIR:.photos}
