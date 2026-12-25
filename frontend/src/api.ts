@@ -39,12 +39,11 @@ export type Me = {
 };
 
 // GET /api/works
-export type WorkList = {
-  items: {
-    id: number;
-    title: string;
-    type: '드라마' | '영화';
-    year: number | null;
-    placeCount: number;
-  }[];
+export type WorkItem = {
+  id: number;
+  title: string;
+  type: '드라마' | '영화';
+  year: number | null;
+  placeCount: number;
 };
+export type WorkList = { items: WorkItem[] };
