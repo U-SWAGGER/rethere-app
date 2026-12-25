@@ -60,6 +60,8 @@ bash infra/smoke.sh
 | `POSTGRES_DB` | `rethere` | 쓰지 않는다. 아래 주소에 적는다 |
 | `SPRING_DATASOURCE_URL` | 확인용 DB | `jdbc:postgresql://<DB 주소>:5432/<DB 이름>?sslmode=require` |
 | `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET` | 켜지지만 로그인이 안 된다 | 카카오의 REST API 키와 클라이언트 시크릿 |
+| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 켜지지만 네이버 로그인이 안 된다 | 네이버 애플리케이션의 키 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 켜지지만 구글 로그인이 안 된다 | 구글 OAuth 클라이언트의 키 |
 | `SITE_ADDRESS` | `http://localhost` | 도메인만 적는다 (`example.com`). https가 저절로 켜진다 |
 | `WEB_BIND` | `127.0.0.1` | `0.0.0.0` |
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | 비워 둔다. 인증서를 받으려면 80과 443이어야 한다 |
@@ -93,3 +95,5 @@ bash infra/smoke.sh
 | --- | --- |
 | 배포용 구성을 PC에서 | `http://localhost/api/login/callback/kakao` |
 | 서버 | `https://<도메인>/api/login/callback/kakao` |
+
+네이버와 구글도 같다. 끝의 `kakao`를 `naver`, `google`로 바꿔 각 회사의 콘솔에 등록한다.

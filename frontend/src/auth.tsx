@@ -37,7 +37,7 @@ export function useMember() {
 
 const RETURN_TO = 'returnTo';
 
-// 카카오에 다녀오면 화면이 새로 열리므로 보던 주소를 이 탭에 적어 둔다
+// 로그인 회사에 다녀오면 화면이 새로 열리므로 보던 주소를 이 탭에 적어 둔다
 export function rememberPage() {
   sessionStorage.setItem(RETURN_TO, location.pathname + location.search);
 }
