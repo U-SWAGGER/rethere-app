@@ -22,6 +22,9 @@ export const router = createBrowserRouter([
       { path: '/me', element: <MyInfo /> },
       { path: '/friends', element: <Friends /> },
 
+      // 장소 상세는 #12에서 만든다
+      { path: '/places/:placeId', element: <Preparing title="장소 상세" /> },
+
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
       { path: '/map', element: <Preparing title="지도" /> },
       { path: '/records', element: <Preparing title="내 기록" /> },
