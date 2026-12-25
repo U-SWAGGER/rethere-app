@@ -2,13 +2,26 @@ package com.rethere.user;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface UserRepository extends JpaRepository<User, Integer> {
 
     boolean existsByFriendCode(String friendCode);
+
+    @Query(nativeQuery = true, value = "SELECT user_id FROM user_logins"
+            + " WHERE provider = :provider AND provider_user_id = :providerUserId")
+    Optional<Integer> findIdByLogin(String provider, String providerUserId);
+
+    /** 사용자와 로그인 수단을 한 번에 만든다. 하나만 남는 일이 없다. */
+    @Transactional
+    @Query(nativeQuery = true, value = "WITH created AS (INSERT INTO users DEFAULT VALUES RETURNING id)"
+            + " INSERT INTO user_logins (provider, provider_user_id, user_id)"
+            + " SELECT :provider, :providerUserId, id FROM created RETURNING user_id")
+    Integer createWithLogin(String provider, String providerUserId);
 
     @Query(nativeQuery = true, value = "SELECT provider FROM user_logins WHERE user_id = :id ORDER BY provider")
     List<String> findProviders(Integer id);
