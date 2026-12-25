@@ -26,6 +26,8 @@ public class User {
 
     private Instant joinedAt;
 
+    private String friendCode;
+
     protected User() {
     }
 
@@ -36,6 +38,11 @@ public class User {
     /** 가입을 끝내기 전에는 null이다. */
     public String getNickname() {
         return nickname;
+    }
+
+    /** 가입을 끝내기 전에는 null이다. 본인에게만 보여준다. */
+    public String getFriendCode() {
+        return friendCode;
     }
 
     public boolean isJoined() {

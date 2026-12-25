@@ -70,6 +70,25 @@ body { margin: 0; background: #efe9df; }
 .ib, .sv { width: 42px; height: 42px; padding: 0; border: 1px solid transparent; border-radius:5px; background: transparent; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
 .ib:hover, .sv:hover { border-color: var(--line); background: var(--sheet); }
 
+.txt { min-height: 40px; padding: 0; border: 0; background: none; color: var(--red-dark); font-size: 14px; font-weight: 650; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.txt:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* 입력 칸과 동의 */
+.fld, .sel, .rs input:not([type='checkbox']):not([type='radio']):not([type='range']), .rs textarea, .rs select { min-height: 46px; padding: 10px 12px; border: 1px solid var(--line); border-radius:5px; background: var(--sheet); color: var(--ink); }
+.fld { width: 100%; }
+.fld::placeholder, .rs input::placeholder, .rs textarea::placeholder { color: #969186; }
+.lab { margin-bottom: 7px; display: block; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+.form { max-width:740px; }
+.form > fieldset, .form > div { min-width:0; margin:0; padding:24px 0; border:0; border-top:1px solid var(--line); }
+.form legend { float:left; width:100%; padding:0; margin-bottom:12px; font-size:15px; font-weight:750; }
+.form legend + * { clear:both; }
+.ck { width:22px; height:22px; border:1px solid var(--line-dark); border-radius:4px; color:transparent; display:flex; align-items:center; justify-content:center; }
+.ck[data-on='true'] { border-color:var(--red); background:var(--red); color:white; }
+.agr { flex:1; min-height:48px; padding:0; border:0; background:transparent; text-align:left; display:flex; align-items:center; gap:10px; }
+.agA { width:100%; padding-bottom:4px; border-bottom:1px solid var(--line); }
+.agw { display:flex; align-items:center; gap:12px; }
+.agw .txt { justify-content:flex-end; }
+
 /* 꼬리말 */
 .ftr { margin-top:90px; border-top:1px solid var(--line); background:var(--paper); color:var(--muted); }
 .ftr .wrap { padding-top:24px; padding-bottom:30px; }
@@ -94,6 +113,8 @@ body { margin: 0; background: #efe9df; }
   .burger { display:inline-flex !important; }
   .hdr .hs { display:none; }
   .mnav { padding-inline:18px; }
+  .form { max-width:none; }
+  .form > fieldset, .form > div { padding:20px 0; }
   .ftr { margin-top:60px; }
   .ftr .wrap { padding-top:21px; }
   .ftr .in { display:block; }

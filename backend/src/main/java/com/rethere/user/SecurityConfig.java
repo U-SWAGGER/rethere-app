@@ -38,7 +38,9 @@ class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
+                        // 가입을 끝내지 않은 사람도 부르는 것은 이 둘뿐이다
                         .requestMatchers(HttpMethod.GET, "/api/me").access(only(currentUser, user -> true))
+                        .requestMatchers(HttpMethod.POST, "/api/signup").access(only(currentUser, user -> true))
                         .requestMatchers("/api/admin/**").access(only(currentUser, User::isAdmin))
                         .requestMatchers("/api/**").access(only(currentUser, User::isJoined))
                         .anyRequest().denyAll())
