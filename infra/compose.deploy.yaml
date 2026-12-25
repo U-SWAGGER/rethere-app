@@ -27,6 +27,10 @@ services:
       # 비어 있으면 서버가 켜지지 않아서, application.yaml의 기본값과 같은 말을 넣는다. 로그인만 안 된다
       KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID:-not-set}
       KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET:-not-set}
+      NAVER_CLIENT_ID: ${NAVER_CLIENT_ID:-not-set}
+      NAVER_CLIENT_SECRET: ${NAVER_CLIENT_SECRET:-not-set}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-not-set}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-not-set}
       # Caddy가 알려 준 원래 주소(http인지 https인지)를 믿는다. https면 쿠키에 Secure가 붙는다.
       # 그래서 백엔드의 포트를 밖으로 열면 안 된다
       SERVER_FORWARD_HEADERS_STRATEGY: native
