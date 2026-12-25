@@ -2,7 +2,9 @@ package com.rethere;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -51,6 +53,16 @@ class LocationSafetyTest {
     @Test
     void V_파일로_들어온_데이터에_내보내면_안_되는_값이_없다() {
         assertThat(violations()).isEmpty();
+    }
+
+    /** 받은 데이터가 없으면 모두 0줄이어야 한다. 기록 없이 데이터만 넣은 것도 여기서 찾는다. 다른 시험이 넣은 값은 되돌아간다. */
+    @Test
+    void V_파일로_들어온_줄_수가_받은_기록과_같다() {
+        Map<String, Long> rows = new HashMap<>();
+        for (String table : ContractFilesTest.TABLES) {
+            rows.put(table, jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class));
+        }
+        assertThat(rows).isEqualTo(ContractFilesTest.expectedRows());
     }
 
     @Test
