@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
+import { useAuth } from '../auth';
 import BackMark from './BackMark';
 
-// 머리말. 로그인한 뒤의 모양(알림, 내 정보)과 운영 화면의 머리말은 로그인을 만들 때 옮긴다
+// 머리말. 알림(#41), 친구(#23), 운영 화면의 머리말은 그 기능을 만들 때 옮긴다
 export default function Header() {
   const [menu, setMenu] = useState(false);
   const close = () => setMenu(false);
@@ -10,11 +11,13 @@ export default function Header() {
   // 첫 화면과 찾기 화면에는 본문에 찾기 칸이 있어서 머리말에서는 뺀다
   const { pathname } = useLocation();
   const showSearch = pathname !== '/' && pathname !== '/search';
-  // 데모에서는 로그인 창이 뜨는 버튼이다. 로그인을 만들 때까지 준비 중 화면으로 보낸다
+  const { me, openLogin, logout } = useAuth();
   const login = () => {
     close();
-    navigate('/login');
+    openLogin();
   };
+  // 가입을 끝내지 않은 사람은 이름이 없다
+  const my = me && (me.joined ? { to: '/me', text: me.nickname } : { to: '/join', text: '가입 마치기' });
 
   return (
     <header className="hdr">
@@ -48,22 +51,28 @@ export default function Header() {
               <span>작품·장소 검색</span>
             </Link>
           )}
-          <button type="button" className="btn sec2 lgn" style={{ fontSize: '15px' }} onClick={login}>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6" />
-            </svg>
-            로그인
-          </button>
+          {me === null && (
+            <button type="button" className="btn sec2 lgn" style={{ fontSize: '15px' }} onClick={login}>
+              로그인
+            </button>
+          )}
+          {my && (
+            <Link to={my.to} className="btn sec2 lgn" style={{ fontSize: '15px' }}>
+              {my.text}
+              <svg
+                className="pl-chev"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                aria-hidden="true"
+              >
+                <path d="m5 9 7 7 7-7" />
+              </svg>
+            </Link>
+          )}
           <button
             type="button"
             className="ib burger"
@@ -104,9 +113,31 @@ export default function Header() {
           <NavLink to="/request" onClick={close}>
             촬영지 찾기 요청
           </NavLink>
-          <button type="button" className="btn pri" style={{ width: '100%', marginTop: '18px' }} onClick={login}>
-            로그인
-          </button>
+          {me === null && (
+            <button type="button" className="btn pri" style={{ width: '100%', marginTop: '18px' }} onClick={login}>
+              로그인
+            </button>
+          )}
+          {my && (
+            <>
+              <NavLink to={my.to} onClick={close}>
+                {me.joined ? '내 정보' : my.text}
+              </NavLink>
+              <button
+                type="button"
+                className="btn sec2"
+                style={{ width: '100%', marginTop: '18px' }}
+                onClick={() =>
+                  logout().then(() => {
+                    close();
+                    navigate('/');
+                  })
+                }
+              >
+                로그아웃
+              </button>
+            </>
+          )}
         </nav>
       )}
     </header>
