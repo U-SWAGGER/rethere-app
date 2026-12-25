@@ -59,6 +59,10 @@ class WorkListTest {
         film(id, "숨김", "보임");
         film(id, "보임", "숨김");
         film(id, "숨김", "숨김");
+        // 승인한 안내가 없는 비공개 장소는 상세에서 404이므로 여기서도 세지 않는다
+        int noNotice = TestPlaces.place(jdbc, "보임");
+        jdbc.update("UPDATE places SET location_visibility = 'AREA_ONLY' WHERE id = ?", noNotice);
+        TestPlaces.appearance(jdbc, id, noNotice, "보임");
 
         assertThat(items(id)).singleElement().satisfies(w -> assertThat(w).containsEntry("placeCount", 2));
     }
