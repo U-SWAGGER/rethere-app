@@ -13,24 +13,49 @@
 | `public_view.json` | `contracts/public_view.json` | API가 돌려줘야 하는 값. 규칙은 [11 문서](../docs/11-화면데이터계약.md) |
 | `data.lock.json` | `contracts/data.lock.json` | 버전과 위 세 파일의 SHA-256, 표마다 줄 수 |
 
-`data.lock.json`의 `data_version`(예: `data-v1`)과 `dataset_commit`은 넘기는 사람이 적는다. 비어 있으면 받지 않는다.
+`data.lock.json`의 `data_version`(예: `data-v1`)과 `dataset_commit`은 넘기는 사람이 적는다. 비어 있으면 받지 않는다. 커밋은 줄이지 않은 40자리로 적는다.
 
 ## 받을 때 확인할 것
 
 **파일을 커밋하기 전에 PC에서 1~5를 모두 한다.** 공개 저장소라 한 번 올리면 지워도 이력에 남는다.
 
-1. 세 파일의 SHA-256이 `data.lock.json`과 같다. 이름과 번호를 바꿔도 해시는 같다. 내용은 고치지 않는다. CI는 저장소에 두는 `seed.sql`과 `public_view.json`만 확인한다 (#60에서 만든다).
-2. 빈 PostgreSQL에 Flyway로 모든 `V` 파일을 넣고, 표마다 줄 수가 `rows`와 같다. 이미 다른 표가 있는 개발 DB에도 들어간다.
-3. 모든 장소에 `location_visibility`가 적혀 있다. 칸이 없거나 비어 있으면 DB가 거절한다.
-4. 위치 보호 시험이 통과한다. 숨긴 장소, 위치를 공개하지 않는 장소의 자세한 주소, 별칭, 장면, 출처가 있으면 실패한다.
+1. 세 파일의 SHA-256이 `data.lock.json`과 같다. 이름과 번호를 바꿔도 해시는 같다. 내용은 고치지 않는다. 받은 파일 네 개가 있는 폴더에서, 옮기기 전에 실행한다. 세 줄이 모두 `True`나 `OK`여야 한다.
+
+   ```powershell
+   # Windows PowerShell
+   $lock = Get-Content data.lock.json -Raw -Encoding utf8 | ConvertFrom-Json
+   'schema.sql', 'seed.sql', 'public_view.json' | ForEach-Object { "$_ $((Get-FileHash $_ -Algorithm SHA256).Hash -eq $lock.sha256.$_)" }
+   ```
 
    ```bash
-   cd backend && ./gradlew test --tests '*LocationSafetyTest'
+   # Linux, Git Bash. macOS에서는 sha256sum을 shasum -a 256으로 바꾼다
+   grep -oE '"[a-z_]+\.(sql|json)": "[0-9a-f]{64}"' data.lock.json | sed -E 's/"(.+)": "(.+)"/\2  \1/' | sha256sum -c
+   ```
+
+2. 빈 PostgreSQL에 Flyway로 모든 `V` 파일을 넣고, 표마다 줄 수가 `rows`와 같다. 이미 다른 표가 있는 개발 DB에도 들어간다.
+3. 모든 장소에 `location_visibility`가 적혀 있다. 칸이 없거나 비어 있으면 DB가 거절한다.
+4. 받은 파일의 시험과 위치 보호 시험이 통과한다. 숨긴 장소, 위치를 공개하지 않는 장소의 자세한 주소, 별칭, 장면, 출처가 있으면 실패한다.
+
+   ```bash
+   cd backend && ./gradlew test --tests '*ContractFilesTest' --tests '*LocationSafetyTest'
    ```
 
 5. 시험이 찾지 못하는 것을 사람이 본다: 이름과 안내에 위치를 짐작할 단서가 없는지, 출입이 "불가"인데 `EXACT`인 곳이 의도한 것인지. 잠시 닫은 문화재는 맞는 경우다.
 6. API 응답이 `public_view.json`과 같다. API가 생긴 뒤부터 CI에서 본다.
 7. `git diff --cached`에 아래의 받지 않는 것이 없다.
+
+### CI가 확인하는 것과 사람이 확인하는 것
+
+CI의 `backend test`가 PR마다 아래를 본다. 데이터를 아직 받지 않았으면, 받은 파일이 하나도 없고 표 7개가 비어 있어야 통과한다.
+
+| CI | 사람 |
+| --- | --- |
+| `data.lock.json`, `public_view.json`, `V…__seed.sql`이 모두 있고 `seed.sql`은 하나다 | `schema.sql`의 해시와 표의 모양. 저장소에 두지 않아서 CI는 볼 수 없다 |
+| 기록의 형식이 맞고, `seed.sql`과 `public_view.json`의 SHA-256이 같다 | 기록에 적은 버전과 커밋이 데이터 저장소의 것과 같은지 |
+| Flyway로 들어간 줄 수가 `rows`와 같다. 기록 없이 데이터만 넣으면 실패한다 | 이름과 안내에 위치를 짐작할 단서가 없는지 |
+| 위치 보호 시험 | 데이터 저장소에서 검수가 끝났는지 |
+
+**해시가 같다는 것은 파일이 바뀌지 않았다는 뜻일 뿐이다.** 값이 맞는지, 위치를 공개해도 되는지, 검수가 끝났는지는 알려 주지 않는다. CI는 올린 뒤에 돌기 때문에 공개 저장소에 잘못 올리는 것도 막지 못한다. 그래서 커밋하기 전에 PC에서 먼저 확인한다.
 
 ## 먼저 만든 표와 부딪히지 않게
 
@@ -43,6 +68,8 @@
 원본 데이터, 검수와 승인 기록, 원본 연결, 값의 출처, 숨긴 장소, 내부용 `seed.sql`. 필요해 보이면 파일을 복사하지 말고 데이터 저장소에서 장소 번호로 찾는다.
 
 ## 다시 받을 때
+
+**방법은 아직 정하지 않았다.** 지금 CI의 검사는 처음 한 번 받는 것만 안다. 바뀐 것만 담은 파일이 더해지면 기록의 해시와 줄 수가 맞지 않는다. 두 번째로 받기 전에 파일과 기록의 모양을 데이터 저장소와 함께 정한다. 아래는 그때도 지킬 것이다.
 
 - 이미 합친 `V` 파일은 고치지 않는다. 바뀐 것만 담은 새 `V` 파일을 더한다.
 - 장소와 작품의 번호는 바뀌지 않는다. 데이터 저장소가 주는 번호는 백만보다 작고, 서비스가 새로 만드는 번호는 백만부터다. 그래서 둘이 겹치지 않는다.
