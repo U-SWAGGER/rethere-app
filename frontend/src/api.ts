@@ -23,6 +23,12 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
 // 로그인 회사의 이름
 export const PROVIDER = { KAKAO: '카카오', GOOGLE: '구글', NAVER: '네이버' };
 
+// GET /api/friends. code는 내 친구 코드, id는 사용자가 아니라 친구 관계의 번호다
+export type Friends = {
+  code: string;
+  list: { id: number; nickname: string; state: 'RECEIVED' | 'SENT' | 'FRIEND' }[];
+};
+
 // GET /api/me
 export type Me = {
   id: number;
