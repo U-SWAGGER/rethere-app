@@ -1,0 +1,48 @@
+package com.rethere.user;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.time.Instant;
+
+@Entity
+@Table(name = "users")
+public class User {
+
+    public enum Role { USER, ADMIN }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+
+    private String nickname;
+
+    @Enumerated(EnumType.STRING)
+    private Role role = Role.USER;
+
+    private Instant joinedAt;
+
+    protected User() {
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    /** 가입을 끝내기 전에는 null이다. */
+    public String getNickname() {
+        return nickname;
+    }
+
+    public boolean isJoined() {
+        return joinedAt != null;
+    }
+
+    public boolean isAdmin() {
+        return isJoined() && role == Role.ADMIN;
+    }
+}
