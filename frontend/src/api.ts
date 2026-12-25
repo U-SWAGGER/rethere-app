@@ -37,3 +37,37 @@ export type Me = {
   admin: boolean;
   providers: (keyof typeof PROVIDER)[];
 };
+
+// GET /api/trips. 날짜는 "2027-01-14" 모양이고, 하루 여행이면 두 날짜가 같다
+export type Trip = { id: number; title: string; startDate: string; endDate: string };
+
+// GET /api/works
+export type WorkItem = {
+  id: number;
+  title: string;
+  type: '드라마' | '영화';
+  year: number | null;
+  placeCount: number;
+};
+export type WorkList = { items: WorkItem[] };
+
+// GET /api/works/{id}. 없는 작품과 보여줄 장소가 없는 작품은 404다
+export type VisitState = 'OPEN' | 'WAITING' | 'BLOCKED' | 'GONE';
+export type WorkPlace = {
+  id: number;
+  name: string;
+  address: string | null;
+  visitState: VisitState;
+  access: '자유' | '유료·예약' | '사유지' | '통제' | '불가' | '모름';
+  lastCheckedOn: string | null;
+  locationOpen: boolean;
+  checked: boolean;
+  scenes: string[];
+};
+export type WorkDetail = {
+  id: number;
+  title: string;
+  type: '드라마' | '영화';
+  year: number | null;
+  places: WorkPlace[];
+};

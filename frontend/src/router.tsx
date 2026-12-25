@@ -7,6 +7,10 @@ import LoginDone from './pages/LoginDone';
 import MyInfo from './pages/MyInfo';
 import NotFound from './pages/NotFound';
 import Preparing from './pages/Preparing';
+import Records, { NotReady } from './pages/Records';
+import Trip from './pages/Trip';
+import TripForm from './pages/TripForm';
+import Trips from './pages/Trips';
 import Work from './pages/Work';
 import Works from './pages/Works';
 
@@ -21,10 +25,24 @@ export const router = createBrowserRouter([
       { path: '/login/done', element: <LoginDone /> },
       { path: '/me', element: <MyInfo /> },
       { path: '/friends', element: <Friends /> },
+      {
+        path: '/records',
+        element: <Records />,
+        children: [
+          // 다녀온 곳(#38)과 저장한 곳(#39)은 아직 만들지 않았다
+          { index: true, element: <NotReady /> },
+          { path: 'saved', element: <NotReady /> },
+          { path: 'trips', element: <Trips /> },
+        ],
+      },
+      { path: '/trips/new', element: <TripForm /> },
+      { path: '/trips/:tripId', element: <Trip /> },
+
+      // 장소 상세는 #12에서 만든다
+      { path: '/places/:placeId', element: <Preparing title="장소 상세" /> },
 
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
       { path: '/map', element: <Preparing title="지도" /> },
-      { path: '/records', element: <Preparing title="내 기록" /> },
       { path: '/search', element: <Preparing title="찾기" /> },
       { path: '/request', element: <Preparing title="촬영지 찾기 요청" /> },
       { path: '/rule', element: <Preparing title="확인 기준" /> },

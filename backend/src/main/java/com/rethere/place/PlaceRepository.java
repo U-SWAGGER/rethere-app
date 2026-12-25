@@ -1,0 +1,51 @@
+package com.rethere.place;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+
+public interface PlaceRepository extends Repository<Place, Integer> {
+
+    interface StatusRow {
+        String getExistence();
+
+        String getAccess();
+
+        String getBusiness();
+    }
+
+    interface SceneRow {
+        Integer getAppearanceId();
+
+        String getDescription();
+    }
+
+    /** 숨긴 장소는 없는 번호와 똑같이 비어 있다. 번호로 장소를 찾을 때는 이것을 쓴다. */
+    @Query("SELECT p FROM Place p WHERE p.id = :id AND p.visible")
+    Optional<Place> findVisible(Integer id);
+
+    /** 핀과 같은 순서다: 조회 수가 많은 작품부터, 모르면 맨 뒤 (docs/11). */
+    @Query("SELECT a FROM Appearance a JOIN FETCH a.work w JOIN a.place p"
+            + " WHERE p.id = :placeId AND p.visible AND a.visible ORDER BY w.yearlyViews DESC NULLS LAST, w.id")
+    List<Appearance> findAppearances(Integer placeId);
+
+    /** 이 작품을 찍은 곳. 숨긴 장소와 숨긴 촬영 사실은 없다. */
+    @Query("SELECT a FROM Appearance a JOIN FETCH a.work w JOIN FETCH a.place p"
+            + " WHERE w.id = :workId AND p.visible AND a.visible ORDER BY a.id")
+    List<Appearance> findPlacesOf(Integer workId);
+
+    @Query(nativeQuery = true, value = "SELECT existence, access, business FROM place_status"
+            + " WHERE place_id = :placeId")
+    Optional<StatusRow> findStatus(Integer placeId);
+
+    /** 위치를 공개하는 장소에서만 부른다. */
+    @Query(nativeQuery = true, value = "SELECT alias FROM place_aliases WHERE place_id = :placeId ORDER BY alias")
+    List<String> findAliases(Integer placeId);
+
+    /** 다듬은 장면만 준다. 위치를 공개하는 장소에서만 부른다. */
+    @Query(nativeQuery = true, value = "SELECT appearance_id, description FROM scenes"
+            + " WHERE appearance_id IN (:appearanceIds) AND text_status = '다듬음' ORDER BY id")
+    List<SceneRow> findScenes(Collection<Integer> appearanceIds);
+}
