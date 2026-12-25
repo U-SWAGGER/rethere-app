@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 import { api, ApiError } from './api';
 import type { Me } from './api';
 import LoginDialog from './components/LoginDialog';
@@ -18,6 +19,20 @@ const AuthContext = createContext<Auth | null>(null);
 
 export function useAuth() {
   return useContext(AuthContext)!;
+}
+
+// 가입한 사람만 보는 화면에서 쓴다. 로그인하지 않았으면 첫 화면에서 로그인 창을 열고, 가입을 끝내지 않았으면 가입으로 보낸다
+export function useMember() {
+  const { me, openLogin } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (me === null) {
+      navigate('/', { replace: true });
+      openLogin();
+    } else if (me && !me.joined) navigate('/join', { replace: true });
+    // 화면을 열어 로그인했는지 알게 됐을 때만 본다. 로그아웃은 단추가 직접 옮긴다
+  }, [me === undefined]);
+  return me?.joined ? me : null;
 }
 
 const RETURN_TO = 'returnTo';

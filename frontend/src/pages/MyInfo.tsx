@@ -1,26 +1,30 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { api, ApiError, PROVIDER } from '../api';
-import { useAuth } from '../auth';
+import type { Friends } from '../api';
+import { useAuth, useMember } from '../auth';
 
-// 내 정보. 알림 설정(#42), 찾기 요청(#64), 친구(#23), 탈퇴(#22의 다음 PR)는 그 기능을 만들 때 .meg 안에 더한다
+// 내 정보. 알림 설정(#42), 찾기 요청(#64), 탈퇴(#22의 다음 PR)는 그 기능을 만들 때 .meg 안에 더한다
 export default function MyInfo() {
-  const { me, reload, openLogin, logout } = useAuth();
+  const me = useMember();
+  const { reload, openLogin, logout } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState<string>(); // 고치는 중일 때만 값이 있다
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
 
-  useEffect(() => {
-    if (me === null) {
-      navigate('/', { replace: true });
-      openLogin();
-    } else if (me && !me.joined) navigate('/join', { replace: true });
-    // 화면을 열어 로그인했는지 알게 됐을 때만 본다. 로그아웃은 단추가 직접 옮긴다
-  }, [me === undefined]);
+  const [friends, setFriends] = useState<Friends['list']>();
+  const memberId = me?.id;
 
-  if (!me?.joined) return null;
+  // 친구 수를 못 읽어도 내 정보는 쓸 수 있다
+  useEffect(() => {
+    if (memberId !== undefined) api<Friends>('/api/friends').then((f) => setFriends(f.list), () => {});
+  }, [memberId]);
+
+  if (!me) return null;
+
+  const count = (state: string) => friends?.filter((f) => f.state === state).length ?? 0;
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -109,6 +113,19 @@ export default function MyInfo() {
               {message.text}
             </p>
           )}
+        </section>
+        <section className="mew">
+          <h2 className="h2" style={{ fontSize: '23px' }}>
+            친구
+          </h2>
+          <div className="mer">
+            <span style={{ flex: '1', minWidth: '0' }}>
+              {friends && `친구 ${count('FRIEND')}명${count('RECEIVED') ? `, 받은 요청 ${count('RECEIVED')}건` : ''}`}
+            </span>
+            <Link to="/friends" className="txt" style={{ fontSize: '15px' }}>
+              친구 보기
+            </Link>
+          </div>
         </section>
       </div>
     </section>
