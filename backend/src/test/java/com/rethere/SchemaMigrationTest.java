@@ -27,11 +27,11 @@ class SchemaMigrationTest {
     JdbcTemplate jdbc;
 
     @Test
-    void 빈_DB에_초기_표_7개가_생긴다() {
+    // 표를 더해도 깨지지 않게, 초기 표가 있는지만 본다
+    void 빈_DB에_초기_표_7개가_있다() {
         assertThat(jdbc.queryForList(
                 "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'", String.class))
-                .containsExactlyInAnyOrder("flyway_schema_history", "works", "places", "place_aliases",
-                        "appearances", "scenes", "sources", "place_status");
+                .contains("works", "places", "place_aliases", "appearances", "scenes", "sources", "place_status");
     }
 
     @Test
@@ -43,6 +43,14 @@ class SchemaMigrationTest {
         assertThatThrownBy(() -> insertPlace("AREA_ONLY", 1.0)).isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(() -> insertPlace("HIDDEN", 1.0)).isInstanceOf(DataIntegrityViolationException.class);
         assertThatThrownBy(() -> insertPlace("없는 값", null)).isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    void 위치_공개_정도를_빠뜨리면_넣을_수_없다() {
+        assertThatThrownBy(() -> jdbc.update("""
+                INSERT INTO places (name, visibility, needs_new_address, needs_coordinates)
+                VALUES ('지어낸 장소', '보임', false, false)
+                """)).isInstanceOf(DataIntegrityViolationException.class).hasMessageContaining("location_visibility");
     }
 
     private void insertPlace(String locationVisibility, Double coordinate) {
