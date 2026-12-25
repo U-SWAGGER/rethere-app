@@ -5,8 +5,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
 
-/** 작품. 목록은 필요한 값만 SQL로 읽으므로 번호만 있다. 다른 칸은 쓰는 기능을 만들 때 더한다. */
 @Entity
 @Table(name = "works")
 public class Work {
@@ -15,6 +15,31 @@ public class Work {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    private String title;
+    private String type;
+    private LocalDate releasedOn;
+
+    // 순서를 정할 때만 쓴다. 화면에 숫자를 보여주지 않으므로 get 메서드를 두지 않는다
+    private Integer yearlyViews;
+
     protected Work() {
+    }
+
+    public Integer getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    /** 드라마나 영화다. */
+    public String getType() {
+        return type;
+    }
+
+    /** 공개 연도. 모르면 null이다. */
+    public Integer getYear() {
+        return releasedOn == null ? null : releasedOn.getYear();
     }
 }

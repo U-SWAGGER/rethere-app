@@ -24,7 +24,11 @@ class WorkController {
     @GetMapping("/api/works")
     WorkList list() {
         return new WorkList(works.findList().stream()
-                .map(w -> new WorkItem(w.getId(), w.getTitle(), w.getType(), w.getYear(), w.getPlaceCount()))
+                .map(row -> item(row.getWork(), row.getPlaceCount()))
                 .toList());
+    }
+
+    private static WorkItem item(Work w, Integer placeCount) {
+        return new WorkItem(w.getId(), w.getTitle(), w.getType(), w.getYear(), placeCount);
     }
 }
