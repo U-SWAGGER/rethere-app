@@ -10,7 +10,8 @@ COPY src/main ./src/main
 RUN ./gradlew bootJar --no-daemon
 
 FROM eclipse-temurin:21-jre-alpine
-RUN adduser -S -H rethere
+# 사진 볼륨은 이 폴더의 주인을 물려받는다. 번호가 바뀌면 전에 만든 볼륨에 쓸 수 없어서 고정한다
+RUN adduser -S -H -u 10001 rethere && install -d -o rethere -m 700 /photos
 USER rethere
 COPY --from=build /app/build/libs/*.jar /app.jar
 ENTRYPOINT ["java", "-jar", "/app.jar"]

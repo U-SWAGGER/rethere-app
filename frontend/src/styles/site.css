@@ -94,6 +94,8 @@ body { margin: 0; background: #efe9df; }
 .dlg::backdrop { background:rgba(27,27,24,.45); backdrop-filter:blur(2px); }
 .lgb { min-height:48px; padding:0 12px; border:1px solid transparent; border-radius:12px; font-family:system-ui,sans-serif !important; font-size:15px !important; font-weight:600; letter-spacing:normal !important; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:10px; }
 .lgb[data-w='kakao'] { background:#fee500; color:rgba(0,0,0,.85); }
+.lgb[data-w='naver'] { padding:0; border:0; background:#03a94d; }
+.lgb[data-w='google'] { border-color:#747775; background:#fff; color:#1f1f1f; }
 
 /* 내 정보 */
 .meg { margin-top:30px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:42px 48px; }

@@ -50,19 +50,26 @@ class SecurityConfig {
                         .requestMatchers("/api/admin/**").access(only(currentUser, User::isAdmin))
                         .requestMatchers("/api/**").access(only(currentUser, User::isJoined))
                         .anyRequest().denyAll())
-                // /api/login/kakao로 가면 카카오로 보내고, 카카오는 /api/login/callback/kakao로 돌려보낸다.
+                // /api/login/kakao로 가면 카카오로 보내고, 카카오는 /api/login/callback/kakao로 돌려보낸다. 네이버, 구글도 같다.
                 // 그다음은 늘 /login/done이다. 보던 화면은 브라우저가 기억하므로 서버는 돌아갈 주소를 받지 않는다
                 .oauth2Login(login -> login
                         .authorizationEndpoint(start -> start.baseUri("/api/login"))
                         .redirectionEndpoint(callback -> callback.baseUri("/api/login/callback/*"))
-                        .userInfoEndpoint(info -> info.userService(socialUsers))
+                        .userInfoEndpoint(info -> info
+                                .userService(socialUsers)
+                                .oidcUserService(socialUsers::loadGoogleUser))
                         .successHandler((request, response, user) -> response.sendRedirect("/login/done"))
                         .failureHandler((request, response, error) -> {
                             // 오류 종류만 남긴다. 주소로 받은 값이라 줄바꿈 같은 글자는 바꾼다
-                            log.warn("로그인 실패: {}", error instanceof OAuth2AuthenticationException e
+                            String code = error instanceof OAuth2AuthenticationException e
                                     ? e.getError().getErrorCode().replaceAll("[^\\w-]", "_")
-                                    : error.getClass().getSimpleName());
-                            response.sendRedirect("/login/done?failed");
+                                    : error.getClass().getSimpleName();
+                            // 세 회사 모두 사용자가 취소하면 access_denied를 보낸다
+                            boolean cancelled = code.equals("access_denied");
+                            if (!cancelled) {
+                                log.warn("로그인 실패: {}", code);
+                            }
+                            response.sendRedirect("/login/done?failed" + (cancelled ? "=cancelled" : ""));
                         }))
                 // 화면은 XSRF-TOKEN 쿠키의 값을 X-XSRF-TOKEN 머리말에 넣어 보낸다. GET에는 필요 없다
                 .csrf(csrf -> csrf.spa())

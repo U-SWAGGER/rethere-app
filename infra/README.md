@@ -22,8 +22,8 @@ http://localhost 를 연다. `127.0.0.1`이나 휴대폰에서는 열리지 않�
 ```bash
 docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db ps              # 상태
 docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db logs backend    # 로그
-docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db down            # 끄기. DB는 남는다
-docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db down -v         # 확인용 DB까지 지우기
+docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db down            # 끄기. DB와 사진은 남는다
+docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db down -v         # 확인용 DB와 사진까지 지우기
 ```
 
 - 끄지 않으면 Docker를 다시 켤 때 백엔드와 화면도 함께 켜진다.
@@ -40,13 +40,15 @@ bash infra/smoke.sh
 ## 구성
 
 ```text
-브라우저 → web (Caddy) ─ /api, /api/*, /actuator/health → backend → DB
+브라우저 → web (Caddy) ─ /api, /api/*, /actuator/health → backend → DB, 사진 볼륨
                        ├ 나머지 /actuator*             → 404
                        └ 나머지                        → 화면 (없는 주소는 index.html)
 ```
 
 - 밖으로 여는 포트는 web의 80과 443뿐이다. PC에서는 그 PC에서만 열린다.
 - **백엔드의 포트를 밖으로 열지 않는다.** 백엔드는 Caddy가 알려 준 원래 주소를 믿는다. 바로 열면 다른 사람이 이 값을 속일 수 있다.
+- 올린 사진은 `photos` 볼륨에 있고 백엔드에만 연결한다. web에서는 보이지 않는다. 백엔드는 root가 아닌 사용자(번호 10001)로 켜지고, 이 폴더의 주인이다. **번호를 바꾸면 전에 만든 볼륨에 쓸 수 없다.**
+- `.env`의 `PHOTO_DIR`은 PC에서 개발할 때만 쓴다. 배포용 구성에서는 늘 `/photos`다.
 - 쿠키의 `Secure`는 따로 켜지 않는다. https로 온 요청이면 저절로 붙고, http://localhost 에서는 붙지 않는다.
 
 ## 환경 변수
@@ -60,6 +62,8 @@ bash infra/smoke.sh
 | `POSTGRES_DB` | `rethere` | 쓰지 않는다. 아래 주소에 적는다 |
 | `SPRING_DATASOURCE_URL` | 확인용 DB | `jdbc:postgresql://<DB 주소>:5432/<DB 이름>?sslmode=require` |
 | `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET` | 켜지지만 로그인이 안 된다 | 카카오의 REST API 키와 클라이언트 시크릿 |
+| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 켜지지만 네이버 로그인이 안 된다 | 네이버 애플리케이션의 키 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 켜지지만 구글 로그인이 안 된다 | 구글 OAuth 클라이언트의 키 |
 | `SITE_ADDRESS` | `http://localhost` | 도메인만 적는다 (`example.com`). https가 저절로 켜진다 |
 | `WEB_BIND` | `127.0.0.1` | `0.0.0.0` |
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | 비워 둔다. 인증서를 받으려면 80과 443이어야 한다 |
@@ -83,7 +87,9 @@ bash infra/smoke.sh
 
 5. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. DB에 밖에서 접속되지 않는 것도 본다.
 
-인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다.** 인증서를 자주 다시 받으면 발급이 한동안 막힌다.
+인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다. 올린 사진이 모두 사라지고 되돌릴 수 없다.** 인증서도 다시 받아야 하는데, 자주 받으면 발급이 한동안 막힌다.
+
+사진은 그 서버의 디스크에만 있다. 서버를 지우거나 바꾸면 함께 사라지니 먼저 옮긴다. S3로 바꾸는 것과 이미 올린 사진을 옮기는 것은 #52에서 따로 한다.
 
 ## 카카오 로그인
 
@@ -93,3 +99,5 @@ bash infra/smoke.sh
 | --- | --- |
 | 배포용 구성을 PC에서 | `http://localhost/api/login/callback/kakao` |
 | 서버 | `https://<도메인>/api/login/callback/kakao` |
+
+네이버와 구글도 같다. 끝의 `kakao`를 `naver`, `google`로 바꿔 각 회사의 콘솔에 등록한다.

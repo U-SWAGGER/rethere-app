@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
+import googleG from '../assets/google-g.png';
+import naverLogin from '../assets/naver-login.png';
 import { rememberPage } from '../auth';
 
-// 로그인 창. 구글과 네이버는 #20에서 더한다
+// 로그인 창
 export default function LoginDialog({ error, onClose }: { error?: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -53,12 +55,19 @@ export default function LoginDialog({ error, onClose }: { error?: string; onClos
         </p>
       )}
       <div style={{ marginTop: '20px', display: 'grid', gap: '8px' }}>
-        {/* 색, 심볼, 문구는 카카오의 규칙이라 우리 색으로 바꾸지 않는다 */}
+        {/* 색, 심볼, 문구는 각 회사의 규칙이라 우리 색으로 바꾸지 않는다 */}
         <a className="lgb" data-w="kakao" href="/api/login/kakao" onClick={rememberPage}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="#000" aria-hidden="true">
             <path d="M9 .6C4.029.6 0 3.713 0 7.552c0 2.388 1.558 4.493 3.932 5.745l-.999 3.648c-.088.322.28.579.563.392l4.377-2.889c.37.036.745.057 1.127.057 4.97 0 9-3.114 9-6.953S13.97.6 9 .6" />
           </svg>
           카카오 로그인
+        </a>
+        <a className="lgb" data-w="naver" href="/api/login/naver" onClick={rememberPage}>
+          <img src={naverLogin} width="210" height="48" alt="네이버 로그인" />
+        </a>
+        <a className="lgb" data-w="google" href="/api/login/google" onClick={rememberPage}>
+          <img src={googleG} width="18" height="18" alt="" style={{ objectFit: 'contain' }} />
+          Google 계정으로 로그인
         </a>
       </div>
       <p className="cap" style={{ marginTop: '14px' }}>
