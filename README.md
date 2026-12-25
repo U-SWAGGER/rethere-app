@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `backend/` | Spring Boot. Flyway 파일도 여기에 둔다 | 뼈대와 `V1`만 있음 |
 | `frontend/` | React + Vite | 머리말, 꼬리말, 빈 화면만 있음 |
-| `infra/` | 개발용 DB, 나중에 배포 설정 | DB만 있음 |
+| `infra/` | 개발용 DB, 배포용 구성 | 있음. AWS에는 아직 올리지 않음 |
 | `contracts/` | 초기 데이터를 받는 약속, 표 초안 | 있음 |
 | `docs/` | 기획과 설계 | 있음 |
 
@@ -46,6 +46,10 @@ npm ci
 npm run dev            # http://localhost:5173
 npm run build          # 타입 검사와 빌드
 ```
+
+## 배포할 때와 같은 모양으로 켜기
+
+매일 개발할 때는 필요 없다. 화면과 API를 http://localhost 한 주소에서 켠다. DB도 개발용과 따로다. 방법은 [infra/README.md](infra/README.md)에 있다.
 
 ## 문서
 

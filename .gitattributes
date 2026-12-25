@@ -4,3 +4,7 @@
 contracts/*.json text eol=lf
 gradlew text eol=lf
 *.bat text eol=crlf
+# Windows에서 줄바꿈이 바뀌면 컨테이너와 bash에서 실행되지 않는다
+*.sh text eol=lf
+Dockerfile text eol=lf
+Caddyfile text eol=lf
