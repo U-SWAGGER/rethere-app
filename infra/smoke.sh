@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 # .env에 진짜 DB 주소가 있어도 쓰지 않게 모두 여기서 정한다. 비밀번호는 한 번 쓰고 버린다
 export POSTGRES_DB=rethere POSTGRES_USER=rethere POSTGRES_PASSWORD
 POSTGRES_PASSWORD=$(openssl rand -hex 16)
-export SPRING_DATASOURCE_URL= WEB_BIND=127.0.0.1 HTTP_PORT=18080 HTTPS_PORT=18443
+export SPRING_DATASOURCE_URL= KAKAO_CLIENT_ID= KAKAO_CLIENT_SECRET= WEB_BIND=127.0.0.1 HTTP_PORT=18080 HTTPS_PORT=18443
 # https는 Caddy가 스스로 만든 시험용 인증서로 확인한다
 export SITE_ADDRESS="http://localhost, https://localhost"
 HTTP=http://localhost:$HTTP_PORT
@@ -62,13 +62,25 @@ for path in /api /api/me; do
 done
 expect "CSRF 토큰 없는 요청" 403 -X POST "$HTTP/api/logout"
 
-# 두 쿠키 모두 서버가 본 요청이 https일 때만 Secure가 붙는다. 로그인 쿠키는 #19가 있어야 볼 수 있어 CSRF 쿠키로 본다
+# 두 쿠키 모두 서버가 본 요청이 https일 때만 Secure가 붙는다. 로그인 쿠키는 로그인해야 생겨서 CSRF 쿠키로 본다
 cookie() { get -D - -o /dev/null "$1/api/me" | grep -i '^set-cookie: XSRF-TOKEN=' || fail "$1 에 CSRF 쿠키가 없다"; }
 plain=$(cookie "$HTTP")
 secure=$(cookie "$HTTPS")
 if echo "$plain" | grep -qi '; *secure'; then fail "http 쿠키에 Secure가 있다"; fi
 echo "$secure" | grep -qi '; *secure' || fail "https 쿠키에 Secure가 없다"
 ok "Secure 쿠키는 https에서만"
+
+# 카카오로 보낼 때 돌아올 주소가 사용자가 연 주소와 같아야 한다. 카카오에는 접속하지 않는다
+comes_back() { # 사용자가 연 주소, curl에 넘길 값
+  local want="redirect_uri=$1/api/login/callback/kakao" got
+  shift
+  got=$(get -o /dev/null -w '%{redirect_url}' "$@" | grep -o 'redirect_uri=[^&]*' | sed 's/%3A/:/g; s/%2F/\//g') || true
+  [ "$got" = "$want" ] || fail "로그인하고 돌아올 주소: $want 이어야 하는데 $got"
+}
+comes_back "$HTTP" "$HTTP/api/login/kakao"
+comes_back "$HTTPS" "$HTTPS/api/login/kakao"
+comes_back https://localhost -H 'Host: localhost' "$HTTPS/api/login/kakao" # 서버처럼 443으로 열었을 때
+ok "로그인하고 돌아올 주소"
 
 published=$(docker ps --filter label=com.docker.compose.project=rethere-smoke --format '{{.Label "com.docker.compose.service"}} {{.Ports}}' | grep -e '->' | cut -d' ' -f1)
 [ "$published" = web ] || fail "web이 아닌 것도 포트를 열었다: $published"

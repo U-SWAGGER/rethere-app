@@ -59,6 +59,7 @@ bash infra/smoke.sh
 | `POSTGRES_USER` | `rethere` | DB 사용자 |
 | `POSTGRES_DB` | `rethere` | 쓰지 않는다. 아래 주소에 적는다 |
 | `SPRING_DATASOURCE_URL` | 확인용 DB | `jdbc:postgresql://<DB 주소>:5432/<DB 이름>?sslmode=require` |
+| `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET` | 켜지지만 로그인이 안 된다 | 카카오의 REST API 키와 클라이언트 시크릿 |
 | `SITE_ADDRESS` | `http://localhost` | 도메인만 적는다 (`example.com`). https가 저절로 켜진다 |
 | `WEB_BIND` | `127.0.0.1` | `0.0.0.0` |
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | 비워 둔다. 인증서를 받으려면 80과 443이어야 한다 |
@@ -84,13 +85,11 @@ bash infra/smoke.sh
 
 인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다.** 인증서를 자주 다시 받으면 발급이 한동안 막힌다.
 
-## #19와 정할 것: 로그인 주소
+## 카카오 로그인
 
-Spring의 기본 로그인 주소는 `/oauth2/authorization/*`와 `/login/oauth2/code/*`다. `/api` 밖이라 지금은 Caddy와 Vite가 백엔드로 넘기지 않는다. 카카오에 등록하기 전에 정한다.
+카카오 콘솔의 리다이렉트 URI에 여는 주소마다 등록하고, `.env`에 키 두 개를 적는다. 진짜 카카오로는 이 구성에서 아직 해 보지 않았다.
 
-| | 기본 주소를 그대로 쓴다 | `/api` 아래로 옮긴다 |
-| --- | --- | --- |
-| 바꿀 곳 | `Caddyfile`과 `vite.config.ts`에 두 주소를 더한다 | 백엔드의 로그인 설정에서 두 주소와 돌아올 주소를 바꾼다 |
-| 좋은 점 | Spring의 설명서와 예제가 그대로 맞는다 | "API만 `/api`로 나눈다"는 결정과 맞고 길을 나누는 설정이 그대로다 |
-| 조심할 것 | 화면의 `/login`과 겹치지 않게 `/login/oauth2/code/*`만 넘긴다 | 셋 중 하나를 빠뜨리면 돌아오다가 실패한다 |
-| 등록할 주소 | `https://<도메인>/login/oauth2/code/kakao` | `https://<도메인>/api/login/oauth2/code/kakao` |
+| 여는 곳 | 등록할 주소 |
+| --- | --- |
+| 배포용 구성을 PC에서 | `http://localhost/api/login/callback/kakao` |
+| 서버 | `https://<도메인>/api/login/callback/kakao` |

@@ -5,7 +5,10 @@
 	# 주소를 바꾸지 않고 그대로 넘긴다. /api를 떼지 않는다
 	@backend path /api /api/* /actuator/health
 	handle @backend {
-		reverse_proxy backend:8080
+		reverse_proxy backend:8080 {
+			# 80과 443이 아닌 포트로 열었을 때도 백엔드가 원래 주소를 안다. 로그인하고 돌아올 때 쓴다
+			header_up X-Forwarded-Port {http.request.port}
+		}
 	}
 
 	# 나머지 관리용 주소는 밖에서 열리지 않는다
