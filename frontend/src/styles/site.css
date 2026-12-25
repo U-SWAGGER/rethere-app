@@ -109,6 +109,17 @@ body { margin: 0; background: #efe9df; }
 .av { flex:none; width:38px; height:38px; border:1px solid var(--line); border-radius:50%; background:var(--linen); color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; }
 .bad { color:var(--red-dark); font-weight:600; }
 
+/* 내 기록과 여행 만들기 */
+.crumb { padding-top: 22px; margin-bottom: 20px; color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 5px; }
+.crumb a { min-height: 32px; display: flex; align-items: center; color: var(--muted); text-decoration: none; }
+.crumb a:hover { color: var(--red); }
+.empty { margin-top: 28px; padding: 54px 22px; border: 1px solid var(--line); border-radius:7px; text-align: center; background:transparent; }
+.empty .btn { margin-top: 18px; }
+.tabs { margin-top:24px; border-bottom:1px solid var(--line); display:flex; gap:24px; }
+.tabs button, .tabs a { min-height:48px; padding:0 2px; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; background:transparent; color:var(--muted); font-size:14px; font-weight:650; white-space:nowrap; }
+.tabs button[aria-pressed='true'], .tabs button[aria-selected='true'], .tabs a[aria-current='true'] { border-color:var(--red) !important; color:var(--ink) !important; }
+.xop { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 8px; }
+
 /* 꼬리말 */
 .ftr { margin-top:90px; border-top:1px solid var(--line); background:var(--paper); color:var(--muted); }
 .ftr .wrap { padding-top:24px; padding-bottom:30px; }
@@ -136,6 +147,7 @@ body { margin: 0; background: #efe9df; }
   .meg { grid-template-columns:minmax(0,1fr); gap:25px; }
   .mew { grid-column:auto; }
   .form { max-width:none; }
+  .tabs { gap:18px; overflow-x:auto; scrollbar-width:none; }
   .dlg { margin-top:70px; padding:21px 17px; }
   .form > fieldset, .form > div { padding:20px 0; }
   .ftr { margin-top:60px; }
