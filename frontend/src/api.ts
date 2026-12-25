@@ -37,3 +37,6 @@ export type Me = {
   admin: boolean;
   providers: (keyof typeof PROVIDER)[];
 };
+
+// GET /api/trips. 날짜는 "2027-01-14" 모양이고, 하루 여행이면 두 날짜가 같다
+export type Trip = { id: number; title: string; startDate: string; endDate: string };
