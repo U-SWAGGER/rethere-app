@@ -1,0 +1,30 @@
+# 한 주소에서 화면과 API를 나눈다. 도메인을 적으면 https 인증서를 스스로 받고 갱신한다
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# 주소를 바꾸지 않고 그대로 넘긴다. /api를 떼지 않는다
+	@backend path /api /api/* /actuator/health
+	handle @backend {
+		reverse_proxy backend:8080
+	}
+
+	# 나머지 관리용 주소는 밖에서 열리지 않는다
+	handle /actuator* {
+		respond 404
+	}
+
+	# 없는 파일에 index.html을 주면 새로 배포한 뒤 옛 화면이 이상하게 깨진다
+	handle /assets/* {
+		root * /srv
+		file_server
+	}
+
+	# /works 같은 화면 주소는 index.html을 주고 화면이 길을 찾는다
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		# 저장해 둔 화면을 쓰기 전에 새것이 있는지 묻는다. 배포가 바로 보인다
+		header Cache-Control no-cache
+		file_server
+	}
+}
