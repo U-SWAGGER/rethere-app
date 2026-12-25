@@ -3,6 +3,7 @@ build
 out
 .idea
 .vscode
+**/.photos
 **/.env*
 **/*.pem
 **/*.key

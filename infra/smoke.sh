@@ -87,4 +87,15 @@ published=$(docker ps --filter label=com.docker.compose.project=rethere-smoke --
 ok "포트는 web만 연다"
 if dc logs 2>&1 | grep -qF "$POSTGRES_PASSWORD"; then fail "로그에 비밀번호가 있다"; fi
 ok "로그에 비밀번호가 없다"
+
+# 사진 볼륨. 올리는 API(#36)가 없어 백엔드를 켠 사용자로 파일을 직접 넣어 본다
+in_backend() { dc exec -T backend sh -c "$1"; }
+in_backend '[ "$(id -u)" != 0 ]' || fail "백엔드가 root로 켜져 있다"
+in_backend 'echo smoke > "$PHOTO_DIR/smoke"' || fail "백엔드가 사진 폴더에 쓸 수 없다"
+dc exec -T web sh -c '[ ! -e /photos ]' || fail "web에서 사진 폴더가 보인다"
+dc down >/dev/null 2>&1
+dc up -d --wait --wait-timeout 180 >/dev/null 2>&1 || fail "껐다가 다시 켜지지 않는다"
+[ "$(in_backend 'cat "$PHOTO_DIR/smoke"' | tr -d '\r')" = smoke ] || fail "껐다 켜니 사진이 사라졌다"
+in_backend 'rm "$PHOTO_DIR/smoke" && [ ! -e "$PHOTO_DIR/smoke" ]' || fail "백엔드가 사진을 지울 수 없다"
+ok "사진은 백엔드만 쓰고, 껐다 켜도 남는다"
 echo "모두 통과"
