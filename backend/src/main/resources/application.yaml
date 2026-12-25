@@ -16,3 +16,10 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        # 다른 사이트에서 보낸 POST에는 쿠키가 붙지 않는다. 카카오에서 돌아오는 GET에는 붙는다
+        same-site: lax

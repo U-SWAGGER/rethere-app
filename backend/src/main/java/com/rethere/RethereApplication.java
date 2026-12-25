@@ -2,8 +2,10 @@ package com.rethere;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
 
-@SpringBootApplication
+// 켤 때마다 임시 비밀번호를 만드는 기본 사용자를 끈다. 로그인은 카카오, 구글, 네이버로만 한다
+@SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
 public class RethereApplication {
 
     public static void main(String[] args) {
