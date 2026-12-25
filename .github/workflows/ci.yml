@@ -40,3 +40,12 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+  # 배포용 이미지를 만들고 빈 DB로 켜서 주소가 맞게 나뉘는지 본다. 합치는 데 꼭 필요한 검사는 아니다
+  deploy:
+    name: deploy smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # 비밀번호나 .env가 필요 없다. 컨테이너와 볼륨은 끝나면 스스로 지운다
+      - run: bash infra/smoke.sh

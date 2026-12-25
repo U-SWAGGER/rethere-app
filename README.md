@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `backend/` | Spring Boot. Flyway 파일도 여기에 둔다 | 뼈대와 `V1`만 있음 |
 | `frontend/` | React + Vite | 머리말, 꼬리말, 빈 화면만 있음 |
-| `infra/` | 개발용 DB, 나중에 배포 설정 | DB만 있음 |
+| `infra/` | 개발용 DB, 배포용 구성 | 있음. AWS에는 아직 올리지 않음 |
 | `contracts/` | 초기 데이터를 받는 약속, 표 초안 | 있음 |
 | `docs/` | 기획과 설계 | 있음 |
 
@@ -34,6 +34,8 @@ cd backend
 ./gradlew test         # 시험. Docker가 켜져 있어야 한다. 개발용 DB는 쓰지 않는다
 ```
 
+올린 사진은 `backend/.photos/`에 저장된다. 다른 곳에 두려면 `.env`에 `PHOTO_DIR`을 절대 경로로 적는다. Windows에서도 `C:/photos`처럼 `/`로 쓴다. `\`는 읽을 때 사라진다. 저장소 바깥이 안전하다. 상대 경로는 서버를 켠 폴더가 기준이다. `./gradlew bootRun`은 늘 `backend/`이고, IDE나 `java -jar`로 켜면 그때의 실행 폴더다.
+
 ## 프론트엔드 켜기
 
 Node.js 24가 필요하다. 아직 API를 부르지 않아서 백엔드 없이도 켜진다.
@@ -44,6 +46,10 @@ npm ci
 npm run dev            # http://localhost:5173
 npm run build          # 타입 검사와 빌드
 ```
+
+## 배포할 때와 같은 모양으로 켜기
+
+매일 개발할 때는 필요 없다. 화면과 API를 http://localhost 한 주소에서 켠다. DB도 개발용과 따로다. 방법은 [infra/README.md](infra/README.md)에 있다.
 
 ## 문서
 
