@@ -20,11 +20,14 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
+// 로그인 회사의 이름
+export const PROVIDER = { KAKAO: '카카오', GOOGLE: '구글', NAVER: '네이버' };
+
 // GET /api/me
 export type Me = {
   id: number;
   nickname: string | null;
   joined: boolean;
   admin: boolean;
-  providers: ('KAKAO' | 'GOOGLE' | 'NAVER')[];
+  providers: (keyof typeof PROVIDER)[];
 };

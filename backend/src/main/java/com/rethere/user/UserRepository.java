@@ -32,6 +32,11 @@ public interface UserRepository extends JpaRepository<User, Integer> {
             + " WHERE u.id = :id AND u.joinedAt IS NULL")
     int join(Integer id, String nickname, String friendCode, Instant now);
 
+    @Transactional
+    @Modifying(clearAutomatically = true)
+    @Query("UPDATE User u SET u.nickname = :nickname WHERE u.id = :id")
+    void rename(Integer id, String nickname);
+
     @Modifying
     @Query(nativeQuery = true, value = "INSERT INTO user_consents (user_id, item, agreed_at)"
             + " VALUES (:id, 'AGE_14', :now), (:id, 'TERMS', :now), (:id, 'PRIVACY', :now)")

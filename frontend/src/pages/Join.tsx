@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { api, ApiError } from '../api';
+import { api, ApiError, PROVIDER } from '../api';
 import type { Me } from '../api';
 import { takeReturnTo, useAuth } from '../auth';
-
-const PROVIDER = { KAKAO: '카카오', GOOGLE: '구글', NAVER: '네이버' };
 
 const AGREEMENTS = [
   { key: 'ageOver14', text: '만 14세 이상이에요' },
