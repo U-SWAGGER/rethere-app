@@ -43,6 +43,10 @@ public class Appearance {
         return work;
     }
 
+    public Place getPlace() {
+        return place;
+    }
+
     /** 확인 아이콘을 붙이는가. */
     public boolean isChecked() {
         return Set.of("자동", "관리자").contains(checkIcon);

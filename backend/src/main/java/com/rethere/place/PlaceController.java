@@ -25,7 +25,7 @@ class PlaceController {
      * closedDays가 null이면 "휴무일 정보 없음"이다.
      */
     record PlaceDetail(Integer id, String name, String type, String notice, String address, boolean addressOld,
-            boolean gone, boolean addable, boolean locationOpen, BigDecimal latitude, BigDecimal longitude,
+            boolean gone, Place.VisitState visitState, boolean addable, boolean locationOpen, BigDecimal latitude, BigDecimal longitude,
             List<String> aliases, Status status, ClosedDays closedDays, List<PlaceWork> works) {
     }
 
@@ -47,18 +47,17 @@ class PlaceController {
         Place place = places.findVisible(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         boolean open = place.isLocationOpen();
         return new PlaceDetail(place.getId(), place.getName(), place.getPlaceType(), place.getNotice(),
-                place.getAddress(), place.isAddressOld(), place.isGone(), place.isAddable(), open,
+                place.getAddress(), place.isAddressOld(), place.isGone(), place.getVisitState(), place.isAddable(), open,
                 place.getLatitude(), place.getLongitude(), open ? places.findAliases(id) : List.of(),
-                status(id, open),
+                status(place),
                 place.getClosedDays() == null ? null
                         : new ClosedDays(place.getClosedDays(), place.getClosedDaysChecked()),
                 works(id, open));
     }
 
-    private Status status(Integer id, boolean open) {
-        return places.findStatus(id)
-                .map(s -> new Status(s.getExistence(), s.getAccess(), s.getBusiness(),
-                        open ? s.getLastCheckedOn() : null))
+    private Status status(Place place) {
+        return places.findStatus(place.getId())
+                .map(s -> new Status(s.getExistence(), s.getAccess(), s.getBusiness(), place.getLastCheckedOn()))
                 .orElse(new Status("모름", "모름", "모름", null));
     }
 
