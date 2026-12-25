@@ -89,6 +89,12 @@ body { margin: 0; background: #efe9df; }
 .agw { display:flex; align-items:center; gap:12px; }
 .agw .txt { justify-content:flex-end; }
 
+/* 로그인 창. 디자인의 .dim은 <dialog>의 ::backdrop으로 대신한다 */
+.dlg { position:fixed; width:calc(100% - 36px); max-width:460px; margin:90px auto 0; color:var(--ink); padding:26px; border:1px solid var(--line); border-top:3px solid var(--red); border-radius:7px; background:var(--sheet); box-shadow:var(--shadow); }
+.dlg::backdrop { background:rgba(27,27,24,.45); backdrop-filter:blur(2px); }
+.lgb { min-height:48px; padding:0 12px; border:1px solid transparent; border-radius:12px; font-family:system-ui,sans-serif !important; font-size:15px !important; font-weight:600; letter-spacing:normal !important; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:10px; }
+.lgb[data-w='kakao'] { background:#fee500; color:rgba(0,0,0,.85); }
+
 /* 꼬리말 */
 .ftr { margin-top:90px; border-top:1px solid var(--line); background:var(--paper); color:var(--muted); }
 .ftr .wrap { padding-top:24px; padding-bottom:30px; }
@@ -114,6 +120,7 @@ body { margin: 0; background: #efe9df; }
   .hdr .hs { display:none; }
   .mnav { padding-inline:18px; }
   .form { max-width:none; }
+  .dlg { margin-top:70px; padding:21px 17px; }
   .form > fieldset, .form > div { padding:20px 0; }
   .ftr { margin-top:60px; }
   .ftr .wrap { padding-top:21px; }
