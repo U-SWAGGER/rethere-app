@@ -16,6 +16,10 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  mvc:
+    # 오류 응답을 표준 모양(status, title, detail)으로 준다. ResponseStatusException에 적은 이유는 detail에 들어간다
+    problemdetails:
+      enabled: true
 server:
   servlet:
     session:

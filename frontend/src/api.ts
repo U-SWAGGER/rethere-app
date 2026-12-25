@@ -28,3 +28,14 @@ export type Me = {
   admin: boolean;
   providers: ('KAKAO' | 'GOOGLE' | 'NAVER')[];
 };
+
+// GET /api/works
+export type WorkList = {
+  items: {
+    id: number;
+    title: string;
+    type: '드라마' | '영화';
+    year: number | null;
+    placeCount: number;
+  }[];
+};
