@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import Layout from './components/Layout';
+import Friends from './pages/Friends';
 import Home from './pages/Home';
 import Join from './pages/Join';
 import LoginDone from './pages/LoginDone';
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
       { path: '/join', element: <Join /> },
       { path: '/login/done', element: <LoginDone /> },
       { path: '/me', element: <MyInfo /> },
+      { path: '/friends', element: <Friends /> },
 
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
       { path: '/map', element: <Preparing title="지도" /> },

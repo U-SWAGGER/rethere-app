@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth';
 import BackMark from './BackMark';
 
-// 머리말. 알림(#41), 친구(#23), 운영 화면의 머리말은 그 기능을 만들 때 옮긴다
+// 머리말. 알림(#41)과 운영 화면의 머리말은 그 기능을 만들 때 옮긴다
 export default function Header() {
   const [menu, setMenu] = useState(false);
   const close = () => setMenu(false);
@@ -123,6 +123,11 @@ export default function Header() {
               <NavLink to={my.to} onClick={close}>
                 {me.joined ? '내 정보' : my.text}
               </NavLink>
+              {me.joined && (
+                <NavLink to="/friends" onClick={close}>
+                  친구
+                </NavLink>
+              )}
               <button
                 type="button"
                 className="btn sec2"
