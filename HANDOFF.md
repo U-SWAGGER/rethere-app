@@ -13,7 +13,8 @@
 | 개발용 DB (`infra/compose.yaml`) | 켜진다 | PC에서 PostgreSQL 18로 켜 봤다 |
 | 표 초안 (`contracts/schema.draft.sql`) | `V1`로 대신했다. 이제 쓰지 않는다 | - |
 | 초기 데이터 | **받지 않았다** | 데이터 저장소에서 좌표 두 곳의 검수를 기다린다 |
-| CI (`.github/workflows/ci.yml`) | 백엔드 시험, 프론트엔드 빌드 | 같은 명령이 리눅스 컨테이너에서 통과했다. GitHub에서는 아직 돌려 보지 않았다 |
+| CI (`.github/workflows/ci.yml`) | 백엔드 시험, 프론트엔드 빌드. `main`과 `develop`의 PR과 병합 뒤에 돈다 | GitHub에서 통과했다 |
+| 브랜치 | `develop`이 기본 브랜치다. `main`과 `develop`에 보호 규칙이 있다 ([16 문서](docs/16-Git협업규칙.md)) | GitHub API로 적용된 규칙을 조회했다 |
 | AWS | **없다** | - |
 
 ## 다음 순서
