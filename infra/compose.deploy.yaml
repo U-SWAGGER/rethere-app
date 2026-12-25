@@ -34,6 +34,11 @@ services:
       # Caddy가 알려 준 원래 주소(http인지 https인지)를 믿는다. https면 쿠키에 Secure가 붙는다.
       # 그래서 백엔드의 포트를 밖으로 열면 안 된다
       SERVER_FORWARD_HEADERS_STRATEGY: native
+      # 아래 볼륨의 자리. PC의 .env에 적은 PHOTO_DIR은 쓰지 않는다
+      PHOTO_DIR: /photos
+    volumes:
+      # 올린 사진. 지우면 되돌릴 수 없다. 백엔드에만 연결한다
+      - photos:/photos
     depends_on:
       db:
         condition: service_healthy
@@ -69,5 +74,6 @@ services:
 
 volumes:
   db:
+  photos:
   caddy_data:
   caddy_config:
