@@ -1,0 +1,103 @@
+# 켜는 방법
+
+| 무엇 | 파일 | 쓰임 | 프로젝트 이름 |
+| --- | --- | --- | --- |
+| 개발용 DB | `compose.yaml` | 매일 개발할 때. 백엔드와 화면은 PC에서 바로 켠다 ([README](../README.md)) | `rethere` |
+| 배포용 구성 | `compose.deploy.yaml` | 배포할 때와 같은 모양을 PC에서 확인할 때, 서버에 올릴 때 | `rethere-deploy` |
+| 자동 확인 | `smoke.sh` | 배포용 구성을 빈 DB로 켜서 확인하고 지운다. CI도 이것을 쓴다 | `rethere-smoke` |
+
+프로젝트 이름이 달라 컨테이너와 DB 볼륨이 섞이지 않는다. 배포용 구성을 지워도 개발용 데이터는 남는다.
+
+## 배포용 구성을 PC에서 켜기
+
+Docker가 필요하다. 저장소 맨 위에서 실행한다. Windows(PowerShell, Git Bash), macOS, Linux에서 명령이 같다.
+
+```bash
+cp .env.example .env      # 이미 있으면 하지 않는다. POSTGRES_PASSWORD를 영문과 숫자로 채운다
+docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db up -d --build --wait
+```
+
+http://localhost 를 연다. `127.0.0.1`이나 휴대폰에서는 열리지 않는다. 서버 상태는 http://localhost/actuator/health 다.
+
+```bash
+docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db ps              # 상태
+docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db logs backend    # 로그
+docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db down            # 끄기. DB와 사진은 남는다
+docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db down -v         # 확인용 DB와 사진까지 지우기
+```
+
+- 끄지 않으면 Docker를 다시 켤 때 백엔드와 화면도 함께 켜진다.
+- 80이나 443을 다른 프로그램이 쓰면 `.env`에 `HTTP_PORT=8088`, `HTTPS_PORT=8443`처럼 적고 http://localhost:8088 을 연다.
+- Windows에서 `Read access to path` 오류로 빌드가 멈추면 터미널의 경로가 소문자 `c:`로 열린 것이다. Docker가 대문자와 다르게 본다. PowerShell에서 `cd C:\...`처럼 대문자로 다시 들어가서 켠다.
+- 확인용 DB의 비밀번호는 처음 켤 때 정해진다. `.env`의 비밀번호를 바꿨으면 `down -v`를 하고 다시 켠다.
+
+자동 확인은 `.env` 없이 된다. Windows에서는 Git Bash에서 실행한다.
+
+```bash
+bash infra/smoke.sh
+```
+
+## 구성
+
+```text
+브라우저 → web (Caddy) ─ /api, /api/*, /actuator/health → backend → DB, 사진 볼륨
+                       ├ 나머지 /actuator*             → 404
+                       └ 나머지                        → 화면 (없는 주소는 index.html)
+```
+
+- 밖으로 여는 포트는 web의 80과 443뿐이다. PC에서는 그 PC에서만 열린다.
+- **백엔드의 포트를 밖으로 열지 않는다.** 백엔드는 Caddy가 알려 준 원래 주소를 믿는다. 바로 열면 다른 사람이 이 값을 속일 수 있다.
+- 올린 사진은 `photos` 볼륨에 있고 백엔드에만 연결한다. web에서는 보이지 않는다. 백엔드는 root가 아닌 사용자(번호 10001)로 켜지고, 이 폴더의 주인이다. **번호를 바꾸면 전에 만든 볼륨에 쓸 수 없다.**
+- `.env`의 `PHOTO_DIR`은 PC에서 개발할 때만 쓴다. 배포용 구성에서는 늘 `/photos`다.
+- 쿠키의 `Secure`는 따로 켜지 않는다. https로 온 요청이면 저절로 붙고, http://localhost 에서는 붙지 않는다.
+
+## 환경 변수
+
+**켤 때 읽는 것.** 저장소 맨 위의 `.env`에 적는다. 바꾸면 `up -d`를 다시 한다. 이미지는 다시 만들지 않는다.
+
+| 이름 | 비우면 | 서버에서 |
+| --- | --- | --- |
+| `POSTGRES_PASSWORD` | 켜지지 않는다 | DB 비밀번호 |
+| `POSTGRES_USER` | `rethere` | DB 사용자 |
+| `POSTGRES_DB` | `rethere` | 쓰지 않는다. 아래 주소에 적는다 |
+| `SPRING_DATASOURCE_URL` | 확인용 DB | `jdbc:postgresql://<DB 주소>:5432/<DB 이름>?sslmode=require` |
+| `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET` | 켜지지만 로그인이 안 된다 | 카카오의 REST API 키와 클라이언트 시크릿 |
+| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 켜지지만 네이버 로그인이 안 된다 | 네이버 애플리케이션의 키 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 켜지지만 구글 로그인이 안 된다 | 구글 OAuth 클라이언트의 키 |
+| `SITE_ADDRESS` | `http://localhost` | 도메인만 적는다 (`example.com`). https가 저절로 켜진다 |
+| `WEB_BIND` | `127.0.0.1` | `0.0.0.0` |
+| `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | 비워 둔다. 인증서를 받으려면 80과 443이어야 한다 |
+
+**이미지를 만들 때 들어가는 것.** 지금은 없다. 화면은 API를 `/api`로 시작하는 상대 주소로 불러서 주소를 넣을 필요가 없다. 나중에 `VITE_`로 시작하는 값을 쓰면 화면 파일에 그대로 들어가 **누구나 볼 수 있고**, 바꾸면 이미지를 다시 만들어야 한다. 비밀값을 넣지 않는다.
+
+**비밀값:** `docker compose config`와 `docker inspect`는 비밀번호를 그대로 보여준다. 결과를 채팅이나 이슈에 붙이지 않는다. Dockerfile의 `ARG`와 `ENV`에도 비밀값을 넣지 않는다. 이미지에 남는다.
+
+## 서버에 올리는 순서
+
+**아직 해 보지 않았다.** #72의 두 번째 PR에서 해 보고 고친다. 돈이 드는 것을 만들기 전에 한 달 비용을 팀에 알리고 동의를 받는다.
+
+1. 서버와 DB를 만든다. 서버는 80과 443만 모두에게 열고, DB는 그 서버에서만 접속되게 한다.
+2. 도메인이 서버를 가리키게 한다. 이것이 끝나야 인증서를 받을 수 있다.
+3. 서버에서 `main`을 받고 `.env`를 만든다. 만든 사람만 읽게 한다 (`chmod 600 .env`).
+4. 켠다. `--profile local-db`를 붙이지 않는다.
+
+   ```bash
+   docker compose --env-file .env -f infra/compose.deploy.yaml up -d --build --wait
+   ```
+
+5. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. DB에 밖에서 접속되지 않는 것도 본다.
+
+인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다. 올린 사진이 모두 사라지고 되돌릴 수 없다.** 인증서도 다시 받아야 하는데, 자주 받으면 발급이 한동안 막힌다.
+
+사진은 그 서버의 디스크에만 있다. 서버를 지우거나 바꾸면 함께 사라지니 먼저 옮긴다. S3로 바꾸는 것과 이미 올린 사진을 옮기는 것은 #52에서 따로 한다.
+
+## 카카오 로그인
+
+카카오 콘솔의 리다이렉트 URI에 여는 주소마다 등록하고, `.env`에 키 두 개를 적는다. 진짜 카카오로는 이 구성에서 아직 해 보지 않았다.
+
+| 여는 곳 | 등록할 주소 |
+| --- | --- |
+| 배포용 구성을 PC에서 | `http://localhost/api/login/callback/kakao` |
+| 서버 | `https://<도메인>/api/login/callback/kakao` |
+
+네이버와 구글도 같다. 끝의 `kakao`를 `naver`, `google`로 바꿔 각 회사의 콘솔에 등록한다.

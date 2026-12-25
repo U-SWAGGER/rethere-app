@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { api, ApiError } from '../api';
+import { api, ApiError, PROVIDER } from '../api';
 import type { Me } from '../api';
-
-const PROVIDER = { KAKAO: '카카오', GOOGLE: '구글', NAVER: '네이버' };
+import { takeReturnTo, useAuth } from '../auth';
 
 const AGREEMENTS = [
   { key: 'ageOver14', text: '만 14세 이상이에요' },
@@ -37,6 +36,7 @@ function Check({ on }: { on: boolean }) {
 // 가입. 처음 로그인한 사람만 본다
 export default function Join() {
   const navigate = useNavigate();
+  const { reload, openLogin } = useAuth();
   const [me, setMe] = useState<Me>();
   const [name, setName] = useState('');
   const [agreed, setAgreed] = useState(NONE);
@@ -45,13 +45,21 @@ export default function Join() {
   const all = AGREEMENTS.every(({ key }) => agreed[key]);
 
   useEffect(() => {
-    api<Me>('/api/me')
-      .then((user) => (user.joined ? navigate('/', { replace: true }) : setMe(user)))
-      .catch((e) => {
-        if (e instanceof ApiError && e.status === 401) navigate('/login', { replace: true });
-        else setError('불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.');
-      });
-  }, [navigate]);
+    let open = true;
+    reload().then(
+      (user) => {
+        if (!open) return;
+        if (user && !user.joined) return setMe(user);
+        navigate('/', { replace: true });
+        if (!user) openLogin();
+      },
+      () => open && setError('불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.'),
+    );
+    return () => {
+      open = false;
+    };
+    // 화면을 열 때 한 번만 확인한다
+  }, []);
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -60,11 +68,13 @@ export default function Join() {
     setSaving(true);
     try {
       await api('/api/signup', 'POST', { nickname: name, ...agreed });
-      navigate('/records', { replace: true });
+      // 이름을 머리말에 보여주려고 다시 읽는다. 실패해도 가입은 끝났으므로 넘어간다
+      await reload().catch(() => {});
+      navigate(takeReturnTo(), { replace: true });
     } catch (e) {
       setSaving(false);
       const status = e instanceof ApiError ? e.status : 0;
-      if (status === 401) navigate('/login', { replace: true });
+      if (status === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
       else if (status === 409) navigate('/', { replace: true });
       else if (status === 400) setError('쓸 수 없는 이름이에요. 다른 이름을 적어 주세요.');
       else setError('가입하지 못했어요. 잠시 뒤에 다시 눌러 주세요.');

@@ -1,7 +1,10 @@
 import { createBrowserRouter } from 'react-router';
 import Layout from './components/Layout';
+import Friends from './pages/Friends';
 import Home from './pages/Home';
 import Join from './pages/Join';
+import LoginDone from './pages/LoginDone';
+import MyInfo from './pages/MyInfo';
 import NotFound from './pages/NotFound';
 import Preparing from './pages/Preparing';
 import Work from './pages/Work';
@@ -15,13 +18,15 @@ export const router = createBrowserRouter([
       { path: '/works', element: <Works /> },
       { path: '/works/:workId', element: <Work /> },
       { path: '/join', element: <Join /> },
+      { path: '/login/done', element: <LoginDone /> },
+      { path: '/me', element: <MyInfo /> },
+      { path: '/friends', element: <Friends /> },
 
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
       { path: '/map', element: <Preparing title="지도" /> },
       { path: '/records', element: <Preparing title="내 기록" /> },
       { path: '/search', element: <Preparing title="찾기" /> },
       { path: '/request', element: <Preparing title="촬영지 찾기 요청" /> },
-      { path: '/login', element: <Preparing title="로그인" /> },
       { path: '/rule', element: <Preparing title="확인 기준" /> },
       { path: '/terms', element: <Preparing title="이용약관" /> },
       { path: '/privacy', element: <Preparing title="개인정보처리방침" /> },
