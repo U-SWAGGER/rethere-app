@@ -12,6 +12,8 @@ build/
 .gradle/
 out/
 *.log
+# 개발할 때 올린 사진 (PHOTO_DIR의 기본값)
+.photos/
 
 # 도구
 .idea/
