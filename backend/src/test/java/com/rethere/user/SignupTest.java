@@ -1,0 +1,107 @@
+package com.rethere.user;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Testcontainers
+@Transactional
+class SignupTest {
+
+    @Container
+    @ServiceConnection
+    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @Test
+    void 이름과_세_가지_동의를_받으면_가입된다() throws Exception {
+        int id = TestUsers.notJoined(jdbc);
+        jdbc.update("INSERT INTO user_logins (provider, provider_user_id, user_id) VALUES ('NAVER', '지어낸 번호', ?)", id);
+
+        signup(id, "  가나다라마바사아자차카타  ", true, true, true).andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/me").with(TestUsers.login(id)))
+                .andExpect(jsonPath("$.nickname").value("가나다라마바사아자차카타"))
+                .andExpect(jsonPath("$.joined").value(true))
+                .andExpect(jsonPath("$.providers[0]").value("NAVER"));
+        assertThat(jdbc.queryForObject("SELECT friend_code FROM users WHERE id = ?", String.class, id))
+                .matches("[A-HJ-NP-Z2-9]{8}");
+        assertThat(jdbc.queryForList("SELECT item FROM user_consents WHERE user_id = ? AND agreed_at IS NOT NULL",
+                String.class, id)).containsExactlyInAnyOrder("AGE_14", "TERMS", "PRIVACY");
+    }
+
+    // 빈 이름, 공백, 전각 공백과 nbsp, 폭이 없는 글자, 제어 문자, 13자
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   ", "\u3000\u00a0", "\u200b\u200b", "가\\u0000나", "가\\n나", "가나다라마바사아자차카타파"})
+    void 쓸_수_없는_이름은_400이다(String nickname) throws Exception {
+        int id = TestUsers.notJoined(jdbc);
+        signup(id, nickname, true, true, true).andExpect(status().isBadRequest());
+        assertNotJoined(id);
+    }
+
+    @Test
+    void 하나라도_동의하지_않으면_400이다() throws Exception {
+        int id = TestUsers.notJoined(jdbc);
+        signup(id, "지어낸 이름", false, true, true).andExpect(status().isBadRequest());
+        signup(id, "지어낸 이름", true, false, true).andExpect(status().isBadRequest());
+        signup(id, "지어낸 이름", true, true, false).andExpect(status().isBadRequest());
+        send(id, "{\"nickname\":\"지어낸 이름\"}").andExpect(status().is4xxClientError());
+        assertNotJoined(id);
+    }
+
+    @Test
+    void 이미_가입했으면_409이고_이름이_바뀌지_않는다() throws Exception {
+        int id = TestUsers.member(jdbc);
+        signup(id, "다른 이름", true, true, true).andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("SELECT nickname FROM users WHERE id = ?", String.class, id))
+                .isEqualTo("지어낸 회원");
+    }
+
+    @Test
+    void 로그인하지_않으면_가입할_수_없다() throws Exception {
+        mvc.perform(post("/api/signup").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private ResultActions signup(int id, String nickname, boolean age, boolean terms, boolean privacy) throws Exception {
+        return send(id, "{\"nickname\":\"%s\",\"ageOver14\":%b,\"terms\":%b,\"privacy\":%b}"
+                .formatted(nickname, age, terms, privacy));
+    }
+
+    private ResultActions send(int id, String json) throws Exception {
+        return mvc.perform(post("/api/signup").with(TestUsers.login(id)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(json));
+    }
+
+    private void assertNotJoined(int id) {
+        assertThat(jdbc.queryForObject("SELECT joined_at IS NULL AND friend_code IS NULL FROM users WHERE id = ?",
+                Boolean.class, id)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_consents WHERE user_id = ?", Integer.class, id)).isZero();
+    }
+}
