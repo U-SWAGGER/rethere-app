@@ -15,9 +15,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -362,17 +364,131 @@ class ExpenseTest {
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void 낸_사람을_확인한_때부터_저장할_때까지_일행의_줄을_잠근다() throws Exception {
         try {
-            // 여행의 줄을 잡아 두면, 낸 사람을 확인한 뒤 저장하는 곳에서 멈춘다
-            during(transactions, jdbc, () -> jdbc.queryForList("SELECT id FROM trips WHERE id = ? FOR UPDATE", trip),
-                    () -> add(paidBy(me)),
+            int payer = nameOnly(trip);
+            // 적은 사람의 줄을 잡아 두면, 낸 사람을 확인한 뒤 저장하는 곳에서 멈춘다.
+            // 외래 키도 낸 사람의 줄을 약하게 잠그므로, 그것만으로는 막지 못하는 잠금으로 확인한다. 정산에서 뺄 때의 UPDATE와 같다
+            during(transactions, jdbc,
+                    () -> jdbc.queryForList("SELECT id FROM trip_members WHERE id = ? FOR UPDATE", me),
+                    () -> add(paidBy(payer)),
                     () -> assertThatThrownBy(() -> jdbc.queryForList(
-                            "SELECT id FROM trip_members WHERE id = ? FOR UPDATE NOWAIT", me))
+                            "SELECT id FROM trip_members WHERE id = ? FOR NO KEY UPDATE NOWAIT", payer))
                             .hasMessageContaining("could not obtain lock"));
 
             assertThat(count()).isOne();
         } finally {
             clean();
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"POST", "PATCH", "DELETE"})
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 여행의_줄을_지출과_일행보다_먼저_잠근다(String method) throws Exception {
+        try {
+            int id = add(paidBy(me));
+
+            // 여행에서 기다리는 동안 지출과 일행을 잠글 수 있어야, 일행을 이을 때 서로 기다리다 멈추지 않는다
+            during(transactions, jdbc, this::holdTrip, () -> write(method, owner, id).andExpect(status().is2xxSuccessful()),
+                    () -> {
+                        jdbc.queryForList("SELECT id FROM trip_members WHERE id = ? FOR UPDATE NOWAIT", me);
+                        jdbc.queryForList("SELECT id FROM expenses WHERE id = ? FOR UPDATE NOWAIT", id);
+                    });
+
+            assertThat(count()).isEqualTo(switch (method) {
+                case "POST" -> 2;
+                case "PATCH" -> 1;
+                default -> 0;
+            });
+        } finally {
+            clean();
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"POST, 나감", "PATCH, 나감", "DELETE, 나감", "POST, 지움", "PATCH, 지움", "DELETE, 지움",
+            "POST, 완전히 지움", "PATCH, 완전히 지움", "DELETE, 완전히 지움"})
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 기다리는_사이에_권한이_없어지면_저장하지_않는다(String method, String change) throws Exception {
+        try {
+            int member = join(trip, friend, "MEMBER", "JOINED");
+            int id = add(LUNCH);
+            Map<String, Object> before = row(id);
+
+            during(transactions, jdbc, () -> {
+                holdTrip();
+                switch (change) {
+                    case "나감" -> jdbc.update("UPDATE trip_members SET status = 'LEFT' WHERE id = ?", member);
+                    case "지움" -> jdbc.update("UPDATE trips SET deleted_at = now() WHERE id = ?", trip);
+                    default -> jdbc.update("DELETE FROM trips WHERE id = ?", trip);
+                }
+            }, () -> write(method, friend, id).andExpect(status().isNotFound()), () -> { });
+
+            if (change.equals("완전히 지움")) {
+                assertThat(count()).isZero();
+            } else {
+                assertThat(count()).isOne();
+                assertThat(row(id)).isEqualTo(before);
+            }
+        } finally {
+            clean();
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 적은_사람은_잠근_뒤에_다시_확인한_일행이다() throws Exception {
+        try {
+            int old = join(trip, friend, "MEMBER", "JOINED");
+            var changed = new AtomicInteger();
+
+            during(transactions, jdbc, () -> {
+                holdTrip();
+                jdbc.update("DELETE FROM trip_members WHERE id = ?", old);
+                changed.set(join(trip, friend, "MEMBER", "JOINED"));
+            }, () -> write("POST", friend, 0).andExpect(status().isCreated()), () -> { });
+
+            assertThat(jdbc.queryForObject("SELECT created_by FROM expenses", Integer.class)).isEqualTo(changed.get());
+        } finally {
+            clean();
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 다른_여행의_지출은_기다리지_않는다() throws Exception {
+        int other = newTrip();
+        try {
+            int id = add(LUNCH);
+
+            new TransactionTemplate(transactions).executeWithoutResult(tx -> {
+                jdbc.queryForList("SELECT id FROM trips WHERE id = ? FOR UPDATE", other);
+                var sent = new CompletableFuture<Void>();
+                Thread.startVirtualThread(() -> {
+                    try {
+                        for (String method : List.of("POST", "PATCH", "DELETE")) {
+                            write(method, owner, id).andExpect(status().is2xxSuccessful());
+                        }
+                        sent.complete(null);
+                    } catch (Throwable e) {
+                        sent.completeExceptionally(e);
+                    }
+                });
+                assertThat(sent).succeedsWithin(10, TimeUnit.SECONDS);
+            });
+        } finally {
+            jdbc.update("DELETE FROM trips WHERE id = ?", other);
+            clean();
+        }
+    }
+
+    /** 지출 API가 여행을 잠그는 것과 같은 세기다. 더 약하게 잠그면 기다리지 않는다. */
+    private void holdTrip() {
+        jdbc.queryForList("SELECT id FROM trips WHERE id = ? FOR NO KEY UPDATE", trip);
+    }
+
+    /** id는 POST에서 쓰지 않는다. */
+    private ResultActions write(String method, int user, int id) throws Exception {
+        return as(user, json(HttpMethod.valueOf(method), method.equals("POST") ? url() : url(id), LUNCH));
     }
 
     interface Step {
