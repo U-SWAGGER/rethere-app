@@ -1,6 +1,7 @@
 package com.rethere.settlement;
 
 import com.rethere.trip.TripAccess;
+import com.rethere.trip.TripLock;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Collections;
@@ -54,10 +55,12 @@ class ExpenseController {
 
     private final JdbcClient jdbc;
     private final TripAccess access;
+    private final TripLock lock;
 
-    ExpenseController(JdbcClient jdbc, TripAccess access) {
+    ExpenseController(JdbcClient jdbc, TripAccess access, TripLock lock) {
         this.jdbc = jdbc;
         this.access = access;
+        this.lock = lock;
     }
 
     /** payerId는 일행 번호(trip_members)다. 낸 사람, 날짜, 메모는 적지 않았으면 null이다. */
@@ -84,7 +87,7 @@ class ExpenseController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Expense create(@PathVariable int tripId, @RequestBody Map<String, Object> body) {
-        int me = lockTrip(tripId);
+        int me = lock.requireMember(tripId);
         Input input = read(body);
         checkPayer(tripId, input.payerId());
         int id = jdbc.sql("""
@@ -99,7 +102,7 @@ class ExpenseController {
     @PatchMapping("/{id}")
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Expense update(@PathVariable int tripId, @PathVariable int id, @RequestBody Map<String, Object> body) {
-        lockTrip(tripId);
+        lock.requireMember(tripId);
         if (Collections.disjoint(body.keySet(), FIELDS)) {
             throw bad("고칠 값이 없다");
         }
@@ -125,24 +128,10 @@ class ExpenseController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void remove(@PathVariable int tripId, @PathVariable int id) {
-        lockTrip(tripId);
+        lock.requireMember(tripId);
         if (jdbc.sql("DELETE FROM expenses WHERE id = ? AND trip_id = ?").params(id, tripId).update() == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-    }
-
-    /**
-     * 여행의 줄을 다른 줄보다 먼저 잠근다. 지출과 일행을 함께 고치는 기능과 순서가 같아야 서로 기다리다 멈추지 않는다 (docs/18).
-     * 기다리는 사이에 나갔거나 여행이 지워졌을 수 있어서, 잠근 다음 문장에서 권한을 다시 본다.
-     * 한 문장으로 합치거나 REPEATABLE_READ로 열면 기다리기 전의 권한이 보인다.
-     * 잠그기 전에도 보는 것은 일행이 아닌 사람이 남의 여행을 잠그지 못하게 하려는 것이다.
-     *
-     * @return 나의 일행 번호
-     */
-    private int lockTrip(int tripId) {
-        access.requireMember(tripId);
-        jdbc.sql("SELECT id FROM trips WHERE id = ? FOR NO KEY UPDATE").param(tripId).query(Integer.class).optional();
-        return access.requireMember(tripId);
     }
 
     private Expense find(int id) {
