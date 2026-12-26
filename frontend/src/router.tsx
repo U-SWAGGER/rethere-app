@@ -6,6 +6,7 @@ import Join from './pages/Join';
 import LoginDone from './pages/LoginDone';
 import MyInfo from './pages/MyInfo';
 import NotFound from './pages/NotFound';
+import Place from './pages/Place';
 import Preparing from './pages/Preparing';
 import Records, { NotReady } from './pages/Records';
 import Trip from './pages/Trip';
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <Home /> },
       { path: '/works', element: <Works /> },
       { path: '/works/:workId', element: <Work /> },
+      { path: '/places/:placeId', element: <Place /> },
       { path: '/join', element: <Join /> },
       { path: '/login/done', element: <LoginDone /> },
       { path: '/me', element: <MyInfo /> },
@@ -37,9 +39,6 @@ export const router = createBrowserRouter([
       },
       { path: '/trips/new', element: <TripForm /> },
       { path: '/trips/:tripId', element: <Trip /> },
-
-      // 장소 상세는 #12에서 만든다
-      { path: '/places/:placeId', element: <Preparing title="장소 상세" /> },
 
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
       { path: '/map', element: <Preparing title="지도" /> },

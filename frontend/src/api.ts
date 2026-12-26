@@ -53,12 +53,13 @@ export type WorkList = { items: WorkItem[] };
 
 // GET /api/works/{id}. 없는 작품과 보여줄 장소가 없는 작품은 404다
 export type VisitState = 'OPEN' | 'WAITING' | 'BLOCKED' | 'GONE';
+export type Access = '자유' | '유료·예약' | '사유지' | '통제' | '불가' | '모름';
 export type WorkPlace = {
   id: number;
   name: string;
   address: string | null;
   visitState: VisitState;
-  access: '자유' | '유료·예약' | '사유지' | '통제' | '불가' | '모름';
+  access: Access;
   lastCheckedOn: string | null;
   locationOpen: boolean;
   checked: boolean;
@@ -70,4 +71,33 @@ export type WorkDetail = {
   type: '드라마' | '영화';
   year: number | null;
   places: WorkPlace[];
+};
+
+// GET /api/places/{id}. 없는 장소와 숨긴 장소는 404다. locationOpen이 거짓이면 이름, 유형, 안내, 동까지의 주소,
+// 현재 상태, 작품 이름만 있고 나머지는 null이거나 비어 있다
+export type PlaceDetail = {
+  id: number;
+  name: string;
+  type: string | null;
+  notice: string | null;
+  address: string | null;
+  addressOld: boolean;
+  gone: boolean;
+  visitState: VisitState;
+  addable: boolean;
+  locationOpen: boolean;
+  latitude: number | null;
+  longitude: number | null;
+  aliases: string[];
+  status: { existence: string; access: Access; business: string; lastCheckedOn: string | null };
+  closedDays: { days: string; checked: string } | null;
+  works: {
+    id: number;
+    title: string;
+    type: '드라마' | '영화' | null;
+    year: number | null;
+    checked: boolean;
+    notice: string | null;
+    scenes: string[];
+  }[];
 };
