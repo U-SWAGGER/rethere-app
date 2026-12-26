@@ -260,9 +260,7 @@ body { margin: 0; background: #efe9df; }
 }
 
 /* 작품 상세. 같은 커밋에서 작품 상세에 필요한 줄만 옮겼다. .ckm과 .wk-nm은 새로 만들었고, 그림이 없어 .wk-scn은 한 칸이다 */
-.crumb { color:var(--muted); display:flex; align-items:center; }
-.crumb a { color:var(--muted); text-decoration:none; }
-.wk .crumb { margin:10px 0 0; font-size:14px; gap:8px; }
+.wk .crumb { padding:0; margin:10px 0 0; font-size:14px; gap:8px; }
 .wk .crumb a { min-height:27px; display:flex; align-items:center; }
 .rs .pl-stat { margin-top:13px; color:var(--ink-2); font-size:15.500px; line-height:28px; display:flex; flex-wrap:wrap; align-items:center; }
 .pl-stat > * + * { margin-left:12px !important; padding-left:12px !important; background:linear-gradient(#c9c2b7,#c9c2b7) left center/1px 15px no-repeat !important; }
@@ -328,3 +326,15 @@ body { margin: 0; background: #efe9df; }
   .wk-tabs { flex-basis:100%; }
   .wk-year { font-size:96px; }
 }
+
+/* 장소 상세. 작품 상세와 같은 .wk를 쓰고, 같은 커밋에서 장소에만 있는 줄을 옮겼다 */
+.rs .pl-cap { margin-top:10px; color:var(--ink-2); font-size:15.500px; }
+.pl-hero + .pl-cap { margin-top:26px; }
+.pl-sec { margin-top:18px; padding-top:11px; border-top:1px solid var(--line); }
+.pl-sec h2 + .wk-scn { margin-top:7px; }
+.wk-scn small { color:var(--red); font-size:13.500px; font-weight:500; line-height:20px; display:block; }
+.rs .pl-note { margin-top:8px; color:var(--ink-2); font-size:15px; line-height:26px; }
+.pl-nav { margin-top:16px; }
+.pl-nav > div { margin-top:8px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.pl-nav a { min-height:44px; padding:0 8px; border:1px solid #b9b2a8; border-radius:5px; font-size:14px; text-decoration:none; display:flex; align-items:center; justify-content:center; }
+.pl-nav a:hover { border-color:var(--red); }

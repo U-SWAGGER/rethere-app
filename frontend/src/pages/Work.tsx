@@ -4,21 +4,16 @@ import { api, ApiError } from '../api';
 import type { VisitState, WorkDetail, WorkPlace } from '../api';
 import { checkedAgo } from '../checkedAgo';
 import CheckMark from '../components/CheckMark';
+import Crumb from '../components/Crumb';
+import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
 
 // 상태별 수와 거르기에서 묶는 단위. 없어진 곳은 갈 수 없는 곳에 넣는다
-const GROUPS: { label: string; tone: string; states: VisitState[] }[] = [
-  { label: '지금 갈 수 있는 곳', tone: 'ok', states: ['OPEN'] },
-  { label: '확인 중', tone: 'wait', states: ['WAITING'] },
-  { label: '갈 수 없는 곳', tone: 'gone', states: ['BLOCKED', 'GONE'] },
+const GROUPS: { label: string; states: VisitState[] }[] = [
+  { label: '지금 갈 수 있는 곳', states: ['OPEN'] },
+  { label: '확인 중', states: ['WAITING'] },
+  { label: '갈 수 없는 곳', states: ['BLOCKED', 'GONE'] },
 ];
-
-function stateText(p: WorkPlace) {
-  if (p.visitState === 'OPEN') return p.access === '유료·예약' ? '방문 가능 (유료·예약)' : '방문 가능';
-  if (p.visitState === 'WAITING') return '확인 중';
-  if (p.visitState === 'GONE') return '없어진 촬영지';
-  return p.access === '불가' ? '방문 불가' : p.access;
-}
 
 // 작품 상세. 검색엔진에 나와야 하는 화면이다. 지도 칸은 #14, 담기 버튼은 #39에서 붙인다
 export default function Work() {
@@ -69,7 +64,7 @@ function Detail({ workId }: { workId: string }) {
   return (
     <div className="wk wrap">
       <title>{`${work.title} 촬영지 | Re:There`}</title>
-      <Crumb title={work.title} />
+      <Crumb here={work.title} />
       <p className="pl-kick">SCENE → PLACE</p>
       <h1>{work.title}</h1>
       <p className="pl-lead">
@@ -143,22 +138,7 @@ function Detail({ workId }: { workId: string }) {
   );
 }
 
-function Crumb({ title }: { title?: string }) {
-  return (
-    <nav className="crumb" aria-label="지금 위치">
-      <Link to="/works">작품</Link>
-      {title && (
-        <>
-          <span aria-hidden="true">&gt;</span>
-          <span>{title}</span>
-        </>
-      )}
-    </nav>
-  );
-}
-
 function Scene({ place: p }: { place: WorkPlace }) {
-  const tone = GROUPS.find((g) => g.states.includes(p.visitState))!.tone;
   return (
     <article className="wk-scn">
       <div className="wk-nm">
@@ -172,7 +152,7 @@ function Scene({ place: p }: { place: WorkPlace }) {
       ))}
       {!p.locationOpen && <p>정확한 위치를 공개하지 않는 곳이에요.</p>}
       <p className="pl-stat">
-        <strong data-s={tone}>{stateText(p)}</strong>
+        <strong data-s={STATE_TONE[p.visitState]}>{stateText(p)}</strong>
         {p.lastCheckedOn ? (
           <span title={p.lastCheckedOn}>{checkedAgo(p.lastCheckedOn)}</span>
         ) : (
