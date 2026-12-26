@@ -349,7 +349,7 @@ class ExpenseTest {
         try {
             int id = add(full(me));
 
-            during(() -> jdbc.update("UPDATE expenses SET amount = 500 WHERE id = ?", id),
+            during(transactions, jdbc, () -> jdbc.update("UPDATE expenses SET amount = 500 WHERE id = ?", id),
                     () -> change(id, "{\"memo\":\"새 메모\"}").andExpect(status().isOk()), () -> { });
 
             assertThat(row(id)).containsEntry("amount", 500).containsEntry("memo", "새 메모");
@@ -363,7 +363,7 @@ class ExpenseTest {
     void 낸_사람을_확인한_때부터_저장할_때까지_일행의_줄을_잠근다() throws Exception {
         try {
             // 여행의 줄을 잡아 두면, 낸 사람을 확인한 뒤 저장하는 곳에서 멈춘다
-            during(() -> jdbc.queryForList("SELECT id FROM trips WHERE id = ? FOR UPDATE", trip),
+            during(transactions, jdbc, () -> jdbc.queryForList("SELECT id FROM trips WHERE id = ? FOR UPDATE", trip),
                     () -> add(paidBy(me)),
                     () -> assertThatThrownBy(() -> jdbc.queryForList(
                             "SELECT id FROM trip_members WHERE id = ? FOR UPDATE NOWAIT", me))
@@ -375,12 +375,13 @@ class ExpenseTest {
         }
     }
 
-    private interface Step {
+    interface Step {
         void run() throws Exception;
     }
 
     /** first를 저장하기 전에 request를 보내고, request가 잠금을 기다릴 때 check를 한 다음 first를 저장한다. */
-    private void during(Runnable first, Step request, Step check) throws Exception {
+    static void during(PlatformTransactionManager transactions, JdbcTemplate jdbc, Runnable first, Step request,
+            Step check) throws Exception {
         var sent = new CompletableFuture<Void>();
         new TransactionTemplate(transactions).executeWithoutResult(tx -> {
             first.run();
