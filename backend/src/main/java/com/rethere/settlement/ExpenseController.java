@@ -38,13 +38,18 @@ class ExpenseController {
 
     private static final Set<String> FIELDS = Set.of("name", "amount", "payerId", "spentOn", "memo");
 
+    /** 정산에 넣는 일행. p는 trip_members다. 낸 사람과 정산 인원의 조건이 다르면 계산할 수 없어서 함께 쓴다 (docs/18) */
+    static final String IN_SETTLEMENT = "p.status <> 'INVITED' AND p.in_settlement";
+    /** 일행의 이름. p는 trip_members, u는 users다. */
+    static final String MEMBER_NAME = "COALESCE(u.nickname, p.name, '탈퇴한 일행')";
+
     private static final String SELECT = """
             SELECT e.id, e.name, e.amount, e.payer_id, e.spent_on, e.memo,
-                   CASE WHEN p.id IS NOT NULL THEN COALESCE(u.nickname, p.name, '탈퇴한 일행') END AS payer_name
+                   CASE WHEN p.id IS NOT NULL THEN %s END AS payer_name
             FROM expenses e
             LEFT JOIN trip_members p ON p.id = e.payer_id
             LEFT JOIN users u ON u.id = p.user_id
-            """;
+            """.formatted(MEMBER_NAME);
 
     private final JdbcClient jdbc;
     private final TripAccess access;
@@ -135,9 +140,9 @@ class ExpenseController {
      */
     private void checkPayer(int tripId, Integer payerId) {
         if (payerId != null && jdbc.sql("""
-                SELECT id FROM trip_members
-                WHERE id = ? AND trip_id = ? AND status <> 'INVITED' AND in_settlement FOR SHARE
-                """).params(payerId, tripId).query(Integer.class).optional().isEmpty()) {
+                SELECT p.id FROM trip_members p
+                WHERE p.id = ? AND p.trip_id = ? AND %s FOR SHARE
+                """.formatted(IN_SETTLEMENT)).params(payerId, tripId).query(Integer.class).optional().isEmpty()) {
             throw bad("낸 사람은 이 여행에서 정산에 넣는 일행이어야 한다");
         }
     }
