@@ -2,9 +2,17 @@ import { useRef, useState } from 'react';
 import { basicMessage, blanks, KAKAO_LIMIT, KINDS } from '../message';
 import type { Kind, MessageTrip } from '../message';
 
+/** 정산 메시지에 넣을 값의 상태. blocked는 서버가 정산을 계산할 수 없는 것(409)이다 */
+export type CostState = 'ready' | 'loading' | 'failed' | 'blocked';
+const PROBLEM = {
+  failed: '지출과 정산을 불러오지 못해 정산 메시지를 채우지 못했어요.',
+  blocked: '정산을 계산할 수 없어요. 지출의 낸 사람을 확인해 주세요.',
+};
+
 // 메시지 작성. 고친 글은 이 컴포넌트에만 있고 서버나 브라우저에 저장하지 않는다. 계좌가 들어갈 수 있다
 // 여행이 바뀌면 글이 섞이지 않게 key에 여행 번호를 준다
-export default function MessageComposer({ trip }: { trip: MessageTrip }) {
+export default function MessageComposer(props: { trip: MessageTrip; cost: CostState; onRetry: () => void }) {
+  const { trip, cost, onRetry } = props;
   const [kind, setKind] = useState<Kind>('cost');
   // base는 고치기 시작할 때의 기본 문구다. 지금 것과 다르면 그사이 여행이 바뀐 것이다
   const [drafts, setDrafts] = useState<Partial<Record<Kind, { text: string; base: string }>>>({});
@@ -13,12 +21,14 @@ export default function MessageComposer({ trip }: { trip: MessageTrip }) {
 
   const base = basicMessage(kind, trip);
   const draft = drafts[kind];
-  const text = draft?.text ?? base;
-  const empty = !text.trim();
+  // 새 금액을 받기 전에는 정산 메시지를 보내지 않는다. 고치던 글은 그대로 보여준다
+  const wait = kind === 'cost' && cost !== 'ready';
+  const text = draft?.text ?? (wait && !trip.expenses.length ? '' : base);
+  const empty = wait || !text.trim();
   const missing = blanks(text);
 
   const notes: string[] = [];
-  if (draft && draft.base !== base) {
+  if (!wait && draft && draft.base !== base) {
     notes.push(
       kind === 'cost'
         ? '지출이 바뀌었어요. 기본 문구로 되돌리면 새 금액으로 채워져요.'
@@ -28,7 +38,7 @@ export default function MessageComposer({ trip }: { trip: MessageTrip }) {
   if (text.length > KAKAO_LIMIT) {
     notes.push(`${KAKAO_LIMIT}자가 넘어 카카오톡으로는 보낼 수 없어요. 복사하거나 다른 앱으로 보내 주세요.`);
   }
-  if (kind === 'cost' && !trip.expenses.length) notes.push('여행 정산에 지출을 적으면 내역과 총액이 채워져요.');
+  if (kind === 'cost' && !wait && !trip.expenses.length) notes.push('여행 정산에 지출을 적으면 내역과 총액이 채워져요.');
   if (missing.length) notes.push(`아직 빈칸이에요: ${missing.join(', ')}`);
 
   const edit = (next?: string) => {
@@ -97,7 +107,7 @@ export default function MessageComposer({ trip }: { trip: MessageTrip }) {
             {text.length} / {KAKAO_LIMIT}
           </span>
         </label>
-        {draft && (
+        {draft && !wait && (
           <button type="button" className="txt" style={{ fontSize: '15px' }} onClick={() => edit()}>
             기본 문구로 되돌리기
           </button>
@@ -108,8 +118,9 @@ export default function MessageComposer({ trip }: { trip: MessageTrip }) {
         ref={box}
         className="fld mta"
         value={text}
+        readOnly={wait}
         onChange={(e) => edit(e.target.value)}
-        placeholder={kind === 'free' ? '하고 싶은 말을 적어 주세요' : ''}
+        placeholder={kind === 'free' ? '하고 싶은 말을 적어 주세요' : wait && cost === 'loading' ? '지출과 정산을 불러오고 있어요' : ''}
       />
       <div aria-live="polite">
         {notes.map((note) => (
@@ -118,6 +129,14 @@ export default function MessageComposer({ trip }: { trip: MessageTrip }) {
           </p>
         ))}
       </div>
+      {kind === 'cost' && (cost === 'failed' || cost === 'blocked') && (
+        <p role="alert" className="bad" style={{ marginTop: '10px', fontSize: '15px' }}>
+          {PROBLEM[cost]}{' '}
+          <button type="button" className="txt" style={{ fontSize: '15px', textDecoration: 'underline' }} onClick={onRetry}>
+            다시 불러오기
+          </button>
+        </p>
+      )}
       {/* 카카오톡으로 보내기는 공유 설정을 받은 뒤에 맨 앞에 더한다 */}
       <div className="mac">
         <button type="button" className="btn sec2" disabled={empty} onClick={() => copy('복사했어요.')}>

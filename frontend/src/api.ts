@@ -161,18 +161,29 @@ export type NearbyList = {
   items: { id: number; name: string; visitState: VisitState; access: Access; distanceMeters: number }[];
 };
 
-// GET /api/map/pins. 장소마다 하나이고, 위치를 공개하지 않는 장소는 없다. 작품은 5편까지다
-export type MapPin = {
+// GET /api/places. 조건은 placeFilter.ts에 있다. 지도의 목록과 핀이 함께 쓴다
+export type PlaceList = {
+  items: PlaceItem[];
+  /** 상태를 고르기 전의 수 */
+  counts: { OPEN: number; WAITING: number; CLOSED: number };
+  regions: string[];
+  work: { id: number; title: string } | null;
+};
+/** 위치를 공개하지 않는 장소는 좌표가 null이다. works는 5편까지이고 workCount는 모두 센 수다 */
+export type PlaceItem = {
   placeId: number;
   name: string;
   address: string | null;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   visitState: VisitState;
   access: Access;
   lastCheckedOn: string | null;
   works: { id: number; title: string }[];
+  workCount: number;
 };
+/** 핀을 찍을 수 있는 장소 */
+export type MapPin = PlaceItem & { latitude: number; longitude: number };
 
 // GET /api/admin/places. 관리자만 본다. 숨긴 장소도 있다. locationVisibility가 EXACT일 때만 주소를 고친다
 export type AdminPlace = {
