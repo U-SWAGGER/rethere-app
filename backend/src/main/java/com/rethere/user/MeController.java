@@ -1,5 +1,7 @@
 package com.rethere.user;
 
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -16,10 +18,12 @@ class MeController {
 
     private final CurrentUser currentUser;
     private final UserRepository users;
+    private final Withdrawal withdrawal;
 
-    MeController(CurrentUser currentUser, UserRepository users) {
+    MeController(CurrentUser currentUser, UserRepository users, Withdrawal withdrawal) {
         this.currentUser = currentUser;
         this.users = users;
+        this.withdrawal = withdrawal;
     }
 
     /**
@@ -59,5 +63,13 @@ class MeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void rename(@RequestBody Rename request) {
         users.rename(currentUser.get().getId(), SignupController.cleanNickname(request.nickname()));
+    }
+
+    /** 탈퇴하고 로그아웃한다. 다른 기기의 로그인도 사용자가 없어져서 401이 된다. 그사이 여행이 바뀌었으면 409다. */
+    @DeleteMapping("/api/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void withdraw(HttpServletRequest request) throws ServletException {
+        withdrawal.withdraw(currentUser.get().getId());
+        request.logout();
     }
 }
