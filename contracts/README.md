@@ -34,14 +34,14 @@
 
 2. 빈 PostgreSQL에 Flyway로 모든 `V` 파일을 넣고, 표마다 줄 수가 `rows`와 같다. 이미 다른 표가 있는 개발 DB에도 들어간다.
 3. 모든 장소에 `location_visibility`가 적혀 있다. 칸이 없거나 비어 있으면 DB가 거절한다.
-4. 받은 파일의 시험과 위치 보호 시험이 통과한다. 숨긴 장소, 위치를 공개하지 않는 장소의 자세한 주소, 별칭, 장면, 출처가 있으면 실패한다.
+4. 받은 파일의 시험, 위치 보호 시험, API 응답을 비교하는 시험이 통과한다. 숨긴 장소, 위치를 공개하지 않는 장소의 자세한 주소, 별칭, 장면, 출처가 있으면 실패한다.
 
    ```bash
-   cd backend && ./gradlew test --tests '*ContractFilesTest' --tests '*LocationSafetyTest'
+   cd backend && ./gradlew test --tests '*ContractFilesTest' --tests '*LocationSafetyTest' --tests '*PublicViewTest'
    ```
 
 5. 시험이 찾지 못하는 것을 사람이 본다: 이름과 안내에 위치를 짐작할 단서가 없는지, 출입이 "불가"인데 `EXACT`인 곳이 의도한 것인지. 잠시 닫은 문화재는 맞는 경우다.
-6. API 응답이 `public_view.json`과 같다. API가 생긴 뒤부터 CI에서 본다.
+6. API 응답이 `public_view.json`과 같다. `PublicViewTest`가 보고, 다르면 번호와 칸의 이름만 알려준다. 장면의 회차와 좌표, 개방·이용 시간은 아직 API에 없어서 비교하지 않는다.
 7. `git diff --cached`에 아래의 받지 않는 것이 없다.
 
 ### CI가 확인하는 것과 사람이 확인하는 것
@@ -54,6 +54,7 @@ CI의 `backend test`가 PR마다 아래를 본다. 데이터를 아직 받지 �
 | 기록의 형식이 맞고, `seed.sql`과 `public_view.json`의 SHA-256이 같다 | 기록에 적은 버전과 커밋이 데이터 저장소의 것과 같은지 |
 | Flyway로 들어간 줄 수가 `rows`와 같다. 기록 없이 데이터만 넣으면 실패한다 | 이름과 안내에 위치를 짐작할 단서가 없는지 |
 | 위치 보호 시험 | 데이터 저장소에서 검수가 끝났는지 |
+| 작품과 장소 API의 응답이 `public_view.json`과 같다 | 장면의 회차와 좌표, 개방·이용 시간 |
 
 **해시가 같다는 것은 파일이 바뀌지 않았다는 뜻일 뿐이다.** 값이 맞는지, 위치를 공개해도 되는지, 검수가 끝났는지는 알려 주지 않는다. CI는 올린 뒤에 돌기 때문에 공개 저장소에 잘못 올리는 것도 막지 못한다. 그래서 커밋하기 전에 PC에서 먼저 확인한다.
 
