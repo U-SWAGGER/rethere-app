@@ -15,6 +15,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.rethere.TestPlaces;
 import com.rethere.user.TestUsers;
 import jakarta.persistence.EntityManager;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -154,6 +155,114 @@ class SharedTripTest {
         mvc.perform(post("/api/trips/" + trip + "/restore").with(TestUsers.login(owner)).with(csrf()))
                 .andExpect(status().isNoContent());
         shared(key).andExpect(status().isOk());
+    }
+
+    @Test
+    void 가입한_사람만_담는다() throws Exception {
+        String url = "/api/shared/" + share() + "/copy";
+        String body = "{\"startDate\":\"2027-03-01\"}";
+        mvc.perform(post(url).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        copy(url, TestUsers.notJoined(jdbc), body).andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM trips WHERE source_trip_id IS NOT NULL", Integer.class)).isZero();
+    }
+
+    @Test
+    void 촬영지와_순서와_며칠째인지만_내_여행으로_담고_원본은_그대로다() throws Exception {
+        int second = TestPlaces.place(jdbc, "보임");
+        item(second, null, null, 2, "항목메모");
+        jdbc.update("UPDATE trip_places SET visit_time = '09:30', warning_checked = true");
+        item(null, "지어낸 점심", "MEAL", 2, null);
+        item(null, "지어낸 숙소", "LODGING", 2, null);
+        item(place, null, null, 2, null);
+        item(second, null, null, null, null);
+        as(post("/api/trips/" + trip + "/memos"), "{\"content\":\"공유메모\"}").andExpect(status().isCreated());
+        as(post("/api/trips/" + trip + "/expenses"), "{\"name\":\"지출항목\",\"amount\":98765}").andExpect(status().isCreated());
+        String key = share();
+        String before = rows(trip);
+
+        int me = TestUsers.member(jdbc);
+        int mine = copied(key, me, "2027-03-01");
+
+        mvc.perform(get("/api/trips/" + mine).with(TestUsers.login(me))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("지어낸 여행")).andExpect(jsonPath("$.owner").value(true))
+                .andExpect(jsonPath("$.startDate").value("2027-03-01")).andExpect(jsonPath("$.endDate").value("2027-03-02"))
+                .andExpect(jsonPath("$.places[*].placeId", contains(second, place, second)))
+                .andExpect(jsonPath("$.places[*].day", contains(2, 2, null)))
+                .andExpect(jsonPath("$.places[0].memo").isEmpty()).andExpect(jsonPath("$.places[0].time").isEmpty())
+                .andExpect(jsonPath("$.places[0].warningChecked").value(false));
+        assertThat(rows(trip)).isEqualTo(before);
+        assertThat(jdbc.queryForList("SELECT user_id FROM trip_members WHERE trip_id = ?", Integer.class, mine))
+                .containsExactly(me);
+        assertThat(jdbc.queryForObject("SELECT (SELECT count(*) FROM trip_memos WHERE trip_id = t.id)"
+                + " + (SELECT count(*) FROM expenses WHERE trip_id = t.id) FROM trips t WHERE id = ?", Integer.class, mine)).isZero();
+        // 링크는 따라오지 않는다. 담아온 여행은 비공개로 시작한다
+        assertThat(jdbc.queryForMap("SELECT share_key, source_trip_id FROM trips WHERE id = ?", mine))
+                .containsEntry("share_key", null).containsEntry("source_trip_id", trip);
+
+        // 서로 따로 고친다
+        jdbc.update("DELETE FROM trips WHERE id = ?", trip);
+        mvc.perform(get("/api/trips/" + mine).with(TestUsers.login(me))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.places", hasSize(3)));
+    }
+
+    @Test
+    void 볼_수_없거나_없어진_곳은_담지_않는다() throws Exception {
+        int hidden = TestPlaces.place(jdbc, "숨김");
+        int gone = TestPlaces.place(jdbc, "보임");
+        jdbc.update("INSERT INTO place_status (place_id, existence, access, business) VALUES (?, '없어짐', '모름', '모름')", gone);
+        for (int p : List.of(hidden, gone, place)) {
+            item(p, null, null, 1, null);
+        }
+        int mine = copied(share(), friend, "2027-03-01");
+        assertThat(jdbc.queryForList("SELECT place_id FROM trip_places WHERE trip_id = ?", Integer.class, mine))
+                .containsExactly(place);
+    }
+
+    @Test
+    void 새_날짜가_쉬는_날이면_알린다() throws Exception {
+        jdbc.update("UPDATE places SET closed_days = '월요일', closed_days_source = 'https://example.com',"
+                + " closed_days_checked = '2026-12' WHERE id = ?", place);
+        item(place, null, null, 1, null);
+        String key = share();
+        // 2027년 3월 1일은 월요일이다
+        for (var day : Map.of("2027-03-01", 1, "2027-03-02", 0).entrySet()) {
+            int mine = copied(key, friend, day.getKey());
+            mvc.perform(get("/api/trips/" + mine).with(TestUsers.login(friend)))
+                    .andExpect(jsonPath("$.places[0].warnings", hasSize(day.getValue())))
+                    .andExpect(jsonPath("$.places[0].warningChecked").value(false));
+        }
+    }
+
+    @Test
+    void 가는_날이_없거나_이상하면_400이고_지운_여행은_404다() throws Exception {
+        String url = "/api/shared/" + share() + "/copy";
+        for (String body : List.of("{}", "{\"startDate\":null}", "{\"startDate\":\"내일\"}", "{\"startDate\":\"0001-01-01\"}")) {
+            copy(url, friend, body).andExpect(status().isBadRequest());
+        }
+        String body = "{\"startDate\":\"2027-03-01\"}";
+        copy("/api/shared/" + UUID.randomUUID() + "/copy", friend, body).andExpect(status().isNotFound());
+        jdbc.update("UPDATE trips SET deleted_at = now() WHERE id = ?", trip);
+        copy(url, friend, body).andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM trips WHERE source_trip_id IS NOT NULL", Integer.class)).isZero();
+    }
+
+    private ResultActions copy(String url, int user, String body) throws Exception {
+        entities.clear();
+        return mvc.perform(post(url).with(TestUsers.login(user)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(body));
+    }
+
+    private int copied(String key, int user, String startDate) throws Exception {
+        int id = JsonPath.read(copy("/api/shared/" + key + "/copy", user, "{\"startDate\":\"" + startDate + "\"}")
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+        entities.clear();
+        return id;
+    }
+
+    private String rows(int tripId) {
+        return jdbc.queryForList("SELECT t.*, p.* FROM trips t JOIN trip_places p ON p.trip_id = t.id WHERE t.id = ?"
+                + " ORDER BY p.id", tripId).toString();
     }
 
     private String shareUrl() {

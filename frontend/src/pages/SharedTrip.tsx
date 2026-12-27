@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { api, ApiError } from '../api';
 import type { SharedPlace, SharedTrip as Shared } from '../api';
 import { closedDaysText } from '../closedDays';
+import CopyTrip from '../components/CopyTrip';
 import TripRoute from '../components/TripRoute';
 import { countDays, dayOf, monthDay, period, weekday } from '../dates';
 import { distanceKm, hasSpot } from '../route';
@@ -45,13 +46,27 @@ export default function SharedTrip() {
     <section className="wrap" style={{ paddingTop: '48px' }}>
       <title>{`${trip.title} | Re:There`}</title>
       <meta name="robots" content="noindex" />
-      <p className="sub">공유받은 여행</p>
-      <h1 className="h1" style={{ marginTop: '2px' }}>
-        {trip.title}
-      </h1>
-      <p className="sub" style={{ marginTop: '6px' }}>
-        {period(trip.startDate, trip.endDate)}, {trip.places.filter((p) => p.kind === 'PLACE').length}곳
-      </p>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '16px 24px',
+        }}
+      >
+        <div>
+          <p className="sub">공유받은 여행</p>
+          <h1 className="h1" style={{ marginTop: '2px' }}>
+            {trip.title}
+          </h1>
+          <p className="sub" style={{ marginTop: '6px' }}>
+            {period(trip.startDate, trip.endDate)}, {trip.places.filter((p) => p.kind === 'PLACE').length}곳
+          </p>
+        </div>
+        {/* 가져갈 촬영지가 없으면 빈 여행이 되므로 단추를 두지 않는다 */}
+        {trip.places.some((p) => p.kind === 'PLACE' && p.visitState !== 'GONE') && <CopyTrip shareKey={key!} />}
+      </div>
       <div className={map ? 'split plg' : 'plg'} style={{ paddingTop: '36px' }}>
         <div>
           {days.map((day) => {
