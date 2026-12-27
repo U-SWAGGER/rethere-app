@@ -45,7 +45,7 @@ export type Trip = { id: number; title: string; startDate: string; endDate: stri
 // GET /api/trips/{id}/memos. 먼저 적은 것이 앞이다
 export type Memo = { id: number; content: string; checked: boolean; authorName: string };
 
-// GET /api/works
+// GET /api/works. 조건은 workFilter.ts에 있다. 한 쪽에 10편이다
 export type WorkItem = {
   id: number;
   title: string;
@@ -53,7 +53,7 @@ export type WorkItem = {
   year: number | null;
   placeCount: number;
 };
-export type WorkList = { items: WorkItem[] };
+export type WorkList = { items: WorkItem[]; total: number; pages: number };
 
 // GET /api/works/{id}. 없는 작품과 보여줄 장소가 없는 작품은 404다
 export type VisitState = 'OPEN' | 'WAITING' | 'BLOCKED' | 'GONE';
