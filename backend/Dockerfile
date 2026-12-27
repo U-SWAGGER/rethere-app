@@ -3,8 +3,10 @@ FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 COPY gradlew settings.gradle build.gradle ./
 COPY gradle ./gradle
-# 코드만 바뀌면 라이브러리를 다시 받지 않는다
-RUN ./gradlew dependencies --no-daemon > /dev/null
+# 코드만 바뀌면 라이브러리를 다시 받지 않는다. gradlew dependencies는 목록만 받고 파일은 거의 받지 않아서,
+# 빈 프로그램을 한 번 만들어 아래의 bootJar가 쓸 것을 모두 받아 둔다
+RUN mkdir -p src/main/java && echo 'class Empty { public static void main(String[] args) {} }' > src/main/java/Empty.java \
+  && ./gradlew bootJar --no-daemon && rm -r src build
 COPY src/main ./src/main
 # 시험은 CI의 backend test에서 돌린다
 RUN ./gradlew bootJar --no-daemon
