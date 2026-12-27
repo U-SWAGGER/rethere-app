@@ -5,8 +5,8 @@ import type { VisitState, WorkDetail, WorkPlace } from '../api';
 import { checkedAgo } from '../checkedAgo';
 import CheckMark from '../components/CheckMark';
 import Crumb from '../components/Crumb';
+import GroupedPins from '../components/GroupedPins';
 import MapBox from '../components/MapBox';
-import PinLayer from '../components/PinLayer';
 import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
 
@@ -145,7 +145,7 @@ function Detail({ workId }: { workId: string }) {
                 지도에서 모두 보기 →
               </Link>
               <MapBox className="pl-map wk-map" center={pins[0]} zoom={14} fit={pins} small>
-                {(open) => <PinLayer open={open} pins={pins} onSelect={(id) => navigate(`/places/${id}`)} />}
+                {(open) => <GroupedPins open={open} pins={pins} onSelect={(id) => navigate(`/places/${id}`)} />}
               </MapBox>
             </>
           )}

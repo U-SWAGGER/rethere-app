@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { fitSpots } from '../fitSpots';
 import { useMapConsent } from '../mapConsent';
 import { loadNaverMaps, onRefused } from '../naverMap';
 import type { NaverMap, NaverMaps } from '../naverMap';
@@ -15,8 +16,6 @@ type Props = {
   fit?: Spot[];
   /** 글 사이에 있는 작은 지도. 휠을 굴리면 지도가 아니라 화면이 움직인다 */
   small?: boolean;
-  /** 지도 없이 볼 때 함께 보여줄 것 */
-  without?: ReactNode;
   /** 지도 위에 올릴 것 */
   children: (open: OpenMap) => ReactNode;
 };
@@ -44,7 +43,6 @@ export default function MapBox(props: Props) {
             <button className="btn sec2" onClick={() => setFailed(false)}>
               다시 불러오기
             </button>
-            {props.without}
           </div>
         </div>
       ) : choice === 'no' ? (
@@ -55,7 +53,6 @@ export default function MapBox(props: Props) {
             <button className="btn sec2" onClick={() => choose('yes')}>
               동의하고 지도 보기
             </button>
-            {props.without}
           </div>
         </div>
       ) : (
@@ -126,17 +123,7 @@ function Opened({ className, center, zoom, fit, small, children, onFail }: Props
           scaleControl: false,
           scrollWheel: !small,
         });
-        if (fit && fit.length > 1) {
-          const lats = fit.map((s) => s.latitude);
-          const lngs = fit.map((s) => s.longitude);
-          map.fitBounds(
-            new maps.LatLngBounds(
-              new maps.LatLng(Math.min(...lats), Math.min(...lngs)),
-              new maps.LatLng(Math.max(...lats), Math.max(...lngs)),
-            ),
-            { top: 30, right: 30, bottom: 30, left: 30, maxZoom: 15 },
-          );
-        }
+        if (fit && fit.length > 1) fitSpots({ map, maps }, fit, 15, 30);
         resize.observe(box.current!);
         setOpen({ map, maps });
       })
