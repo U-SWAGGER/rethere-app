@@ -57,7 +57,6 @@ export const router = createBrowserRouter([
       { path: '/admin/places', element: <AdminPlaces /> },
 
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
-      { path: '/search', element: <Preparing title="찾기" /> },
       { path: '/request', element: <Preparing title="촬영지 찾기 요청" /> },
       { path: '/terms', element: <Preparing title="이용약관" /> },
       { path: '/privacy', element: <Preparing title="개인정보처리방침" /> },

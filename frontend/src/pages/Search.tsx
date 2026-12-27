@@ -6,9 +6,8 @@ import { area } from '../area';
 import PlaceStat from '../components/PlaceStat';
 import SearchBox from '../components/SearchBox';
 import WorkCard from '../components/WorkCard';
+import { TRY_WORDS } from '../tryWords';
 
-// 찾기 전에 눌러 보는 말. 초기 데이터에 있는 작품과 지역이다
-const TRY = ['도깨비', '미스터 션샤인', '인천', '강릉'];
 // 작품은 처음에 두 줄만 그리고, "더 보기"를 누를 때마다 늘린다. "서울"로 찾으면 150편이 넘는다
 const FIRST_WORKS = 10;
 const MORE_WORKS = 20;
@@ -155,7 +154,7 @@ function Idle({ onPick }: { onPick: (word: string) => void }) {
   return (
     <>
       <div className="chips sch-try">
-        {TRY.map((word) => (
+        {TRY_WORDS.map((word) => (
           <button key={word} className="chip" onClick={() => onPick(word)}>
             {word}
           </button>
