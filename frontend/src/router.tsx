@@ -10,6 +10,7 @@ import NotFound from './pages/NotFound';
 import Place from './pages/Place';
 import Preparing from './pages/Preparing';
 import Records, { NotReady } from './pages/Records';
+import Settlement from './pages/Settlement';
 import Trip from './pages/Trip';
 import TripForm from './pages/TripForm';
 import Trips from './pages/Trips';
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
       },
       { path: '/trips/new', element: <TripForm /> },
       { path: '/trips/:tripId', element: <Trip /> },
+      { path: '/trips/:tripId/settlement', element: <Settlement /> },
 
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
       { path: '/search', element: <Preparing title="찾기" /> },
