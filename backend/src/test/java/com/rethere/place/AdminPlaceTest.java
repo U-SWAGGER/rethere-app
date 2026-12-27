@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -131,7 +132,7 @@ class AdminPlaceTest {
         // 리뷰로 확인한 날이 없으면 화면에는 확인 중이다
         mvc.perform(get("/api/places/" + place)).andExpect(jsonPath("$.visitState").value("WAITING"));
 
-        change("{\"state\":\"불가\"}").andExpect(jsonPath("$.locationOpen").value(true));
+        change("{\"state\":\"불가\"}").andExpect(jsonPath("$.locationVisibility").value("EXACT"));
         assertThat(value("places", "location_visibility")).isEqualTo("EXACT");
     }
 
@@ -178,6 +179,111 @@ class AdminPlaceTest {
         change("{\"name\":\"바꾼 이름\"}").andExpect(status().isOk());
         jdbc.update("DELETE FROM users WHERE id = ?", admin);
         assertThat(logs()).hasSize(1);
+    }
+
+    @Test
+    void 위치를_숨기면_좌표와_주소가_이력에서도_사라진다() throws Exception {
+        int work = TestPlaces.work(jdbc, "지어낸 작품", null);
+        int scene = scene(TestPlaces.appearance(jdbc, work, place, "보임"));
+        int other = place("보임");
+        int otherScene = scene(TestPlaces.appearance(jdbc, work, other, "보임"));
+        jdbc.update("UPDATE places SET latitude = 1.5, longitude = 2.5 WHERE id IN (?, ?)", place, other);
+        change("{\"address\":\"지어낸시 비밀로 77\"}").andExpect(status().isOk());
+
+        locate("AREA_ONLY", "지어낸시 가짜동", "지어낸 안내").andExpect(status().isOk())
+                .andExpect(jsonPath("$.locationVisibility").value("AREA_ONLY"))
+                .andExpect(jsonPath("$.address").value("지어낸시 가짜동"));
+
+        assertThat(jdbc.queryForMap("SELECT latitude, longitude FROM places WHERE id = ?", place).values())
+                .containsOnlyNulls();
+        assertThat(jdbc.queryForMap("SELECT latitude, longitude FROM scenes WHERE id = ?", scene).values())
+                .containsOnlyNulls();
+        // 고친 값, 고치기 전의 값, 좌표 가운데 어느 것도 이력에 남지 않는다
+        assertThat(jdbc.queryForList("SELECT concat_ws('|', old_value, new_value) FROM change_logs", String.class))
+                .noneMatch(v -> v.contains("비밀로") || v.contains("가짜동") || v.contains(".5"));
+        assertThat(logs()).contains("places.address: 가림 → 가림", "places.address: 가림 → null",
+                "places.latitude: 가림 → null", "places.longitude: 가림 → null",
+                "places.location_visibility: EXACT → AREA_ONLY");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM change_logs WHERE table_name = 'scenes' AND row_id = ?",
+                Integer.class, scene)).isEqualTo(2);
+        // 다른 장소는 그대로다
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM scenes s, places p WHERE s.id = ? AND p.id = ?"
+                + " AND s.latitude IS NOT NULL AND p.latitude IS NOT NULL", Integer.class, otherScene, other)).isOne();
+
+        mvc.perform(get("/api/places/" + place)).andExpect(jsonPath("$.locationOpen").value(false))
+                .andExpect(jsonPath("$.address").value("지어낸시 가짜동"))
+                .andExpect(jsonPath("$.notice").value("지어낸 안내"))
+                .andExpect(jsonPath("$.latitude").isEmpty()).andExpect(jsonPath("$.works[0].scenes").isEmpty());
+    }
+
+    @Test
+    void 아예_알리지_않으면_주소도_비운다() throws Exception {
+        locate("HIDDEN", "지어낸시 비밀로 77", "지어낸 안내").andExpect(status().isOk())
+                .andExpect(jsonPath("$.address").isEmpty());
+        assertThat(value("places", "address")).isNull();
+    }
+
+    @Test
+    void 안내_없이_위치를_숨기면_장소가_화면에서_사라진다() throws Exception {
+        locate("AREA_ONLY", "지어낸시 가짜동", " ").andExpect(status().isOk());
+        mvc.perform(get("/api/places/" + place)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void 다시_공개해도_지운_주소와_좌표는_돌아오지_않고_기록은_남는다() throws Exception {
+        jdbc.update("UPDATE places SET latitude = 1.5, longitude = 2.5 WHERE id = ?", place);
+        locate("HIDDEN", null, "지어낸 안내").andExpect(status().isOk());
+
+        locate("EXACT", "지어낸시 비밀로 77", null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.locationVisibility").value("EXACT")).andExpect(jsonPath("$.address").isEmpty())
+                .andExpect(jsonPath("$.notice").value("지어낸 안내"));
+        assertThat(value("places", "latitude")).isNull();
+        assertThat(logs()).contains("places.location_visibility: HIDDEN → EXACT");
+        // 이제 주소를 고칠 수 있다
+        change("{\"address\":\"지어낸시 새동 1\"}").andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "지어낸시", "지어낸시 가짜로 12", "지어낸시 가짜동 12-3", "지어낸시 가짜로 12 가짜동",
+        "지어낸시 가짜로12, 가짜동", "지어낸시 가짜길 3-1 지어낸빌라 2동", "지어낸시 지어낸아파트101동"})
+    void 동네까지만_공개할_때_자세한_주소는_400이고_바뀌지_않는다(String address) throws Exception {
+        locate("AREA_ONLY", address, "지어낸 안내").andExpect(status().isBadRequest());
+        assertThat(value("places", "location_visibility")).isEqualTo("EXACT");
+        assertThat(logs()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"지어낸시 가짜동", "지어낸시 가짜로3가", "지어낸시 가짜1동", "지어낸군 가짜읍 가짜리"})
+    void 동_이름까지의_주소는_받는다(String address) throws Exception {
+        locate("AREA_ONLY", address, "지어낸 안내").andExpect(status().isOk())
+                .andExpect(jsonPath("$.address").value(address));
+    }
+
+    @Test
+    void 위치_공개도_관리자만_바꾸고_없는_값은_400이다() throws Exception {
+        mvc.perform(put(url() + "/location").with(TestUsers.login(TestUsers.member(jdbc))).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"visibility\":\"HIDDEN\"}"))
+                .andExpect(status().isForbidden());
+        locate("숨김", null, null).andExpect(status().isBadRequest());
+        locate(null, null, null).andExpect(status().isBadRequest());
+        assertThat(value("places", "location_visibility")).isEqualTo("EXACT");
+        place = -1;
+        locate("HIDDEN", null, null).andExpect(status().isNotFound());
+    }
+
+    private ResultActions locate(String visibility, String address, String notice) throws Exception {
+        return mvc.perform(put(url() + "/location").with(TestUsers.login(admin)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"visibility\":%s,\"address\":%s,\"notice\":%s}"
+                        .formatted(json(visibility), json(address), json(notice))));
+    }
+
+    private static String json(String value) {
+        return value == null ? "null" : "\"" + value + "\"";
+    }
+
+    private int scene(int appearance) {
+        return jdbc.queryForObject("INSERT INTO scenes (appearance_id, description, latitude, longitude, text_status)"
+                + " VALUES (?, '지어낸 장면', 3.5, 4.5, '다듬음') RETURNING id", Integer.class, appearance);
     }
 
     /** 주소는 옛 행정구역 이름으로 표시되어 있고, 현재 상태의 줄은 없다. */
