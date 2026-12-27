@@ -11,11 +11,12 @@ import Evidence from '../components/Evidence';
 import MapBox from '../components/MapBox';
 import Nearby from '../components/Nearby';
 import PinLayer from '../components/PinLayer';
+import WriteReview from '../components/WriteReview';
 import { mapLinks } from '../mapLinks';
 import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
 
-// 장소 상세. 사진(#36), 리뷰(#37), 저장(#39), 주차장(#58)은
+// 장소 상세. 사진(#36), 리뷰 목록(#37), 저장(#39), 주차장(#58)은
 // 각 이슈에서 컴포넌트로 만들어 여기에 붙인다
 export default function Place() {
   const { placeId } = useParams();
@@ -119,6 +120,13 @@ function Detail({ placeId }: { placeId: string }) {
               </article>
             ))}
           </section>
+          {locationOpen && (
+            <section className="pl-sec">
+              <h2>다녀온 사람들</h2>
+              <p className="sub">다녀왔다면 지금 모습을 알려 주세요.</p>
+              <WriteReview placeId={place.id} />
+            </section>
+          )}
           {locationOpen && <Nearby placeId={place.id} />}
         </div>
 

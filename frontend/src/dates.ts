@@ -14,6 +14,9 @@ export const countDays = (start: string, end: string) => (Date.parse(end) - Date
 export const dayOf = (start: string, day: number) =>
   new Date(Date.parse(start) + (day - 1) * 86_400_000).toISOString().slice(0, 10);
 
+// 한국의 오늘. 기기의 시간대가 달라도 서버와 같은 날이다
+export const koreaToday = (now = new Date()) => now.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' });
+
 export const weekday = (d: string) => `${'일월화수목금토'[new Date(d).getUTCDay()]}요일`;
 
 // 서버가 준 시각을 이 기기의 시간으로 적는다. 예: 1월 3일 오후 7:06
