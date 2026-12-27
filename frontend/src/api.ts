@@ -39,8 +39,8 @@ export type Me = {
   mapConsent: boolean;
 };
 
-// GET /api/trips. 날짜는 "2027-01-14" 모양이고, 하루 여행이면 두 날짜가 같다
-export type Trip = { id: number; title: string; startDate: string; endDate: string };
+// GET /api/trips. 날짜는 "2027-01-14" 모양이고, 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지다
+export type Trip = { id: number; title: string; startDate: string; endDate: string; owner: boolean };
 
 // GET /api/trips/{id}/memos. 먼저 적은 것이 앞이다
 export type Memo = { id: number; content: string; checked: boolean; authorName: string };

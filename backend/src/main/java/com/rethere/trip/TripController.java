@@ -1,12 +1,15 @@
 package com.rethere.trip;
 
+import com.rethere.trash.TrashCleaner;
 import com.rethere.user.CurrentUser;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,9 +26,13 @@ class TripController {
     static final int DAYS_MAX = 31;
 
     private static final String SELECT = """
-            SELECT t.id, t.title, t.start_date, t.start_date + t.days - 1 AS end_date
-            FROM trips t
+            SELECT t.id, t.title, t.start_date, t.start_date + t.days - 1 AS end_date, m.role = 'OWNER' AS owner
+            FROM trips t JOIN trip_members m ON m.trip_id = t.id
+            WHERE m.user_id = :me AND m.status = 'JOINED'
             """;
+
+    // 지웠지만 아직 되살릴 수 있는 여행
+    private static final String RESTORABLE = " t.deleted_at > now() - make_interval(days => :keep) ";
 
     private final JdbcClient jdbc;
     private final CurrentUser currentUser;
@@ -37,22 +44,29 @@ class TripController {
         this.access = access;
     }
 
-    /** 날짜는 "2027-01-14" 모양이다. 하루 여행이면 두 날짜가 같다. */
-    record Trip(Integer id, String title, LocalDate startDate, LocalDate endDate) {
+    /** 날짜는 "2027-01-14" 모양이다. 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지다. */
+    record Trip(Integer id, String title, LocalDate startDate, LocalDate endDate, boolean owner) {
     }
 
-    /** endDate를 비우면 하루 여행이다. */
-    record NewTrip(String title, LocalDate startDate, LocalDate endDate) {
+    /** 만들 때와 고칠 때 모두 이 값을 전부 보낸다. endDate를 비우면 하루 여행이다. */
+    record TripInput(String title, LocalDate startDate, LocalDate endDate) {
     }
 
     /** 내가 참여한 여행. 늦게 떠나는 것부터 준다. */
     @GetMapping
     List<Trip> list() {
         return jdbc.sql(SELECT + """
-                JOIN trip_members m ON m.trip_id = t.id
-                WHERE m.user_id = ? AND m.status = 'JOINED' AND t.deleted_at IS NULL
+                AND t.deleted_at IS NULL
                 ORDER BY t.start_date DESC, t.id DESC
-                """).param(currentUser.get().getId()).query(Trip.class).list();
+                """).param("me", currentUser.get().getId()).query(Trip.class).list();
+    }
+
+    /** 내가 만들고 지운 여행. 되살릴 수 있는 것만, 나중에 지운 것부터 준다. */
+    @GetMapping("/deleted")
+    List<Trip> deleted() {
+        return jdbc.sql(SELECT + "AND m.role = 'OWNER' AND" + RESTORABLE + "ORDER BY t.deleted_at DESC, t.id DESC")
+                .param("me", currentUser.get().getId()).param("keep", TrashCleaner.KEEP_DAYS)
+                .query(Trip.class).list();
     }
 
     @GetMapping("/{id}")
@@ -63,7 +77,7 @@ class TripController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    Trip create(@RequestBody NewTrip request) {
+    Trip create(@RequestBody TripInput request) {
         String title = cleanTitle(request.title());
         int days = countDays(request.startDate(), request.endDate());
         // 여행과 만든 사람을 한 번에 넣는다. 하나만 남는 일이 없다
@@ -76,8 +90,45 @@ class TripController {
         return find(id);
     }
 
+    /** 일행도 고칠 수 있다. */
+    @PatchMapping("/{id}")
+    Trip update(@PathVariable int id, @RequestBody TripInput request) {
+        access.requireMember(id);
+        String title = cleanTitle(request.title());
+        int days = countDays(request.startDate(), request.endDate());
+        jdbc.sql("UPDATE trips SET title = ?, start_date = ?, days = ? WHERE id = ?")
+                .params(title, request.startDate(), days, id).update();
+        return find(id);
+    }
+
+    /** 숨기기만 한다. 30일 뒤 TrashCleaner가 완전히 지운다. */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@PathVariable int id) {
+        access.requireOwner(id);
+        jdbc.sql("UPDATE trips SET deleted_at = now() WHERE id = ? AND deleted_at IS NULL").param(id).update();
+    }
+
+    /**
+     * 만든 사람만 되살린다. 지운 여행은 TripAccess가 늘 막으므로 여기서만 따로 확인한다.
+     * 지우지 않았거나, 30일이 지났거나, 만든 사람이 아니면 모두 404다.
+     */
+    @PostMapping("/{id}/restore")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void restore(@PathVariable int id) {
+        int restored = jdbc.sql("UPDATE trips t SET deleted_at = NULL WHERE t.id = :id AND" + RESTORABLE + """
+                AND EXISTS (SELECT 1 FROM trip_members m
+                            WHERE m.trip_id = t.id AND m.user_id = :me AND m.role = 'OWNER')
+                """).param("id", id).param("keep", TrashCleaner.KEEP_DAYS)
+                .param("me", currentUser.get().getId()).update();
+        if (restored == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
     private Trip find(int id) {
-        return jdbc.sql(SELECT + "WHERE t.id = ?").param(id).query(Trip.class).single();
+        return jdbc.sql(SELECT + "AND t.id = :id").param("me", currentUser.get().getId()).param("id", id)
+                .query(Trip.class).single();
     }
 
     /** 앞뒤 공백을 뺀 이름. 보이는 글자가 없거나, 제어 문자가 있거나, 20자를 넘으면 400이다. */

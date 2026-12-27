@@ -2,7 +2,9 @@ package com.rethere.trip;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -50,7 +52,7 @@ class TripTest {
     int owner;
     int other;
 
-    /** 만든 사람만 하는 API는 #24부터 있다. 규칙만 보려고 만든 시험용 API다 */
+    /** 규칙만 보려고 만든 시험용 API */
     @RestController
     static class OwnerProbe {
         private final TripAccess access;
@@ -157,6 +159,67 @@ class TripTest {
                 jdbc.queryForObject("SELECT id::text FROM trip_members WHERE user_id = ?", String.class, owner)));
     }
 
+    @Test
+    void 일행도_고치지만_남은_고칠_수_없다() throws Exception {
+        int id = createTrip();
+        addMember(id, other, "JOINED");
+
+        update(other, id, " 고친 여행 ", "2027-01-30", "2027-02-02").andExpect(status().isOk()).andExpect(content().json(
+                "{\"title\":\"고친 여행\",\"startDate\":\"2027-01-30\",\"endDate\":\"2027-02-02\",\"owner\":false}"));
+        as(owner, get("/api/trips/" + id)).andExpect(content().json("{\"title\":\"고친 여행\",\"owner\":true}"));
+
+        update(TestUsers.member(jdbc), id, "남의 여행", "2027-01-14", null).andExpect(status().isNotFound());
+        assertThat(list(owner)).contains("고친 여행");
+    }
+
+    @Test
+    void 고칠_때도_이름과_날짜를_확인한다() throws Exception {
+        int id = createTrip();
+
+        update(owner, id, " ", "2027-01-14", null).andExpect(status().isBadRequest());
+        update(owner, id, "여행", null, null).andExpect(status().isBadRequest());
+        update(owner, id, "여행", "2027-01-14", "2027-01-13").andExpect(status().isBadRequest());
+        update(owner, id, "여행", "2027-01-01", "2027-02-01").andExpect(status().isBadRequest());
+        assertThat(list(owner)).contains("지어낸 여행", "2027-01-14");
+    }
+
+    @Test
+    void 만든_사람만_지우고_되살린다() throws Exception {
+        int id = createTrip();
+        addMember(id, other, "JOINED");
+
+        as(other, delete("/api/trips/" + id)).andExpect(status().isForbidden());
+        as(TestUsers.member(jdbc), delete("/api/trips/" + id)).andExpect(status().isNotFound());
+        as(owner, post("/api/trips/" + id + "/restore")).andExpect(status().isNotFound());
+        assertThat(deleted(owner)).isEqualTo("[]");
+
+        as(owner, delete("/api/trips/" + id)).andExpect(status().isNoContent());
+        cannotSee(owner, id);
+        cannotSee(other, id);
+        update(owner, id, "지운 여행", "2027-01-14", null).andExpect(status().isNotFound());
+        as(owner, delete("/api/trips/" + id)).andExpect(status().isNotFound());
+        assertThat(deleted(owner)).contains("\"id\":" + id);
+        assertThat(deleted(other)).isEqualTo("[]");
+
+        as(other, post("/api/trips/" + id + "/restore")).andExpect(status().isNotFound());
+        as(owner, post("/api/trips/" + id + "/restore")).andExpect(status().isNoContent());
+        assertThat(list(owner)).contains("\"id\":" + id);
+        assertThat(list(other)).contains("\"id\":" + id);
+        assertThat(deleted(owner)).isEqualTo("[]");
+    }
+
+    @Test
+    void 지운_지_30일이_지나면_되살릴_수_없다() throws Exception {
+        int id = createTrip();
+        jdbc.update("UPDATE trips SET deleted_at = now() - interval '30 days' WHERE id = ?", id);
+        assertThat(deleted(owner)).isEqualTo("[]");
+        as(owner, post("/api/trips/" + id + "/restore")).andExpect(status().isNotFound());
+
+        jdbc.update("UPDATE trips SET deleted_at = now() - interval '29 days 23 hours' WHERE id = ?", id);
+        assertThat(deleted(owner)).contains("\"id\":" + id);
+        as(owner, post("/api/trips/" + id + "/restore")).andExpect(status().isNoContent());
+    }
+
     private void cannotSee(int user, int id) throws Exception {
         as(user, get("/api/trips/" + id)).andExpect(status().isNotFound());
         as(user, get("/api/probe/trips/" + id + "/owner")).andExpect(status().isNotFound());
@@ -181,8 +244,22 @@ class TripTest {
         return as(user, get("/api/trips")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
     }
 
+    private String deleted(int user) throws Exception {
+        return as(user, get("/api/trips/deleted")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+    }
+
     private ResultActions create(String title, String start, String end) throws Exception {
-        return as(owner, post("/api/trips").contentType(MediaType.APPLICATION_JSON).content(
+        return send(owner, post("/api/trips"), title, start, end);
+    }
+
+    private ResultActions update(int user, int id, String title, String start, String end) throws Exception {
+        return send(user, patch("/api/trips/" + id), title, start, end);
+    }
+
+    private ResultActions send(int user, MockHttpServletRequestBuilder request, String title, String start, String end)
+            throws Exception {
+        return as(user, request.contentType(MediaType.APPLICATION_JSON).content(
                 "{\"title\":%s,\"startDate\":%s,\"endDate\":%s}".formatted(json(title), json(start), json(end))));
     }
 
