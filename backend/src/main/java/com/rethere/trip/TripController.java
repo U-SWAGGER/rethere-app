@@ -43,15 +43,17 @@ class TripController {
     private final TripLock lock;
     private final TripPlaces places;
     private final TripCreator creator;
+    private final TripEvents events;
 
     TripController(JdbcClient jdbc, CurrentUser currentUser, TripAccess access, TripLock lock, TripPlaces places,
-            TripCreator creator) {
+            TripCreator creator, TripEvents events) {
         this.jdbc = jdbc;
         this.currentUser = currentUser;
         this.access = access;
         this.lock = lock;
         this.places = places;
         this.creator = creator;
+        this.events = events;
     }
 
     /** 날짜는 "2027-01-14" 모양이다. 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지, placeCount는 담은 촬영지의 수다. */
@@ -119,6 +121,7 @@ class TripController {
                       FROM trip_places WHERE trip_id = ? AND (day IS NULL OR day > ?)) r
                 WHERE p.id = r.id
                 """).params(id, days).update();
+        events.changed(id);
         return find(id);
     }
 
@@ -128,6 +131,7 @@ class TripController {
     void delete(@PathVariable int id) {
         access.requireOwner(id);
         jdbc.sql("UPDATE trips SET deleted_at = now() WHERE id = ? AND deleted_at IS NULL").param(id).update();
+        events.changed(id);
     }
 
     /**

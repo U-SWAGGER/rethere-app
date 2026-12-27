@@ -35,12 +35,15 @@ class TripPlaceController {
     private final TripLock lock;
     private final PlaceRepository places;
     private final TripPlaces tripPlaces;
+    private final TripEvents events;
 
-    TripPlaceController(JdbcClient jdbc, TripLock lock, PlaceRepository places, TripPlaces tripPlaces) {
+    TripPlaceController(JdbcClient jdbc, TripLock lock, PlaceRepository places, TripPlaces tripPlaces,
+            TripEvents events) {
         this.jdbc = jdbc;
         this.lock = lock;
         this.places = places;
         this.tripPlaces = tripPlaces;
+        this.events = events;
     }
 
     /**
@@ -82,6 +85,7 @@ class TripPlaceController {
                 """).param("trip", tripId).param("day", day).param("time", time).param("place", placeId)
                 .param("name", name).param("kind", kind).param("memo", memo).param("confirmed", confirmed)
                 .query(Integer.class).single();
+        events.changed(tripId);
         return ResponseEntity.status(HttpStatus.CREATED).body(item(tripId, id));
     }
 
@@ -139,6 +143,7 @@ class TripPlaceController {
         if (order != null || moved) {
             move(tripId, id, day, order == null ? Integer.MAX_VALUE : (Integer) order);
         }
+        events.changed(tripId);
         return ResponseEntity.ok(item(tripId, id));
     }
 
@@ -173,6 +178,7 @@ class TripPlaceController {
         if (jdbc.sql("DELETE FROM trip_places WHERE id = ? AND trip_id = ?").params(id, tripId).update() == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        events.changed(tripId);
     }
 
     private Integer day(int tripId, Object value) {

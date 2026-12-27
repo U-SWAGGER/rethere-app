@@ -1,6 +1,7 @@
 package com.rethere.trip;
 
 import com.rethere.user.CurrentUser;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -44,6 +45,14 @@ public class TripAccess {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "만든 사람만 할 수 있다");
         }
         return me.id();
+    }
+
+    /** 이 여행을 볼 수 있는 사용자의 번호. 지운 여행이면 아무도 없다. 요청이 아니라 열어 둔 연결을 확인할 때 쓴다. */
+    Set<Integer> memberUserIds(int tripId) {
+        return jdbc.sql("""
+                SELECT m.user_id FROM trip_members m JOIN trips t ON t.id = m.trip_id
+                WHERE t.id = ? AND t.deleted_at IS NULL AND m.status = 'JOINED'
+                """).param(tripId).query(Integer.class).set();
     }
 
     private Member find(int tripId) {

@@ -29,11 +29,13 @@ class MemberController {
     private final JdbcClient jdbc;
     private final TripAccess access;
     private final TripLock lock;
+    private final TripEvents events;
 
-    MemberController(JdbcClient jdbc, TripAccess access, TripLock lock) {
+    MemberController(JdbcClient jdbc, TripAccess access, TripLock lock, TripEvents events) {
         this.jdbc = jdbc;
         this.access = access;
         this.lock = lock;
+        this.events = events;
     }
 
     /**
@@ -107,6 +109,8 @@ class MemberController {
                     AND EXISTS (SELECT 1 FROM expenses WHERE trip_id = ?)
                 WHERE id = ?
                 """).params(tripId, id).update();
+        // 열어 둔 일정의 연결을 끊는다
+        events.changed(tripId);
         if (id != me) {
             // 내보낸 사람이 받아 둔 초대 링크로 다시 들어오지 못하게 한다
             jdbc.sql("UPDATE trips SET invite_key = NULL, invite_expires_at = NULL WHERE id = ?").param(tripId).update();
