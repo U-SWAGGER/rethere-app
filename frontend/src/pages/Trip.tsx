@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import InviteDialog from '../components/InviteDialog';
 import LoadTrip from '../components/LoadTrip';
 import ShareTrip from '../components/ShareTrip';
 import TripCosts from '../components/TripCosts';
@@ -20,7 +21,7 @@ export default function Trip() {
   // 새로고침해도 보던 탭이 남게 주소에 적는다
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'plan';
-  const [sharing, setSharing] = useState(false);
+  const [dialog, setDialog] = useState<'share' | 'invite'>();
 
   return (
     <LoadTrip>
@@ -50,7 +51,7 @@ export default function Trip() {
                   여행 수정
                 </Link>
                 {trip.owner && (
-                  <button type="button" className="btn sec2" onClick={() => setSharing(true)}>
+                  <button type="button" className="btn sec2" onClick={() => setDialog('share')}>
                     <svg
                       width="18"
                       height="18"
@@ -69,7 +70,14 @@ export default function Trip() {
                 )}
               </div>
             </div>
-            {sharing && <ShareTrip tripId={trip.id} onClose={() => setSharing(false)} />}
+            {dialog === 'share' && (
+              <ShareTrip
+                tripId={trip.id}
+                onInvite={() => setDialog('invite')}
+                onClose={() => setDialog(undefined)}
+              />
+            )}
+            {dialog === 'invite' && <InviteDialog tripId={trip.id} onClose={() => setDialog(undefined)} />}
             <div className="tabs">
               {TABS.map((t) => (
                 <button
@@ -86,7 +94,7 @@ export default function Trip() {
             {tab === 'cost' && <TripCosts trip={trip} />}
             {tab === 'mem' && (
               <div className="tpg">
-                <TripMembers />
+                <TripMembers onInvite={trip.owner ? () => setDialog('invite') : undefined} />
                 <TripMemos key={trip.id} tripId={trip.id} />
               </div>
             )}
