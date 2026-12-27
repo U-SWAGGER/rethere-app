@@ -2,6 +2,7 @@ package com.rethere.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -127,15 +128,39 @@ class SignupTest {
     }
 
     @Test
+    void 지도_동의를_취소하면_내_것만_지우고_가입할_때의_동의는_남는다() throws Exception {
+        int me = TestUsers.notJoined(jdbc);
+        signup(me, "지어낸 이름", true, true, true).andExpect(status().isNoContent());
+        int other = TestUsers.member(jdbc);
+        agreeToMap(me).andExpect(status().isNoContent());
+        agreeToMap(other).andExpect(status().isNoContent());
+
+        cancelMap(me).andExpect(status().isNoContent());
+        // 이미 취소했어도 같다
+        cancelMap(me).andExpect(status().isNoContent());
+
+        assertMapConsent(me, false);
+        assertMapConsent(other, true);
+        assertThat(jdbc.queryForList("SELECT item FROM user_consents WHERE user_id = ?", String.class, me))
+                .containsExactlyInAnyOrder("AGE_14", "TERMS", "PRIVACY");
+    }
+
+    @Test
     void 가입한_사람만_지도_동의를_계정에_남긴다() throws Exception {
         mvc.perform(put("/api/me/map-consent").with(csrf())).andExpect(status().isUnauthorized());
         int id = TestUsers.notJoined(jdbc);
         agreeToMap(id).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/me/map-consent").with(csrf())).andExpect(status().isUnauthorized());
+        cancelMap(id).andExpect(status().isForbidden());
         assertMapConsent(id, false);
     }
 
     private ResultActions agreeToMap(int id) throws Exception {
         return mvc.perform(put("/api/me/map-consent").with(TestUsers.login(id)).with(csrf()));
+    }
+
+    private ResultActions cancelMap(int id) throws Exception {
+        return mvc.perform(delete("/api/me/map-consent").with(TestUsers.login(id)).with(csrf()));
     }
 
     private void assertMapConsent(int id, boolean expected) throws Exception {

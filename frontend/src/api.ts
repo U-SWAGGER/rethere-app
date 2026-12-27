@@ -62,6 +62,8 @@ export type WorkPlace = {
   id: number;
   name: string;
   address: string | null;
+  latitude: number | null;
+  longitude: number | null;
   visitState: VisitState;
   access: Access;
   lastCheckedOn: string | null;

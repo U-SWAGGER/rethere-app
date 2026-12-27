@@ -40,5 +40,14 @@ export function useMapConsent() {
     }
   };
 
-  return { choice: mapChoice(saved, me === undefined ? undefined : !!me?.mapConsent), choose };
+  // 계정에서 지우지 못했으면 예외를 던지고 아무것도 바꾸지 않는다. 다른 기기에서 고른 것은 그 기기에 남는다
+  const cancel = async () => {
+    const user = me === undefined ? await reload() : me;
+    if (user?.joined) await api('/api/me/map-consent', 'DELETE');
+    choose('no');
+    // 이미 불러온 네이버 지도까지 없앤다
+    location.reload();
+  };
+
+  return { choice: mapChoice(saved, me === undefined ? undefined : !!me?.mapConsent), choose, cancel };
 }

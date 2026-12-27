@@ -44,14 +44,16 @@ class WorkDetailTest {
     void 작품과_장소를_준다() throws Exception {
         int work = TestPlaces.work(jdbc, "지어낸 작품", LocalDate.of(2016, 12, 2));
         int place = checkedPlace(work, "EXACT");
+        jdbc.update("UPDATE places SET latitude = 1.5, longitude = 2.5 WHERE id = ?", place);
 
         Map<String, Object> json = JsonPath.read(body(work), "$");
         assertThat(json).containsOnlyKeys("id", "title", "type", "year", "places")
                 .containsEntry("id", work).containsEntry("title", "지어낸 작품").containsEntry("type", "드라마")
                 .containsEntry("year", 2016);
         assertThat(places(work)).singleElement().satisfies(p -> assertThat(p)
-                .containsOnlyKeys("id", "name", "address", "visitState", "access", "lastCheckedOn", "locationOpen",
-                        "checked", "scenes")
+                .containsOnlyKeys("id", "name", "address", "latitude", "longitude", "visitState", "access",
+                        "lastCheckedOn", "locationOpen", "checked", "scenes")
+                .containsEntry("latitude", 1.5).containsEntry("longitude", 2.5)
                 .containsEntry("id", place).containsEntry("name", "지어낸 장소")
                 .containsEntry("address", "지어낸시 가짜동").containsEntry("visitState", "OPEN")
                 .containsEntry("access", "자유").containsEntry("lastCheckedOn", "2026-05-01")
@@ -62,13 +64,14 @@ class WorkDetailTest {
 
     @ParameterizedTest
     @CsvSource({"AREA_ONLY", "HIDDEN"})
-    void 위치를_공개하지_않는_장소는_장면과_확인_표시와_확인한_날을_빼고_준다(String locationVisibility) throws Exception {
+    void 위치를_공개하지_않는_장소는_좌표와_장면과_확인_표시와_확인한_날을_빼고_준다(String locationVisibility) throws Exception {
         int work = TestPlaces.work(jdbc, "지어낸 작품", null);
         checkedPlace(work, locationVisibility);
 
         assertThat(body(work)).doesNotContain("금지", "2026-05-01");
         assertThat(places(work)).singleElement().satisfies(p -> assertThat(p)
                 .containsEntry("address", locationVisibility.equals("HIDDEN") ? null : "지어낸시 가짜동")
+                .containsEntry("latitude", null).containsEntry("longitude", null)
                 .containsEntry("lastCheckedOn", null).containsEntry("locationOpen", false)
                 .containsEntry("checked", false).containsEntry("scenes", List.of()));
     }
