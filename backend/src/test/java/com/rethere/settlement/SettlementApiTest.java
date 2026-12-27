@@ -76,8 +76,10 @@ class SettlementApiTest {
                 {"total":240000,"memberCount":4,"perPerson":60000,"missingPayers":0,"me":%1$d,
                  "members":[{"id":%1$d,"name":"주희","status":"JOINED"},{"id":%2$d,"name":"현우","status":"NAME_ONLY"},
                   {"id":%3$d,"name":"수빈","status":"NAME_ONLY"},{"id":%4$d,"name":"민지","status":"NAME_ONLY"}],
-                 "transfers":[{"fromId":%2$d,"toId":%1$d,"amount":24000},{"fromId":%3$d,"toId":%1$d,"amount":60000}]}"""
-                .formatted(me, 현우, 수빈, 민지), JsonCompareMode.STRICT));
+                 "transfers":[{"fromId":%2$d,"toId":%1$d,"amount":24000,"sent":false,"received":false,"done":false,"checkable":true},
+                  {"fromId":%3$d,"toId":%1$d,"amount":60000,"sent":false,"received":false,"done":false,"checkable":true}],
+                 "revision":%5$d,"state":"IN_PROGRESS","previousChecks":[]}"""
+                .formatted(me, 현우, 수빈, 민지, revision()), JsonCompareMode.STRICT));
     }
 
     @Test
@@ -97,7 +99,8 @@ class SettlementApiTest {
     void 지출이_없으면_0이고_보낼_돈도_없다() throws Exception {
         see(owner).andExpect(status().isOk()).andExpect(content().json("""
                 {"total":0,"memberCount":1,"perPerson":0,"missingPayers":0,"me":%1$d,
-                 "members":[{"id":%1$d,"name":"지어낸 회원","status":"JOINED"}],"transfers":[]}""".formatted(me),
+                 "members":[{"id":%1$d,"name":"지어낸 회원","status":"JOINED"}],"transfers":[],
+                 "revision":%2$d,"state":"NOTHING_TO_SEND","previousChecks":[]}""".formatted(me, revision()),
                 JsonCompareMode.STRICT));
     }
 
@@ -159,8 +162,9 @@ class SettlementApiTest {
     void 정산할_일행이_없으면_지출이_없을_때만_빈_결과를_준다() throws Exception {
         exclude(me);
         see(owner).andExpect(status().isOk()).andExpect(content().json("""
-                {"total":0,"memberCount":0,"perPerson":0,"missingPayers":0,"me":%d,"members":[],"transfers":[]}"""
-                .formatted(me), JsonCompareMode.STRICT));
+                {"total":0,"memberCount":0,"perPerson":0,"missingPayers":0,"me":%d,"members":[],"transfers":[],
+                 "revision":%d,"state":"NOTHING_TO_SEND","previousChecks":[]}"""
+                .formatted(me, revision()), JsonCompareMode.STRICT));
 
         spend(100, null);
         see(owner).andExpect(status().isConflict())
@@ -234,6 +238,10 @@ class SettlementApiTest {
             jdbc.update("DELETE FROM trips WHERE id = ?", trip);
             jdbc.update("DELETE FROM users WHERE id IN (?, ?)", owner, friend);
         }
+    }
+
+    private int revision() {
+        return jdbc.queryForObject("SELECT settlement_revision FROM trips WHERE id = ?", Integer.class, trip);
     }
 
     private ResultActions see(int user) throws Exception {

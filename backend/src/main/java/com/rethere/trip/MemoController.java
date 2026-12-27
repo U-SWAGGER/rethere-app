@@ -36,10 +36,12 @@ class MemoController {
 
     private final JdbcClient jdbc;
     private final TripAccess access;
+    private final TripLock lock;
 
-    MemoController(JdbcClient jdbc, TripAccess access) {
+    MemoController(JdbcClient jdbc, TripAccess access, TripLock lock) {
         this.jdbc = jdbc;
         this.access = access;
+        this.lock = lock;
     }
 
     /** authorName은 적은 사람이다. 다른 사람이 고쳐도 바뀌지 않는다. */
@@ -58,7 +60,7 @@ class MemoController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Memo create(@PathVariable int tripId, @RequestBody Map<String, Object> body) {
-        int me = lockTrip(tripId);
+        int me = lock.requireMember(tripId);
         return jdbc.sql("""
                 WITH saved AS (
                     INSERT INTO trip_memos (trip_id, content, created_by, updated_by) VALUES (?, ?, ?, ?) RETURNING *)
@@ -70,7 +72,7 @@ class MemoController {
     @PatchMapping("/{id}")
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Memo update(@PathVariable int tripId, @PathVariable int id, @RequestBody Map<String, Object> body) {
-        int me = lockTrip(tripId);
+        int me = lock.requireMember(tripId);
         if (!body.containsKey("content") && !body.containsKey("checked")) {
             throw bad("고칠 값이 없다");
         }
@@ -93,24 +95,10 @@ class MemoController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void remove(@PathVariable int tripId, @PathVariable int id) {
-        lockTrip(tripId);
+        lock.requireMember(tripId);
         if (jdbc.sql("DELETE FROM trip_memos WHERE id = ? AND trip_id = ?").params(id, tripId).update() == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-    }
-
-    /**
-     * 여행의 줄을 메모와 일행의 줄보다 먼저 잠그고, 잠근 다음 문장에서 권한을 다시 본다. 지출을 저장할 때와 같은 순서다.
-     * 메모가 여행과 일행을 가리켜서 저장할 때 그 줄도 잠긴다. 여행부터 잠그지 않으면 일행을 잇는 것과 서로 기다리다 멈추고(데드락),
-     * 기다리는 사이에 내보낸 사람의 메모가 저장된다. 같은 트랜잭션에서 부른다.
-     *
-     * @return 나의 일행 번호
-     */
-    private int lockTrip(int tripId) {
-        // 일행이 아닌 사람이 남의 여행을 잠그지 못하게 먼저 본다
-        access.requireMember(tripId);
-        jdbc.sql("SELECT id FROM trips WHERE id = ? FOR NO KEY UPDATE").param(tripId).query(Integer.class).optional();
-        return access.requireMember(tripId);
     }
 
     /** 앞뒤 공백을 뺀 한 줄. 글자가 아니거나, 보이는 글자가 없거나, 제어 문자나 DB에 넣을 수 없는 이모지 반쪽이 있거나, 너무 길면 400이다. */
