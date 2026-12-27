@@ -68,7 +68,8 @@ class ExpenseController {
             String memo) {
     }
 
-    record Expenses(long total, List<Expense> items) {
+    /** revision은 정산 버전이다. 정산 조회의 revision과 같으면 두 응답의 금액과 낸 사람이 서로 맞다. */
+    record Expenses(long revision, long total, List<Expense> items) {
     }
 
     private record Input(String name, int amount, Integer payerId, LocalDate spentOn, String memo) {
@@ -76,11 +77,15 @@ class ExpenseController {
 
     /** 나중에 적은 것부터 준다. */
     @GetMapping
-    Expenses list(@PathVariable int tripId) {
+    @Transactional(isolation = Isolation.REPEATABLE_READ, readOnly = true)
+    public Expenses list(@PathVariable int tripId) {
         access.requireMember(tripId);
+        // 버전과 목록을 따로 읽으므로, 그사이에 저장된 지출이 옛 버전과 함께 나가지 않게 한 순간의 모습으로 읽는다
+        long revision = jdbc.sql("SELECT settlement_revision FROM trips WHERE id = ?").param(tripId)
+                .query(Long.class).single();
         List<Expense> items = jdbc.sql(SELECT + "WHERE e.trip_id = ? ORDER BY e.id DESC").param(tripId)
                 .query(Expense.class).list();
-        return new Expenses(items.stream().mapToLong(Expense::amount).sum(), items);
+        return new Expenses(revision, items.stream().mapToLong(Expense::amount).sum(), items);
     }
 
     @PostMapping

@@ -6,6 +6,9 @@ export type Spot = { latitude: number; longitude: number };
 export const hasSpot = (p: TripPlace): p is TripPlace & Spot & { name: string } =>
   p.latitude !== null && p.longitude !== null && p.visitState !== 'GONE';
 
+/** 다른 사람에게 보내는 글에 넣을 곳. 볼 수 없는 장소, 없어진 곳, 촬영지가 아닌 것(숙소, 식사, 기타)은 뺀다 */
+export const canShare = (p: TripPlace) => p.kind === 'PLACE' && !p.hidden && p.visitState !== 'GONE';
+
 /** 두 곳의 직선거리(km) */
 export function distanceKm(a: Spot, b: Spot) {
   const rad = Math.PI / 180;
