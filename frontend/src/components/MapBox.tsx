@@ -5,10 +5,16 @@ import { loadNaverMaps, onRefused } from '../naverMap';
 import type { NaverMap, NaverMaps } from '../naverMap';
 
 export type OpenMap = { map: NaverMap; maps: NaverMaps };
+export type Spot = { latitude: number; longitude: number };
 type Props = {
+  className?: string;
   /** 처음 보여줄 곳 */
-  center: { latitude: number; longitude: number };
+  center: Spot;
   zoom: number;
+  /** 둘 이상이면 모두 보이게 맞춘다 */
+  fit?: Spot[];
+  /** 글 사이에 있는 작은 지도. 휠을 굴리면 지도가 아니라 화면이 움직인다 */
+  small?: boolean;
   /** 지도 없이 볼 때 함께 보여줄 것 */
   without?: ReactNode;
   /** 지도 위에 올릴 것 */
@@ -17,12 +23,19 @@ type Props = {
 
 // 지도 자리. 동의하기 전에는 네이버 지도를 불러오지 않는다
 export default function MapBox(props: Props) {
-  const { choice, choose } = useMapConsent();
+  const { choice, choose, cancel } = useMapConsent();
   const [failed, setFailed] = useState(false);
 
-  if (choice === 'yes' && !failed) return <Opened {...props} onFail={() => setFailed(true)} />;
-  return (
-    <div className="mp mpw">
+  if (choice === 'yes' && !failed) {
+    return (
+      <>
+        <Opened {...props} onFail={() => setFailed(true)} />
+        <Cancel cancel={cancel} />
+      </>
+    );
+  }
+  const ask = (
+    <div className={`mp mpw ${props.className ?? ''}`}>
       {choice === 'yes' ? (
         <div className="mpg" role="alert">
           <strong>지도를 불러오지 못했어요</strong>
@@ -66,9 +79,34 @@ export default function MapBox(props: Props) {
       )}
     </div>
   );
+  return choice === 'yes' ? (
+    <>
+      {ask}
+      <Cancel cancel={cancel} />
+    </>
+  ) : (
+    ask
+  );
 }
 
-function Opened({ center, zoom, children, onFail }: Props & { onFail: () => void }) {
+function Cancel({ cancel }: { cancel: () => Promise<void> }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="mp-x">
+      <button
+        onClick={() => {
+          setFailed(false);
+          cancel().catch(() => setFailed(true));
+        }}
+      >
+        지도 동의 취소
+      </button>
+      {failed && <span role="alert">취소하지 못했어요. 잠시 뒤에 다시 눌러 주세요.</span>}
+    </div>
+  );
+}
+
+function Opened({ className, center, zoom, fit, small, children, onFail }: Props & { onFail: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<OpenMap>();
 
@@ -86,7 +124,19 @@ function Opened({ center, zoom, children, onFail }: Props & { onFail: () => void
           zoom,
           minZoom: 6,
           scaleControl: false,
+          scrollWheel: !small,
         });
+        if (fit && fit.length > 1) {
+          const lats = fit.map((s) => s.latitude);
+          const lngs = fit.map((s) => s.longitude);
+          map.fitBounds(
+            new maps.LatLngBounds(
+              new maps.LatLng(Math.min(...lats), Math.min(...lngs)),
+              new maps.LatLng(Math.max(...lats), Math.max(...lngs)),
+            ),
+            { top: 30, right: 30, bottom: 30, left: 30, maxZoom: 15 },
+          );
+        }
         resize.observe(box.current!);
         setOpen({ map, maps });
       })
@@ -105,7 +155,7 @@ function Opened({ center, zoom, children, onFail }: Props & { onFail: () => void
   }, []);
 
   return (
-    <div className="mp">
+    <div className={`mp ${className ?? ''}`}>
       <div ref={box} className="mp-in" role="application" aria-label="촬영지 지도" />
       {open ? (
         <>

@@ -370,7 +370,8 @@ body { margin: 0; background: #efe9df; }
 .mpg { max-width:400px; padding:26px 20px; text-align:center; }
 .mpg > strong { display:block; font-size:17px; font-weight:650; line-height:1.45; }
 .rs .mpg > p { text-wrap:balance; margin-top:8px; color:var(--ink-2); font-size:14px; line-height:1.6; }
-.rs .mpg .btn { font-size:14px; font-weight:650; }
+.rs .mpg .btn { padding:0 17px; border:1px solid var(--line-dark); font-size:14px; font-weight:650; }
+.rs .mpg .pri { border-color:var(--red); }
 .mpg > div { margin-top:16px; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
 .zm { position:absolute; z-index:5; top:12px; right:12px; overflow:hidden; border:1px solid var(--line); background:var(--sheet); border-radius:5px; }
 .zm button { width:44px; height:44px; padding:0; border:0; background:transparent; font-size:22px; line-height:1; display:flex; align-items:center; justify-content:center; }
@@ -379,8 +380,8 @@ body { margin: 0; background: #efe9df; }
 .pin { position:absolute; width:40px; height:40px; padding:0; border:0; background:transparent; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; }
 .pin::before { content:''; width:18px; height:18px; border:3px solid #fff; border-radius:50%; background:var(--red); box-shadow:0 2px 6px rgba(0,0,0,.35); }
 .pin > span { display:none; }
-.pin[aria-pressed='true']::before { width:24px; height:24px; background:var(--ink); }
-.pin[aria-pressed='true'] > span { position:absolute; bottom:38px; left:50%; transform:translateX(-50%); height:30px; padding:0 11px; background:var(--ink); color:#fff; font-size:13px; font-weight:700; white-space:nowrap; display:flex; align-items:center; }
+.pin[data-on='true']::before { width:24px; height:24px; background:var(--ink); }
+.pin[data-on='true'] > span { position:absolute; bottom:38px; left:50%; transform:translateX(-50%); height:30px; padding:0 11px; background:var(--ink); color:#fff; font-size:13px; font-weight:700; white-space:nowrap; display:flex; align-items:center; }
 /* 아래에 네이버 로고와 저작권 표시가 보이게 띄운다 */
 .msel { position:absolute; z-index:6; left:18px; bottom:38px; width:min(420px,calc(100% - 36px)); padding:14px 16px 16px; border:1px solid var(--line); background:var(--sheet); box-shadow:var(--shadow); border-radius:6px; }
 .msel-t { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
@@ -390,8 +391,21 @@ body { margin: 0; background: #efe9df; }
 .msel-w { display:flex; flex-wrap:wrap; gap:0 14px; }
 .msel-w a { min-height:36px; font-size:15px; display:flex; align-items:center; }
 .msel .btn { width:100%; margin-top:10px; }
+/* 지도 동의 취소. 상세에서는 지도 아래, 지도 화면에서는 지도 안의 왼쪽 위에 있다 */
+.mp-x { margin-top:4px; font-size:13px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
+.mp-x button { min-height:32px; padding:0; border:0; background:none; color:var(--muted); font-size:13px; text-decoration:underline; text-underline-offset:3px; }
+.mp-x button:hover { color:var(--red-dark); }
+.mapv { position:relative; }
+.mapv .mp-x { position:absolute; z-index:5; top:12px; left:12px; max-width:calc(100% - 80px); margin:0; padding:0 10px; border:1px solid var(--line); border-radius:5px; background:var(--sheet); }
+/* 작품과 장소 상세의 지도 칸 */
+.pl-map { height:auto; margin-top:15px; aspect-ratio:487/281; border:1px solid var(--line); border-radius:6px; }
+.wk-map { aspect-ratio:1; }
+.pl-map.mpw { aspect-ratio:auto; }
+.wk-go { width:100%; min-height:48px; margin-top:16px; }
 @container rs (max-width:600px) {
   .msel { left:10px; right:10px; width:auto; }
+  /* 지도 동의 취소와 겹치지 않게 내린다 */
+  .mapv .mp-say { top:62px !important; }
   /* 모바일의 머리말은 64px이다 */
   .mapv { height:calc(100vh - 64px); height:calc(100dvh - 64px); }
 }

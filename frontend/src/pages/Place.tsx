@@ -5,11 +5,13 @@ import type { PlaceDetail } from '../api';
 import { checkedAgo } from '../checkedAgo';
 import CheckMark from '../components/CheckMark';
 import Crumb from '../components/Crumb';
+import MapBox from '../components/MapBox';
+import PinLayer from '../components/PinLayer';
 import { mapLinks } from '../mapLinks';
 import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
 
-// 장소 상세. 근거와 가까운 장소(#13), 지도(#14), 담기(#25), 사진(#36), 리뷰(#37), 저장(#39), 주차장(#58)은
+// 장소 상세. 근거와 가까운 장소(#13), 담기(#25), 사진(#36), 리뷰(#37), 저장(#39), 주차장(#58)은
 // 각 이슈에서 컴포넌트로 만들어 여기에 붙인다
 export default function Place() {
   const { placeId } = useParams();
@@ -51,7 +53,7 @@ function Detail({ placeId }: { placeId: string }) {
     );
   }
 
-  const { status, works, locationOpen } = place;
+  const { status, works, locationOpen, latitude, longitude } = place;
   const gone = place.visitState === 'GONE';
 
   return (
@@ -151,6 +153,26 @@ function Detail({ placeId }: { placeId: string }) {
                 ))}
               </div>
             </nav>
+          )}
+          {latitude !== null && longitude !== null && (
+            <MapBox className="pl-map" center={{ latitude, longitude }} zoom={15} small>
+              {(open) => (
+                <PinLayer
+                  open={open}
+                  pins={[
+                    {
+                      placeId: place.id,
+                      name: place.name,
+                      latitude,
+                      longitude,
+                      visitState: place.visitState,
+                      access: status.access,
+                    },
+                  ]}
+                  selected={place.id}
+                />
+              )}
+            </MapBox>
           )}
         </aside>
       </div>

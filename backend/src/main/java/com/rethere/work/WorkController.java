@@ -4,6 +4,7 @@ import com.rethere.place.Appearance;
 import com.rethere.place.Place;
 import com.rethere.place.PlaceRepository;
 import com.rethere.place.PlaceRepository.SceneRow;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -36,10 +37,10 @@ class WorkController {
 
     /**
      * checked는 확인 아이콘을 붙이는지다. scenes는 다듬은 장면 설명이다. lastCheckedOn이 null이면 "확인 중"이다.
-     * 위치를 공개하지 않는 장소는 locationOpen이 거짓이고 이 세 가지가 비어 있다.
+     * 위치를 공개하지 않는 장소는 locationOpen이 거짓이고 이 세 가지와 좌표가 비어 있다.
      */
-    record WorkPlace(Integer id, String name, String address, Place.VisitState visitState, String access,
-            LocalDate lastCheckedOn, boolean locationOpen, boolean checked, List<String> scenes) {
+    record WorkPlace(Integer id, String name, String address, BigDecimal latitude, BigDecimal longitude,
+            Place.VisitState visitState, String access, LocalDate lastCheckedOn, boolean locationOpen, boolean checked, List<String> scenes) {
     }
 
     @GetMapping("/api/works")
@@ -69,8 +70,8 @@ class WorkController {
 
     private static WorkPlace place(Appearance a, List<SceneRow> scenes) {
         Place p = a.getPlace();
-        return new WorkPlace(p.getId(), p.getName(), p.getAddress(), p.getVisitState(), p.getAccess(),
-                p.getLastCheckedOn(), p.isLocationOpen(), p.isLocationOpen() && a.isChecked(),
+        return new WorkPlace(p.getId(), p.getName(), p.getAddress(), p.getLatitude(), p.getLongitude(),
+                p.getVisitState(), p.getAccess(), p.getLastCheckedOn(), p.isLocationOpen(), p.isLocationOpen() && a.isChecked(),
                 scenes.stream().filter(s -> s.getAppearanceId().equals(a.getId())).map(SceneRow::getDescription)
                         .toList());
     }

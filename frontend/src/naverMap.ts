@@ -7,6 +7,7 @@ export type NaverMap = {
   getBounds(): { getSW(): LatLng; getNE(): LatLng };
   getZoom(): number;
   setZoom(zoom: number, effect?: boolean): void;
+  fitBounds(bounds: object, options?: object): void;
   autoResize(): void;
   destroy(): void;
 };
@@ -14,6 +15,7 @@ export type NaverMarker = { setMap(map: NaverMap | null): void; setZIndex(z: num
 export type NaverMaps = {
   Map: new (el: HTMLElement, options: object) => NaverMap;
   LatLng: new (lat: number, lng: number) => LatLng;
+  LatLngBounds: new (sw: LatLng, ne: LatLng) => object;
   Marker: new (options: object) => NaverMarker;
   Event: {
     addListener(target: object, name: string, run: () => void): object;

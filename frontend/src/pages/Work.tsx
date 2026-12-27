@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError } from '../api';
 import type { VisitState, WorkDetail, WorkPlace } from '../api';
 import { checkedAgo } from '../checkedAgo';
 import CheckMark from '../components/CheckMark';
 import Crumb from '../components/Crumb';
+import MapBox from '../components/MapBox';
+import PinLayer from '../components/PinLayer';
 import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
 
@@ -15,7 +17,7 @@ const GROUPS: { label: string; states: VisitState[] }[] = [
   { label: '갈 수 없는 곳', states: ['BLOCKED', 'GONE'] },
 ];
 
-// 작품 상세. 검색엔진에 나와야 하는 화면이다. 지도 칸은 #14, 담기 버튼은 #39에서 붙인다
+// 작품 상세. 검색엔진에 나와야 하는 화면이다. 담기 버튼은 #39에서 붙인다
 export default function Work() {
   const { workId } = useParams();
   // 다른 작품으로 옮기면 거르기와 앞의 내용을 비우고 새로 시작한다
@@ -26,6 +28,7 @@ function Detail({ workId }: { workId: string }) {
   const [work, setWork] = useState<WorkDetail>();
   const [failure, setFailure] = useState<'missing' | 'error'>();
   const [picked, setPicked] = useState<string>();
+  const navigate = useNavigate();
 
   const load = () => {
     setFailure(undefined);
@@ -59,6 +62,10 @@ function Detail({ workId }: { workId: string }) {
 
   const groups = GROUPS.map((g) => ({ ...g, places: work.places.filter((p) => g.states.includes(p.visitState)) }));
   const shown = groups.find((g) => g.label === picked)?.places ?? work.places;
+  // 위치를 공개하지 않는 곳은 좌표가 없어서 빠진다
+  const pins = work.places.flatMap(({ id, latitude, longitude, ...p }) =>
+    latitude !== null && longitude !== null ? [{ ...p, placeId: id, latitude, longitude }] : [],
+  );
   const count = `${work.places.length}곳`;
 
   return (
@@ -132,6 +139,16 @@ function Detail({ workId }: { workId: string }) {
             <dt>촬영지</dt>
             <dd>{count}</dd>
           </dl>
+          {pins.length > 0 && (
+            <>
+              <Link to={`/map?work=${work.id}`} className="btn pri wk-go">
+                지도에서 모두 보기 →
+              </Link>
+              <MapBox className="pl-map wk-map" center={pins[0]} zoom={14} fit={pins} small>
+                {(open) => <PinLayer open={open} pins={pins} onSelect={(id) => navigate(`/places/${id}`)} />}
+              </MapBox>
+            </>
+          )}
         </aside>
       </div>
     </div>

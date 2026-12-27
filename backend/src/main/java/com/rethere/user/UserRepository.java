@@ -52,4 +52,9 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     @Query(nativeQuery = true, value = "INSERT INTO user_consents (user_id, item, agreed_at)"
             + " VALUES (:id, 'NAVER_MAP', :now) ON CONFLICT DO NOTHING")
     void saveMapConsent(Integer id, Instant now);
+
+    @Transactional
+    @Modifying
+    @Query(nativeQuery = true, value = "DELETE FROM user_consents WHERE user_id = :id AND item = 'NAVER_MAP'")
+    void deleteMapConsent(Integer id);
 }
