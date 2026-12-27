@@ -426,3 +426,24 @@ body { margin: 0; background: #efe9df; }
   .pager { gap:3px; }
   .pager a, .pager span { min-width:34px; }
 }
+
+/* 장소 상세의 근거와 가까운 장소, 확인 기준. 가까운 장소의 그림 자리는 사진이 생기면 넣는다 */
+.pl-side section { margin-top:17px; padding-top:14px; border-top:1px solid var(--line); color:var(--ink-2); font-size:15.500px; line-height:31px; scroll-margin-top:90px; }
+.pl-side section h2 { color:var(--ink); }
+.pl-side section p { color:inherit; font-size:inherit; line-height:inherit; }
+.pl-side section i { margin:0 5px; color:#aaa399; font-style:normal; }
+.pl-side section ul, .pl-cards { margin:0; padding:0; list-style:none; }
+.pl-next > p { color:var(--muted); font-size:14px; }
+.rs .pl-cards { margin-top:10px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.pl-cards a { height:100%; padding:12px 14px; border:1px solid var(--line); border-radius:6px; text-decoration:none; display:flex; flex-direction:column; }
+.pl-cards a:hover { border-color:var(--red); }
+.pl-cards b { font-size:16.500px; font-weight:550; line-height:24px; }
+.pl-cards small { color:var(--muted); font-size:13px; line-height:20px; }
+.rule { max-width:760px; margin-inline:auto; }
+.rs .rule h1 { margin-top:34px; }
+.rule h2 { display:flex; align-items:center; gap:9px; }
+.rule .pl-sec > p, .rule .pl-sec > ul { margin-top:8px; font-size:16px; line-height:28px; }
+.rule .pl-sec > ul { padding-left:20px; list-style:disc; }
+@container rs (max-width:600px) {
+  .rs .pl-cards { grid-template-columns:minmax(0,1fr); gap:8px; }
+}

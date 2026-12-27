@@ -1,0 +1,43 @@
+import CheckMark from '../components/CheckMark';
+
+// 확인 기준. 팀이 정한 것만 적는다 (docs/01 7장, docs/02 "확인 아이콘", docs/11)
+export default function Rule() {
+  return (
+    <div className="wk wrap rule">
+      <title>확인 기준 | Re:There</title>
+      <h1>확인 기준</h1>
+      <p className="pl-lead">촬영지와 지금 모습을 이렇게 확인해요</p>
+
+      <section className="pl-sec">
+        <h2>
+          확인 표시 <CheckMark />
+        </h2>
+        <p>지자체나 제작사의 발표 같은 공식 자료로 확인된 촬영지에 붙어요. 작품이 여러 편이면 작품마다 따로 붙어요.</p>
+        <ul>
+          <li>2022년 공공데이터에 있는 곳은 공식 자료가 하나 더 있으면 붙어요.</li>
+          <li>공공데이터에 없는 곳은 서로 다른 공식 자료가 두 개 있으면 붙어요.</li>
+          <li>같은 보도자료를 옮긴 기사는 여러 개여도 하나로 세요.</li>
+          <li>공식 자료가 하나뿐인 곳은 관리자가 살펴보고 붙일 수 있어요.</li>
+        </ul>
+        <p>표시가 없으면 공식 자료로 아직 확인하지 못한 곳이에요.</p>
+      </section>
+
+      <section className="pl-sec">
+        <h2>마지막 확인일</h2>
+        <p>다녀온 사람이 리뷰에 적은 방문 날짜예요. 리뷰를 쓴 날이 아니에요.</p>
+        <p>아직 다녀온 기록이 없으면 “확인 중”으로 보여드려요.</p>
+      </section>
+
+      <section className="pl-sec">
+        <h2>방문 상태</h2>
+        <p>“방문 가능”은 그곳에 갈 수 있다는 뜻이에요. 지금 영업 중이라는 뜻은 아니에요.</p>
+        <p>없어진 촬영지도 지우지 않고, 없어졌다고 알려 드려요.</p>
+      </section>
+
+      <section className="pl-sec">
+        <h2>출처</h2>
+        <p>근거가 된 자료는 유형과 날짜, 링크로만 보여드려요. 내용은 원문에서 볼 수 있어요.</p>
+      </section>
+    </div>
+  );
+}
