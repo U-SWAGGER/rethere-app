@@ -148,8 +148,8 @@ class InviteTest {
 
         assertThat(jdbc.queryForList("SELECT id FROM trip_members WHERE trip_id = ? AND status = 'JOINED' AND role = 'MEMBER'"
                 + " AND joined_at IS NOT NULL ORDER BY id", Integer.class, trip)).containsExactly(invitedRow, leftRow);
-        // 만든 사람이 정산에서 뺀 것은 그대로 둔다
-        assertThat(jdbc.queryForObject("SELECT in_settlement FROM trip_members WHERE id = ?", Boolean.class, leftRow)).isFalse();
+        // 참여한 일행은 모두 나누므로 정산에서 빠졌던 사람도 다시 들어간다
+        assertThat(jdbc.queryForObject("SELECT in_settlement FROM trip_members WHERE id = ?", Boolean.class, leftRow)).isTrue();
     }
 
     @Test

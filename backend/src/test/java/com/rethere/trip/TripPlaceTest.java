@@ -116,6 +116,33 @@ class TripPlaceTest {
         onlySlotLeft();
     }
 
+    @Test
+    void 마지막으로_고친_사람과_시각을_준다() throws Exception {
+        join(trip, friend, "MEMBER", "JOINED");
+        jdbc.update("UPDATE users SET nickname = '현우' WHERE id = ?", friend);
+        detail().andExpect(jsonPath("$.edited").value(nullValue()));
+
+        int lunch = meal("점심", "1");
+        detail().andExpect(jsonPath("$.edited.me").value(true));
+        var place = "/api/trips/" + trip + "/places/" + lunch;
+        for (var request : java.util.List.of(json(post("/api/trips/" + trip + "/places"), "{\"name\":\"저녁\",\"kind\":\"MEAL\"}"),
+                json(patch(place), "{\"order\":1}"),
+                json(patch("/api/trips/" + trip), "{\"title\":\"새 이름\",\"startDate\":\"2027-01-30\"}"), delete(place))) {
+            jdbc.update("UPDATE trips SET updated_by = NULL, updated_at = NULL WHERE id = ?", trip);
+            as(friend, request).andExpect(status().is2xxSuccessful());
+            detail().andExpect(jsonPath("$.edited.name").value("현우")).andExpect(jsonPath("$.edited.me").value(false))
+                    .andExpect(jsonPath("$.edited.at").isNotEmpty());
+        }
+
+        // 저장하지 않았으면 고친 사람도 그대로다
+        add("{\"name\":\"점심\",\"kind\":\"없는 종류\"}").andExpect(status().isBadRequest());
+        as(owner, delete(place)).andExpect(status().isNotFound());
+        detail().andExpect(jsonPath("$.edited.name").value("현우"));
+
+        jdbc.update("UPDATE trip_members SET user_id = NULL, record_key = NULL, status = 'LEFT' WHERE user_id = ?", friend);
+        detail().andExpect(jsonPath("$.edited.name").value(nullValue())).andExpect(jsonPath("$.edited.me").value(false));
+    }
+
     private void onlySlotLeft() throws Exception {
         String body = detail().andExpect(jsonPath("$.places[0].hidden").value(true))
                 .andExpect(jsonPath("$.places[0].memo").value("지어낸 메모"))

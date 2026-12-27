@@ -35,12 +35,15 @@ class TripPlaceController {
     private final TripLock lock;
     private final PlaceRepository places;
     private final TripPlaces tripPlaces;
+    private final TripEvents events;
 
-    TripPlaceController(JdbcClient jdbc, TripLock lock, PlaceRepository places, TripPlaces tripPlaces) {
+    TripPlaceController(JdbcClient jdbc, TripLock lock, PlaceRepository places, TripPlaces tripPlaces,
+            TripEvents events) {
         this.jdbc = jdbc;
         this.lock = lock;
         this.places = places;
         this.tripPlaces = tripPlaces;
+        this.events = events;
     }
 
     /**
@@ -51,7 +54,7 @@ class TripPlaceController {
     @PostMapping
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public ResponseEntity<?> add(@PathVariable int tripId, @RequestBody Map<String, Object> body) {
-        lock.requireMember(tripId);
+        int me = lock.requireMember(tripId);
         Integer day = day(tripId, body.get("day"));
         String time = time(body.get("time"));
         String memo = text(body.get("memo"), MEMO_MAX, "메모는 60자까지다");
@@ -82,6 +85,7 @@ class TripPlaceController {
                 """).param("trip", tripId).param("day", day).param("time", time).param("place", placeId)
                 .param("name", name).param("kind", kind).param("memo", memo).param("confirmed", confirmed)
                 .query(Integer.class).single();
+        events.edited(tripId, me);
         return ResponseEntity.status(HttpStatus.CREATED).body(item(tripId, id));
     }
 
@@ -102,7 +106,7 @@ class TripPlaceController {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public ResponseEntity<?> update(@PathVariable int tripId, @PathVariable int id,
             @RequestBody Map<String, Object> body) {
-        lock.requireMember(tripId);
+        int me = lock.requireMember(tripId);
         Saved old = jdbc.sql("""
                 SELECT day, to_char(visit_time, 'HH24:MI') AS time, place_id, name, kind, memo, warning_checked
                 FROM trip_places WHERE id = ? AND trip_id = ?
@@ -139,6 +143,7 @@ class TripPlaceController {
         if (order != null || moved) {
             move(tripId, id, day, order == null ? Integer.MAX_VALUE : (Integer) order);
         }
+        events.edited(tripId, me);
         return ResponseEntity.ok(item(tripId, id));
     }
 
@@ -169,10 +174,11 @@ class TripPlaceController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void remove(@PathVariable int tripId, @PathVariable int id) {
-        lock.requireMember(tripId);
+        int me = lock.requireMember(tripId);
         if (jdbc.sql("DELETE FROM trip_places WHERE id = ? AND trip_id = ?").params(id, tripId).update() == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        events.edited(tripId, me);
     }
 
     private Integer day(int tripId, Object value) {

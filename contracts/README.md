@@ -10,8 +10,9 @@
 | --- | --- | --- |
 | `schema.sql` | 두지 않는다. Flyway를 모두 적용한 DB의 표 7개와 같은지 비교만 한다 | 표 7개. 기준은 Flyway다 |
 | `seed.sql` | `V1`과 같은 폴더의 `V…__seed.sql`. 번호는 받는 날 `develop`에 있는 가장 큰 `V`의 다음이다 [결정, 2026-12-25] | 화면에 나올 수 있는 데이터만 있다 |
+| `changes.sql` | 같은 폴더의 `V…__seed_changes.sql`. 두 번째부터 `seed.sql` 대신 받는다 | 지난번에 준 것과 달라진 것만 있다 |
 | `public_view.json` | `contracts/public_view.json` | API가 돌려줘야 하는 값. 규칙은 [11 문서](../docs/11-화면데이터계약.md) |
-| `data.lock.json` | `contracts/data.lock.json` | 버전과 위 세 파일의 SHA-256, 표마다 줄 수 |
+| `data.lock.json` | `contracts/data.lock.json` | 버전, 파일마다 SHA-256, 표마다 줄 수 |
 
 `data.lock.json`의 `data_version`(예: `data-v1`)과 `dataset_commit`은 넘기는 사람이 적는다. 비어 있으면 받지 않는다. 커밋은 줄이지 않은 40자리로 적는다.
 
@@ -34,14 +35,14 @@
 
 2. 빈 PostgreSQL에 Flyway로 모든 `V` 파일을 넣고, 표마다 줄 수가 `rows`와 같다. 이미 다른 표가 있는 개발 DB에도 들어간다.
 3. 모든 장소에 `location_visibility`가 적혀 있다. 칸이 없거나 비어 있으면 DB가 거절한다.
-4. 받은 파일의 시험과 위치 보호 시험이 통과한다. 숨긴 장소, 위치를 공개하지 않는 장소의 자세한 주소, 별칭, 장면, 출처가 있으면 실패한다.
+4. 받은 파일의 시험, 위치 보호 시험, API 응답을 비교하는 시험이 통과한다. 숨긴 장소, 위치를 공개하지 않는 장소의 자세한 주소, 별칭, 장면, 출처가 있으면 실패한다.
 
    ```bash
-   cd backend && ./gradlew test --tests '*ContractFilesTest' --tests '*LocationSafetyTest'
+   cd backend && ./gradlew test --tests '*ContractFilesTest' --tests '*LocationSafetyTest' --tests '*PublicViewTest'
    ```
 
 5. 시험이 찾지 못하는 것을 사람이 본다: 이름과 안내에 위치를 짐작할 단서가 없는지, 출입이 "불가"인데 `EXACT`인 곳이 의도한 것인지. 잠시 닫은 문화재는 맞는 경우다.
-6. API 응답이 `public_view.json`과 같다. API가 생긴 뒤부터 CI에서 본다.
+6. API 응답이 `public_view.json`과 같다. `PublicViewTest`가 보고, 다르면 번호와 칸의 이름만 알려준다. 장면의 회차와 좌표, 개방·이용 시간은 아직 API에 없어서 비교하지 않는다.
 7. `git diff --cached`에 아래의 받지 않는 것이 없다.
 
 ### CI가 확인하는 것과 사람이 확인하는 것
@@ -50,10 +51,11 @@ CI의 `backend test`가 PR마다 아래를 본다. 데이터를 아직 받지 �
 
 | CI | 사람 |
 | --- | --- |
-| `data.lock.json`, `public_view.json`, `V…__seed.sql`이 모두 있고 `seed.sql`은 하나다 | `schema.sql`의 해시와 표의 모양. 저장소에 두지 않아서 CI는 볼 수 없다 |
-| 기록의 형식이 맞고, `seed.sql`과 `public_view.json`의 SHA-256이 같다 | 기록에 적은 버전과 커밋이 데이터 저장소의 것과 같은지 |
+| `data.lock.json`, `public_view.json`, `V…__seed.sql`이 모두 있고 `V…__seed.sql`은 하나다. `V…__seed_changes.sql`은 기록의 `changes`와 수와 순서가 같다 | `schema.sql`의 해시와 표의 모양. 저장소에 두지 않아서 CI는 볼 수 없다 |
+| 기록의 형식이 맞고, 받은 SQL과 `public_view.json`의 SHA-256이 모두 같다 | 기록에 적은 버전과 커밋이 데이터 저장소의 것과 같은지 |
 | Flyway로 들어간 줄 수가 `rows`와 같다. 기록 없이 데이터만 넣으면 실패한다 | 이름과 안내에 위치를 짐작할 단서가 없는지 |
 | 위치 보호 시험 | 데이터 저장소에서 검수가 끝났는지 |
+| 작품과 장소 API의 응답이 `public_view.json`과 같다 | 장면의 회차와 좌표, 개방·이용 시간 |
 
 **해시가 같다는 것은 파일이 바뀌지 않았다는 뜻일 뿐이다.** 값이 맞는지, 위치를 공개해도 되는지, 검수가 끝났는지는 알려 주지 않는다. CI는 올린 뒤에 돌기 때문에 공개 저장소에 잘못 올리는 것도 막지 못한다. 그래서 커밋하기 전에 PC에서 먼저 확인한다.
 
@@ -69,8 +71,29 @@ CI의 `backend test`가 PR마다 아래를 본다. 데이터를 아직 받지 �
 
 ## 다시 받을 때
 
-**방법은 아직 정하지 않았다.** 지금 CI의 검사는 처음 한 번 받는 것만 안다. 바뀐 것만 담은 파일이 더해지면 기록의 해시와 줄 수가 맞지 않는다. 두 번째로 받기 전에 파일과 기록의 모양을 데이터 저장소와 함께 정한다. 아래는 그때도 지킬 것이다.
+**달라진 것만 담은 새 `V` 파일을 더한다** [결정, 2026-12-27]. 데이터 저장소의 `export.py --since`가 이 저장소의 파일과 비교해서 만든다.
 
-- 이미 합친 `V` 파일은 고치지 않는다. 바뀐 것만 담은 새 `V` 파일을 더한다.
+- 새 줄은 `INSERT`, 바뀐 칸은 `UPDATE`다. **`UPDATE`는 지난번에 준 값이 그대로일 때만 고친다.** 관리자가 고친 값은 덮어쓰지 않고, 관리자가 위치 공개 정도를 바꾼 장소의 칸은 고치지 않는다.
+- 줄이 없어졌거나 위치 공개 정도가 바뀌면 파일이 나오지 않는다. 지울지 숨길지 사람이 정하고 SQL을 직접 적는다. 그 파일도 `V…__seed_changes.sql`로 두고 해시를 `changes`에 더한다.
+- `data.lock.json`과 `public_view.json`은 새로 받은 것으로 바꾼다. `sha256`의 `seed.sql`은 처음 받은 파일의 해시 그대로이고, `changes`에 그 뒤에 받은 파일의 해시가 차례로 있다. `rows`는 모두 넣은 뒤의 줄 수다.
+
+받을 때 확인할 것은 위와 같고 1번의 명령만 다르다. 받은 파일 네 개(`schema.sql`, `changes.sql`, `public_view.json`, `data.lock.json`)가 있는 폴더에서 실행한다.
+
+```powershell
+# Windows PowerShell
+$lock = Get-Content data.lock.json -Raw -Encoding utf8 | ConvertFrom-Json
+'schema.sql', 'public_view.json' | ForEach-Object { "$_ $((Get-FileHash $_ -Algorithm SHA256).Hash -eq $lock.sha256.$_)" }
+"changes.sql $((Get-FileHash changes.sql -Algorithm SHA256).Hash -eq @($lock.changes)[-1])"
+```
+
+```bash
+# Linux, Git Bash. macOS에서는 sha256sum을 shasum -a 256으로 바꾼다
+{ grep -oE '"(schema\.sql|public_view\.json)": "[0-9a-f]{64}"' data.lock.json | sed -E 's/"(.+)": "(.+)"/\2  \1/'
+  echo "$(grep -oE '^ +"[0-9a-f]{64}"' data.lock.json | tail -1 | tr -d ' "')  changes.sql"; } | sha256sum -c
+```
+
+2번은 빈 DB와 함께, 지난번 데이터가 이미 들어 있는 DB에도 넣어 본다. 아래도 지킨다.
+
+- 이미 합친 `V` 파일은 고치지 않는다.
 - 장소와 작품의 번호는 바뀌지 않는다. 데이터 저장소가 주는 번호는 백만보다 작고, 서비스가 새로 만드는 번호는 백만부터다. 그래서 둘이 겹치지 않는다.
-- 운영 중인 DB에서 관리자가 고친 값은 덮어쓰지 않는다. 바뀔 목록을 관리자가 보고 승인한 것만 반영한다.
+- 운영을 시작한 뒤에는 바뀔 목록을 관리자가 보고 승인한 것만 반영한다. 이 절차는 아직 없다.

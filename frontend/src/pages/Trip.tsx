@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import EditedBy from '../components/EditedBy';
 import InviteDialog from '../components/InviteDialog';
 import LoadTrip from '../components/LoadTrip';
 import ShareTrip from '../components/ShareTrip';
@@ -45,6 +46,7 @@ export default function Trip() {
                 <p className="sub" style={{ marginTop: '6px' }}>
                   {period(trip.startDate, trip.endDate)}, {trip.placeCount}곳
                 </p>
+                <EditedBy edited={trip.edited} />
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 <Link to={`/trips/${trip.id}/edit`} className="btn sec2">
@@ -94,7 +96,7 @@ export default function Trip() {
             {tab === 'cost' && <TripCosts trip={trip} />}
             {tab === 'mem' && (
               <div className="tpg">
-                <TripMembers onInvite={trip.owner ? () => setDialog('invite') : undefined} />
+                <TripMembers key={`members-${trip.id}`} tripId={trip.id} owner={trip.owner} onInvite={() => setDialog('invite')} />
                 <TripMemos key={trip.id} tripId={trip.id} />
               </div>
             )}

@@ -8,6 +8,8 @@ import { useAuth } from '../auth';
 import { monthDay } from '../dates';
 import { amountOf, amountText, changes, EMPTY, problem, toBody, toForm } from '../expense';
 import type { ExpenseForm } from '../expense';
+import { notice, won } from '../settlement';
+import type { Cost } from './TripCosts';
 
 const ICON = {
   width: '20',
@@ -26,8 +28,9 @@ const detail = (e: Expense) =>
   [e.payerName && `${e.payerName} 결제`, e.spentOn && monthDay(e.spentOn), e.memo].filter(Boolean).join(', ');
 
 // 여행 화면의 "여행 정산". 일행이면 누가 적었든 더하고 고치고 지운다. 여행이 바뀌면 적던 글이 섞이지 않게 key에 여행 번호를 준다
-// onChange는 지출이 바뀌었거나 바뀌었을 수 있을 때 부른다
-export default function TripExpenses({ tripId, onChange }: { tripId: number; onChange: () => void }) {
+// onChange는 지출이 바뀌었거나 바뀌었을 수 있을 때 부른다. cost는 그 뒤에 새로 받은 것이고, 받는 동안(loading)은 옛 금액이다
+export default function TripExpenses(props: { tripId: number; cost?: Cost; loading: boolean; onChange: () => void }) {
+  const { tripId, cost, loading, onChange } = props;
   const { openLogin } = useAuth();
   const [items, setItems] = useState<Expense[]>();
   const [members, setMembers] = useState<TripMember[]>([]);
@@ -43,18 +46,24 @@ export default function TripExpenses({ tripId, onChange }: { tripId: number; onC
   const edited = useRef<number>(undefined);
   const url = `/api/trips/${tripId}/expenses`;
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (first = false) => {
     const [expenses, people] = await Promise.all([
       api<{ items: Expense[] }>(url),
       api<TripMember[]>(`/api/trips/${tripId}/members`),
     ]);
-    setItems(expenses.items);
+    // 처음에는 cost가 먼저 왔으면 그대로 둔다
+    setItems((list) => (first && list) || expenses.items);
     setMembers(people);
   }, [url, tripId]);
 
   useEffect(() => {
-    load().catch(() => setError({ at: 'list', text: '지출을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.' }));
+    load(true).catch(() => setError({ at: 'list', text: '지출을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.' }));
   }, [load]);
+
+  // 다른 일행이 바꾼 지출도 보여준다. 옛 목록 아래에 새로 계산한 보낼 돈이 나오지 않게 한다 (docs/18)
+  useEffect(() => {
+    if (cost) setItems(cost.items);
+  }, [cost]);
 
   // 고치는 칸이 닫히면 키보드의 위치를 연필 단추로 돌려놓는다
   useEffect(() => {
@@ -107,11 +116,14 @@ export default function TripExpenses({ tripId, onChange }: { tripId: number; onC
     return !!text;
   };
 
+  // 저장하는 사이에 새로 받은 목록에 이미 들어 있을 수 있다
+  const put = (saved: Expense) => setItems((list) => [saved, ...(list ?? []).filter((x) => x.id !== saved.id)]);
+
   const add = (e: FormEvent<HTMLFormElement>) => {
     if (stop(e, 'add', form)) return;
     void save('add', async () => {
       const saved = await api<Expense>(url, 'POST', toBody(form));
-      setItems((list) => [saved, ...(list ?? [])]);
+      put(saved);
       setForm(EMPTY);
       setRemoved(undefined);
       first.current?.focus();
@@ -150,7 +162,7 @@ export default function TripExpenses({ tripId, onChange }: { tripId: number; onC
       'list',
       async () => {
         const saved = await api<Expense>(url, 'POST', toBody(toForm(expense)));
-        setItems((list) => [saved, ...(list ?? [])]);
+        put(saved);
         setRemoved(undefined);
         title.current?.focus();
       },
@@ -337,13 +349,49 @@ export default function TripExpenses({ tripId, onChange }: { tripId: number; onC
             )}
           </div>
           {items.length > 0 && (
-            <Link to={`/trips/${tripId}/settlement`} className="txt" style={{ marginTop: '12px', fontSize: '15px' }}>
-              정산 상세 보기
-            </Link>
+            <div className="stb">
+              {cost && <Transfers settlement={cost.settlement} loading={loading} />}
+              <Link to={`/trips/${tripId}/settlement`} className="txt" style={{ fontSize: '15px' }}>
+                정산 상세 보기
+              </Link>
+            </div>
           )}
         </>
       )}
     </section>
+  );
+}
+
+/** 누가 누구에게 얼마를 보내는지. 확인은 정산 상세에서 누른다 */
+function Transfers({ settlement, loading }: { settlement: Cost['settlement']; loading: boolean }) {
+  const news = notice(settlement);
+  return (
+    <div aria-busy={loading} style={loading ? { opacity: '.45' } : undefined}>
+      {settlement.transfers.length > 0 && (
+        <>
+          <h3 className="h3">누가 누구에게</h3>
+          <ul className="xl">
+            {settlement.transfers.map((t, i) => (
+              <li key={i} className="stl">
+                <span>
+                  {t.from}
+                  <svg {...ICON} width="18" height="18" aria-hidden={undefined} role="img" aria-label="받을 사람">
+                    <path d="M4 12h15M13 6l6 6-6 6" />
+                  </svg>
+                  {t.to}
+                </span>
+                <b>{won(t.amount)}</b>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {news && (
+        <p className="sub" style={{ fontSize: '15px' }}>
+          {news}
+        </p>
+      )}
+    </div>
   );
 }
 

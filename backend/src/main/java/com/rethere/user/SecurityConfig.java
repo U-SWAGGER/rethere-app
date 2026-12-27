@@ -40,8 +40,9 @@ class SecurityConfig {
             throws Exception {
         return http
                 .authorizeHttpRequests(requests -> requests
-                        // 404나 500을 만드는 내부 이동까지 막으면 모두 401로 바뀐다
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        // 404나 500을 만드는 내부 이동까지 막으면 모두 401로 바뀐다.
+                        // ASYNC는 이미 허락한 연결(TripEvents)이 끝날 때 한 번 더 지나가는 것이다
+                        .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         // 가입을 끝내지 않은 사람도 부르는 것은 이 둘뿐이다

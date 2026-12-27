@@ -69,13 +69,13 @@ class MemberTest {
 
         // 순서까지 본다. 사용자 번호처럼 적지 않은 값이 나와도 실패한다
         list(friend).andExpect(status().isOk()).andExpect(content().json("""
-                [{"id":%d,"name":"주희","status":"JOINED","inSettlement":true},
-                 {"id":%d,"name":"현우","status":"JOINED","inSettlement":true},
-                 {"id":%d,"name":"민지","status":"JOINED","inSettlement":false},
-                 {"id":%d,"name":"수빈","status":"INVITED","inSettlement":false},
-                 {"id":%d,"name":"지호","status":"LEFT","inSettlement":true},
-                 {"id":%d,"name":"이름만","status":"NAME_ONLY","inSettlement":true},
-                 {"id":%d,"name":"탈퇴한 일행","status":"LEFT","inSettlement":true}]"""
+                [{"id":%d,"name":"주희","status":"JOINED","inSettlement":true,"owner":true,"me":false},
+                 {"id":%d,"name":"현우","status":"JOINED","inSettlement":true,"owner":false,"me":true},
+                 {"id":%d,"name":"민지","status":"JOINED","inSettlement":false,"owner":false,"me":false},
+                 {"id":%d,"name":"수빈","status":"INVITED","inSettlement":false,"owner":false,"me":false},
+                 {"id":%d,"name":"지호","status":"LEFT","inSettlement":true,"owner":false,"me":false},
+                 {"id":%d,"name":"이름만","status":"NAME_ONLY","inSettlement":true,"owner":false,"me":false},
+                 {"id":%d,"name":"탈퇴한 일행","status":"LEFT","inSettlement":true,"owner":false,"me":false}]"""
                 .formatted(me, joined, excluded, invited, left, nameOnly, withdrawn), JsonCompareMode.STRICT));
     }
 

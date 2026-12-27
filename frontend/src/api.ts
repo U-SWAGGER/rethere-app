@@ -80,7 +80,11 @@ export type TripPlace = {
 // CLOSED는 매주 쉬는 요일과 날짜가 겹치는 것, RESTRICTED는 사유지나 통제다
 export type Warning = 'CLOSED' | 'RESTRICTED';
 export type ClosedDays = { days: string; checked: string };
-export type TripDetail = Trip & { places: TripPlace[] };
+// edited는 일정을 마지막으로 고친 때와 사람이다. 만든 뒤에 고치지 않았으면 null이고, 탈퇴한 사람이면 name이 null이다
+export type TripDetail = Trip & {
+  edited: { at: string; name: string | null; me: boolean } | null;
+  places: TripPlace[];
+};
 
 // GET /api/shared/{키}. 로그인하지 않아도 본다. 숙소, 기타, 볼 수 없는 장소, 항목별 메모, 일행 이름은 오지 않는다
 export type SharedPlace = Pick<
@@ -107,6 +111,8 @@ export type TripMember = {
   name: string;
   status: 'NAME_ONLY' | 'INVITED' | 'JOINED' | 'LEFT';
   inSettlement: boolean;
+  owner: boolean;
+  me: boolean;
 };
 
 // GET /api/trips/{id}/expenses의 items. 나중에 적은 것이 앞이다. payerId는 일행의 번호다
@@ -210,6 +216,18 @@ export type PlaceItem = {
   works: { id: number; title: string }[];
   workCount: number;
 };
+// GET /api/search. 위치를 공개하지 않는 장소는 address가 null일 수 있다. 장소의 works는 자르지 않는다
+export type SearchPlace = {
+  placeId: number;
+  name: string;
+  address: string | null;
+  visitState: VisitState;
+  access: Access;
+  lastCheckedOn: string | null;
+  works: { id: number; title: string }[];
+};
+export type SearchResult = { works: WorkItem[]; places: SearchPlace[] };
+
 /** 핀을 찍을 수 있는 장소 */
 export type MapPin = PlaceItem & { latitude: number; longitude: number };
 
