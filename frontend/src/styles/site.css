@@ -212,6 +212,9 @@ body { margin: 0; background: #efe9df; }
 .stw .btn[aria-disabled='true'] { opacity:.45; cursor:not-allowed; }
 .av[data-g='true'] { border-style:dashed; background:transparent; }
 
+/* 일정의 연결이 끊겼다는 안내. 일정이 밀려 잘못 누르지 않게 화면 아래에 띄운다 */
+.rs .lost { position:fixed; z-index:40; left:50%; bottom:18px; width:max-content; max-width:calc(100% - 36px); transform:translateX(-50%); padding:11px 16px; border-radius:5px; background:var(--ink); color:#fff; font-size:14px; }
+
 /* 이름만 적은 사람과 가입한 사람 잇기 */
 .lkr { cursor:pointer; border-bottom:1px solid var(--line); }
 .lkr input { width:20px; height:20px; margin:0 4px 0 0; accent-color:var(--red); }

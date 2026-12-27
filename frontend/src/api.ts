@@ -80,7 +80,11 @@ export type TripPlace = {
 // CLOSED는 매주 쉬는 요일과 날짜가 겹치는 것, RESTRICTED는 사유지나 통제다
 export type Warning = 'CLOSED' | 'RESTRICTED';
 export type ClosedDays = { days: string; checked: string };
-export type TripDetail = Trip & { places: TripPlace[] };
+// edited는 일정을 마지막으로 고친 때와 사람이다. 만든 뒤에 고치지 않았으면 null이고, 탈퇴한 사람이면 name이 null이다
+export type TripDetail = Trip & {
+  edited: { at: string; name: string | null; me: boolean } | null;
+  places: TripPlace[];
+};
 
 // GET /api/shared/{키}. 로그인하지 않아도 본다. 숙소, 기타, 볼 수 없는 장소, 항목별 메모, 일행 이름은 오지 않는다
 export type SharedPlace = Pick<
