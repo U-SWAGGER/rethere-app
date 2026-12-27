@@ -42,7 +42,7 @@ export type Settlement = {
 export const won = (amount: number) => `${amount.toLocaleString('ko-KR')}원`;
 
 /** 사람별 칸 위에 한 줄로 알릴 것 */
-export function notice(s: Settlement): string | undefined {
+export function notice(s: Omit<Settlement, 'transfers'>): string | undefined {
   switch (s.state) {
     case 'MISSING_PAYERS':
       return `한 사람당 ${won(s.perPerson)}이에요. 낸 사람이 비어 있는 지출이 ${s.missingPayers}건 있어 누가 보낼지는 아직 계산하지 않았어요.`;

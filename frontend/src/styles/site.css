@@ -199,7 +199,14 @@ body { margin: 0; background: #efe9df; }
 .tot { margin-top:10px !important; color:var(--red); display:flex; align-items:baseline; gap:4px; }
 .tot b { font:700 40px/1.1 var(--sans); font-variant-numeric:lining-nums; }
 .tot > span { font-family:var(--sans); font-size:20px; }
-.stw b { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.stb { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
+.stb .xl { border-top:0; }
+.stb .xl + p { margin-top:10px; }
+.stl { min-height:44px; padding:8px 0; display:flex; flex-wrap:wrap; align-items:center; gap:0 9px; }
+.stl span { flex:1 1 90px; min-width:0; overflow-wrap:anywhere; }
+.rs .stl svg { display:inline-block; margin:0 9px; vertical-align:-4px; }
+.stl b { margin-left:auto; }
+.stl b, .stw b { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .stsum { margin:24px 0; display:grid; grid-template-columns:1.3fr 1fr .8fr; gap:12px; }
 .stw { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
 .stw .btn[aria-disabled='true'] { opacity:.45; cursor:not-allowed; }
