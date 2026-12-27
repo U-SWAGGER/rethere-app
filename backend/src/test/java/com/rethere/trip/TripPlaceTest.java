@@ -144,6 +144,8 @@ class TripPlaceTest {
     }
 
     private void onlySlotLeft() throws Exception {
+        // 고친 시각이 "01.5"초처럼 좌표와 같은 글자가 되면 새지 않았는데도 실패한다
+        jdbc.update("UPDATE trips SET updated_by = NULL, updated_at = NULL WHERE id = ?", trip);
         String body = detail().andExpect(jsonPath("$.places[0].hidden").value(true))
                 .andExpect(jsonPath("$.places[0].memo").value("지어낸 메모"))
                 .andReturn().getResponse().getContentAsString();
