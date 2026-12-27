@@ -1,7 +1,6 @@
 package com.rethere.place;
 
 import com.rethere.place.Place.VisitState;
-import com.rethere.place.PlaceRepository.AliasRow;
 import com.rethere.work.Work;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -9,12 +8,9 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -77,12 +73,11 @@ class PlaceListController {
         if (q.length() > 50) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "찾는 말이 너무 깁니다");
         }
-        String word = squash(q);
+        String word = PlaceText.squash(q);
         Collection<List<Appearance>> all = places.findAllAppearances().stream()
                 .collect(Collectors.groupingBy(a -> a.getPlace().getId(), LinkedHashMap::new, Collectors.toList()))
                 .values();
-        Map<Integer, List<String>> aliases = word.isEmpty() ? Map.of() : places.findAllAliases().stream().collect(
-                Collectors.groupingBy(AliasRow::getPlaceId, Collectors.mapping(AliasRow::getAlias, Collectors.toList())));
+        Map<Integer, List<String>> aliases = word.isEmpty() ? Map.of() : PlaceText.aliases(places.findAllAliases());
 
         List<PlaceItem> found = all.stream()
                 .filter(films -> region.isEmpty() || region.equals(Regions.of(place(films).getAddress())))
@@ -105,16 +100,9 @@ class PlaceListController {
         return films.getFirst().getPlace();
     }
 
-    // 공개하지 않는 주소는 getAddress가 null로 주므로 찾기에도 걸리지 않는다
     private static boolean matches(List<Appearance> films, List<String> aliases, String word) {
-        Place p = place(films);
-        return Stream.of(Stream.of(p.getName(), p.getAddress(), Regions.of(p.getAddress())), aliases.stream(),
-                        films.stream().map(a -> a.getWork().getTitle()))
-                .flatMap(s -> s).filter(Objects::nonNull).anyMatch(text -> squash(text).contains(word));
-    }
-
-    private static String squash(String text) {
-        return text.replaceAll("[\\s\\p{Z}\\p{Cc}]+", "").toLowerCase(Locale.ROOT);
+        return PlaceText.matches(place(films), aliases, word)
+                || films.stream().anyMatch(a -> PlaceText.squash(a.getWork().getTitle()).contains(word));
     }
 
     private static PlaceItem item(List<Appearance> films, Integer workId) {

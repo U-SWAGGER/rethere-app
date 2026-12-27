@@ -12,6 +12,7 @@ import Place from './pages/Place';
 import Preparing from './pages/Preparing';
 import Records, { NotReady } from './pages/Records';
 import Rule from './pages/Rule';
+import Search from './pages/Search';
 import Settlement from './pages/Settlement';
 import Trip from './pages/Trip';
 import TripForm, { TripEdit } from './pages/TripForm';
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
       { path: '/trips/:tripId/edit', element: <TripEdit /> },
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
 
+      { path: '/search', element: <Search /> },
       { path: '/rule', element: <Rule /> },
       { path: '/admin/places', element: <AdminPlaces /> },
 

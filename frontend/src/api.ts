@@ -182,6 +182,18 @@ export type PlaceItem = {
   works: { id: number; title: string }[];
   workCount: number;
 };
+// GET /api/search. 위치를 공개하지 않는 장소는 address가 null일 수 있다. 장소의 works는 자르지 않는다
+export type SearchPlace = {
+  placeId: number;
+  name: string;
+  address: string | null;
+  visitState: VisitState;
+  access: Access;
+  lastCheckedOn: string | null;
+  works: { id: number; title: string }[];
+};
+export type SearchResult = { works: WorkItem[]; places: SearchPlace[] };
+
 /** 핀을 찍을 수 있는 장소 */
 export type MapPin = PlaceItem & { latitude: number; longitude: number };
 
