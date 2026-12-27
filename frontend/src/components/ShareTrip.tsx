@@ -4,10 +4,10 @@ import { api, ApiError } from '../api';
 import { useAuth } from '../auth';
 import CopyLink from './CopyLink';
 
-type Props = { tripId: number; onInvite: () => void; onClose: () => void };
+type Props = { tripId: number; onImage: () => void; onInvite: () => void; onClose: () => void };
 
-// 만든 사람이 보기 링크를 보내는 창. 이미지로 저장은 그 기능을 만들 때 더한다
-export default function ShareTrip({ tripId, onInvite, onClose }: Props) {
+// 만든 사람이 보기 링크를 보내는 창
+export default function ShareTrip({ tripId, onImage, onInvite, onClose }: Props) {
   const { openLogin } = useAuth();
   const ref = useRef<HTMLDialogElement>(null);
   const [key, setKey] = useState<string>();
@@ -78,7 +78,18 @@ export default function ShareTrip({ tripId, onInvite, onClose }: Props) {
           받은 사람에게 보이는 화면
         </Link>
       )}
-      <div className="lrow" style={{ marginTop: '10px', borderTop: '1px solid var(--line)', borderBottom: '0' }}>
+      <div className="lrow" style={{ marginTop: '10px', borderTop: '1px solid var(--line)' }}>
+        <span style={{ flex: '1' }}>링크 대신 그림으로 보내기</span>
+        <button
+          type="button"
+          className="btn sec2"
+          style={{ minHeight: '44px', padding: '0 16px', fontSize: '15px' }}
+          onClick={onImage}
+        >
+          이미지로 저장
+        </button>
+      </div>
+      <div className="lrow" style={{ borderBottom: '0' }}>
         <span style={{ flex: '1' }}>함께 수정할 사람 부르기</span>
         <button
           type="button"

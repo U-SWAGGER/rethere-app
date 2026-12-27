@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import InviteDialog from '../components/InviteDialog';
+import ItineraryImageDialog from '../components/ItineraryImageDialog';
 import LoadTrip from '../components/LoadTrip';
 import ShareTrip from '../components/ShareTrip';
 import TripCosts from '../components/TripCosts';
@@ -21,7 +22,7 @@ export default function Trip() {
   // 새로고침해도 보던 탭이 남게 주소에 적는다
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'plan';
-  const [dialog, setDialog] = useState<'share' | 'invite'>();
+  const [dialog, setDialog] = useState<'share' | 'image' | 'invite'>();
 
   return (
     <LoadTrip>
@@ -73,10 +74,12 @@ export default function Trip() {
             {dialog === 'share' && (
               <ShareTrip
                 tripId={trip.id}
+                onImage={() => setDialog('image')}
                 onInvite={() => setDialog('invite')}
                 onClose={() => setDialog(undefined)}
               />
             )}
+            {dialog === 'image' && <ItineraryImageDialog trip={trip} onClose={() => setDialog(undefined)} />}
             {dialog === 'invite' && <InviteDialog tripId={trip.id} onClose={() => setDialog(undefined)} />}
             <div className="tabs">
               {TABS.map((t) => (
