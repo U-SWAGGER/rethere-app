@@ -94,7 +94,7 @@ export default function Trip() {
             {tab === 'cost' && <TripCosts trip={trip} />}
             {tab === 'mem' && (
               <div className="tpg">
-                <TripMembers onInvite={trip.owner ? () => setDialog('invite') : undefined} />
+                <TripMembers key={`members-${trip.id}`} tripId={trip.id} owner={trip.owner} onInvite={() => setDialog('invite')} />
                 <TripMemos key={trip.id} tripId={trip.id} />
               </div>
             )}

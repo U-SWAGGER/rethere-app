@@ -107,6 +107,8 @@ export type TripMember = {
   name: string;
   status: 'NAME_ONLY' | 'INVITED' | 'JOINED' | 'LEFT';
   inSettlement: boolean;
+  owner: boolean;
+  me: boolean;
 };
 
 // GET /api/trips/{id}/expenses의 items. 나중에 적은 것이 앞이다. payerId는 일행의 번호다
