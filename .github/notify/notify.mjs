@@ -1,5 +1,5 @@
 // GitHub에서 사람이 할 일이 생겼을 때만 Slack에 한글로 알린다. 할 일이 없는 소식(CI 성공, 커밋, 합쳐짐, 닫힘)은 보내지 않는다.
-// 사람을 부르는 데 쓰는 이름과 Slack 번호는 저장소 변수 SLACK_MEMBERS에 있다: {"깃허브아이디": {"name": "승빈", "id": "U0…"}}
+// 사람을 부르는 데 쓰는 이름과 Slack 번호는 저장소 비밀값 SLACK_MEMBERS에 있다: {"깃허브아이디": {"name": "승빈", "id": "U0…"}}
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 

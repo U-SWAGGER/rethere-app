@@ -1,5 +1,5 @@
 # 사람이 할 일이 생겼을 때만 Slack에 한글로 알린다. 무엇을 보내는지는 .github/notify/notify.mjs에 있다
-# 저장소 비밀값 SLACK_WEBHOOK_URL이 없으면 아무것도 보내지 않는다
+# 저장소 비밀값 SLACK_WEBHOOK_URL이 없으면 아무것도 보내지 않는다. SLACK_MEMBERS도 비밀값이다. 변수로 두면 공개되는 실행 기록에 찍힌다
 name: Slack notify
 on:
   pull_request:
@@ -36,5 +36,5 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-          SLACK_MEMBERS: ${{ vars.SLACK_MEMBERS }}
+          SLACK_MEMBERS: ${{ secrets.SLACK_MEMBERS }}
         run: if [ -f .github/notify/notify.mjs ]; then node .github/notify/notify.mjs; fi
