@@ -5,7 +5,7 @@ import type { Trip } from '../api';
 import { useAuth } from '../auth';
 import { period } from '../dates';
 
-// 내 기록의 여행 일정. 담은 곳의 수와 사진은 장소 담기(#25)에서 더한다
+// 내 기록의 여행 일정. 사진은 보여줄 장소 사진이 생기면 더한다
 export default function Trips() {
   const [trips, setTrips] = useState<Trip[]>();
   const [deleted, setDeleted] = useState<Trip[]>();
@@ -84,7 +84,7 @@ export default function Trips() {
             <h2 className="h2" style={{ fontSize: '23px' }}>
               {t.title}
             </h2>
-            <p className="sub">{period(t.startDate, t.endDate)}</p>
+            <p className="sub">{period(t.startDate, t.endDate)}, {t.placeCount}곳</p>
           </div>
           <Link to={`/trips/${t.id}`} className="btn sec2" aria-label={`${t.title} 여행 열기`}>
             여행 열기

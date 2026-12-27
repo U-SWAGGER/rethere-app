@@ -1,0 +1,16 @@
+import type { TripPlace } from './api';
+
+export type Spot = { latitude: number; longitude: number };
+
+/** 지도와 이동선에 넣는 것. 촬영지가 아닌 것, 볼 수 없는 장소, 위치를 공개하지 않는 곳은 좌표가 없다. 없어진 곳은 뺀다 */
+export const hasSpot = (p: TripPlace): p is TripPlace & Spot & { name: string } =>
+  p.latitude !== null && p.longitude !== null && p.visitState !== 'GONE';
+
+/** 두 곳의 직선거리(km) */
+export function distanceKm(a: Spot, b: Spot) {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((b.latitude - a.latitude) * rad) / 2) ** 2 +
+    Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(((b.longitude - a.longitude) * rad) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}

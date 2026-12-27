@@ -17,6 +17,7 @@ export type NaverMaps = {
   LatLng: new (lat: number, lng: number) => LatLng;
   LatLngBounds: new (sw: LatLng, ne: LatLng) => object;
   Marker: new (options: object) => NaverMarker;
+  Polyline: new (options: object) => { setMap(map: NaverMap | null): void };
   Event: {
     addListener(target: object, name: string, run: () => void): object;
     removeListener(listener: object): void;
