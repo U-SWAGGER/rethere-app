@@ -129,6 +129,17 @@ body { margin: 0; background: #efe9df; }
 .mac { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
 .mac .btn:disabled { opacity:.45; cursor:not-allowed; }
 
+/* 정산 상세 */
+.und { min-height:50px; margin-top:12px; padding:8px 13px; border:1px solid #d8bca9; border-left:3px solid var(--amber); background:#f3eade; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:13px; border-radius:6px; }
+.tot { margin-top:10px !important; color:var(--red); display:flex; align-items:baseline; gap:4px; }
+.tot b { font:700 40px/1.1 var(--sans); font-variant-numeric:lining-nums; }
+.tot > span { font-family:var(--sans); font-size:20px; }
+.stw b { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.stsum { margin:24px 0; display:grid; grid-template-columns:1.3fr 1fr .8fr; gap:12px; }
+.stw { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.stw .btn[aria-disabled='true'] { opacity:.45; cursor:not-allowed; }
+.av[data-g='true'] { border-style:dashed; background:transparent; }
+
 /* 꼬리말 */
 .ftr { margin-top:90px; border-top:1px solid var(--line); background:var(--paper); color:var(--muted); }
 .ftr .wrap { padding-top:24px; padding-bottom:30px; }
@@ -160,6 +171,10 @@ body { margin: 0; background: #efe9df; }
   .dlg { margin-top:70px; padding:21px 17px; }
   .chip { min-height:33px; padding-inline:9px; font-size:12px; }
   .tpb { padding:17px; }
+  .tot b { font-size:31px; }
+  .tot > span { font-size:17px; }
+  .stsum { grid-template-columns:1fr 1fr; }
+  .stsum > div:first-child { grid-column:1/-1; }
   .form > fieldset, .form > div { padding:20px 0; }
   .ftr { margin-top:60px; }
   .ftr .wrap { padding-top:21px; }
