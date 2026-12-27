@@ -99,6 +99,7 @@ export async function build(event, p, { members, api }) {
     if (pr.draft) return null;
     const asked = { about: link(pr), did: '요청한 사람', at: p.action === 'opened' ? pr.created_at : pr.updated_at, roles: prRoles(pr, p.requested_reviewer ? [p.requested_reviewer] : []) };
     if (p.action === 'review_requested') {
+      if (p.requested_reviewer?.login === by) return null; // 스스로 리뷰어가 된 것은 부탁이 아니다
       const to = call([p.requested_reviewer?.login]);
       return to ? message({ ...asked, title: '🙏 *리뷰를 부탁받았어요*', to, todo: '코드를 보고 리뷰를 남겨 주세요' }) : null;
     }

@@ -74,6 +74,10 @@ test('요청한 사람, 작업자, 담당자, 리뷰어가 달라도 섞이지 �
   assert.match(text, /\*할 사람\* <@Uc>\n[\s\S]*\*요청한 사람\* 이름b · \*작업자\* 이름a · \*담당자\* 이름b · \*리뷰어\* 이름c · /);
 });
 
+test('스스로 리뷰어가 된 것은 보내지 않는다', async () => {
+  assert.equal(await send('pull_request', { action: 'review_requested', sender: user('b'), requested_reviewer: user('b'), pull_request: pr() }), null);
+});
+
 test('표는 첫 줄이 이름, 둘째 줄이 값이고 빈칸이 없다', () => {
   const [, , table] = payload({ text: '글', rows: [['작업자', '리뷰어'], ['이름a', '아직 없음']] }).blocks;
   assert.deepEqual(table.rows.map((row) => row.map((cell) => cell.text)), [['작업자', '리뷰어'], ['이름a', '아직 없음']]);
