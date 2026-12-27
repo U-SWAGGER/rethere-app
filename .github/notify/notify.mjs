@@ -17,71 +17,130 @@ const oneLine = (text, max = 120) => {
   return line.length > max ? `${line.slice(0, max)}…` : line;
 };
 
+// 알림이 쌓여도 언제 일인지 알 수 있게 날짜까지 적는다. 실행하는 컴퓨터는 UTC다
+const when = (iso) =>
+  new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
+
+/** Slack에 보낼 것. 사람을 부르는 @는 표 위의 글에 둔다. text는 휴대폰 알림에 쓰이고, 표를 쓸 수 없을 때 대신 보낸다 */
+export const payload = ({ text, table }) => ({
+  text: `${text}\n${table.map(([label, value]) => `*${label}* ${esc(value)}`).join(' · ')}`,
+  // 같은 앱이 잇달아 보내면 Slack이 한 덩어리로 붙인다. 알림마다 위에 선을 긋는다
+  blocks: [
+    { type: 'divider' },
+    { type: 'section', text: { type: 'mrkdwn', text } },
+    { type: 'table', rows: [0, 1].map((i) => table.map((cell) => ({ type: 'raw_text', text: cell[i] }))) },
+  ],
+  unfurl_links: false,
+  unfurl_media: false,
+});
+
 /**
- * 보낼 글. 보낼 것이 없으면 null이다.
+ * 보낼 글과 표. 표는 [이름, 값]을 왼쪽부터 적은 것이다. 보낼 것이 없으면 null이다.
  * @param api GitHub API를 읽는 함수. 실패하면 그 줄만 빼고 보낸다
  */
 export async function build(event, p, { members, api }) {
   const name = (login) => members[login]?.name ?? login;
+  const names = (users, none) => [...new Set(users.map((u) => u.login ?? u.name))].map(name).join(', ') || none;
   const call = (logins) => [...new Set(logins)].filter((l) => members[l]).map((l) => `<@${members[l].id}>`).join(' ');
   // "[Feat] #29 초대 링크와 수락"에서 앞의 표시는 뺀다. 번호는 PR 번호와 헷갈린다
   const link = (item) => `<${item.html_url}|#${item.number} ${esc(oneLine(item.title.replace(/^\s*\[[^\]]*\]\s*(#\d+\s*)*/, '') || item.title))}>`;
-  const quote = (text) => (oneLine(text) ? `\n> ${esc(oneLine(text))}` : '');
+  const quote = (text) => (oneLine(text) ? `> ${esc(oneLine(text))}` : '');
   const read = (path) => api(path).catch(() => null);
   const by = p.sender?.login;
+
+  // 모든 알림이 같은 모양이다. 글: 무슨 일, 무엇에 대해, 할 사람, 할 일. 표: 저장소, 누가 한 일인지, 맡은 역할, 시각
+  const message = ({ title, about, to, todo, did, who = by, at, roles = [], more = [] }) => ({
+    text: [title, about, ...more, `*할 사람* ${to}`, `*할 일* ${todo}`].filter(Boolean).join('\n'),
+    table: [['저장소', p.repository.name], [did, name(who)], ...roles, ['시각', when(at)]],
+  });
+  // 담당자는 PR이 올라온 몇 초 뒤에 올린 사람으로 달린다 (assign-author.yml). 아직 비어 있으면 올린 사람을 적는다
+  const prRoles = (pr, reviewers = []) => [
+    ['작업자', name(pr.user.login)],
+    ['담당자', names(pr.assignees?.length ? pr.assignees : [pr.user])],
+    ['리뷰어', names([...reviewers, ...(pr.requested_reviewers ?? []), ...(pr.requested_teams ?? [])], '아직 없음')],
+  ];
 
   if (event === 'workflow_run') {
     const run = p.workflow_run;
     if (run.event !== 'push' || !['failure', 'timed_out'].includes(run.conclusion)) return null;
-    const last = oneLine(run.head_commit?.message.split('\n')[0]);
-    return `🚨 *${esc(run.head_branch)}이 깨졌어요. 이것부터 고쳐요*\n<${run.html_url}|${WORKFLOWS[run.name] ?? esc(run.name)} 실패> · 마지막에 합친 것: ${esc(last)}\n${call([run.actor.login]) || call(Object.keys(members))}`;
+    return message({
+      title: `🚨 *${esc(run.head_branch)}이 깨졌어요*`,
+      about: `<${run.html_url}|${WORKFLOWS[run.name] ?? esc(run.name)} 실패>`,
+      more: [`마지막에 합친 것: ${esc(oneLine(run.head_commit?.message.split('\n')[0]))}`],
+      to: call([run.actor.login]) || call(Object.keys(members)),
+      todo: '다른 일보다 이것부터 고쳐 주세요',
+      did: '마지막에 합친 사람',
+      who: run.actor.login,
+      at: run.updated_at,
+    });
   }
   if (p.sender?.type === 'Bot') return null;
 
   if (event === 'pull_request') {
     const pr = p.pull_request;
     if (pr.draft) return null;
+    const asked = { about: link(pr), did: '요청한 사람', at: p.action === 'opened' ? pr.created_at : pr.updated_at, roles: prRoles(pr, p.requested_reviewer ? [p.requested_reviewer] : []) };
     if (p.action === 'review_requested') {
       const to = call([p.requested_reviewer?.login]);
-      return to ? `🙏 *리뷰를 부탁받았어요*\n${link(pr)} (${esc(name(pr.user.login))})\n${to}` : null;
+      return to ? message({ ...asked, title: '🙏 *리뷰를 부탁받았어요*', to, todo: '코드를 보고 리뷰를 남겨 주세요' }) : null;
     }
     const files = (await read(`pulls/${pr.number}/files?per_page=100`)) ?? [];
     const sql = files.filter((f) => f.status === 'added').map((f) => f.filename.match(/db\/migration\/(V\d+)__/)?.[1]).filter(Boolean);
-    return `👀 *승인이 필요해요*\n${link(pr)} (${esc(name(pr.user.login))})${
-      sql.length ? `\nDB 파일이 있어요: ${sql.join(', ')}. 합치기 전에 팀에 알려 주세요` : ''
-    }\n${call(Object.keys(members).filter((l) => l !== pr.user.login))}`;
+    return message({
+      ...asked,
+      title: '👀 *승인이 필요해요*',
+      to: call(Object.keys(members).filter((l) => l !== pr.user.login)),
+      todo: '코드를 보고 승인해 주세요',
+      more: sql.length ? [`DB 파일이 있어요: ${sql.join(', ')}. 합치기 전에 팀에 알려 주세요`] : [],
+    });
   }
 
   if (event === 'pull_request_review') {
     const { review, pull_request: pr } = p;
     const author = pr.user.login;
     if (by === author || pr.state !== 'open') return null;
-    const to = call([author]);
-    if (review.state === 'changes_requested') return `✏️ *고쳐 달라는 리뷰가 왔어요*\n${link(pr)} (${esc(name(by))})${quote(review.body)}\n${to}`;
-    if (review.state === 'commented') return `💬 *리뷰에 의견이 달렸어요*\n${link(pr)} (${esc(name(by))})${quote(review.body)}\n${to}`;
+    const reviewed = { about: link(pr), to: call([author]), did: '리뷰한 사람', at: review.submitted_at, roles: prRoles(pr, [p.sender]), more: [quote(review.body)] };
+    if (review.state === 'changes_requested') return message({ ...reviewed, title: '✏️ *고쳐 달라는 리뷰가 왔어요*', todo: '고친 다음 리뷰를 다시 부탁해 주세요' });
+    if (review.state === 'commented') return message({ ...reviewed, title: '💬 *리뷰에 의견이 달렸어요*', todo: '의견을 보고 답하거나 고쳐 주세요' });
     if (review.state !== 'approved') return null;
     const checks = ((await read(`commits/${pr.head.sha}/check-runs?per_page=100`))?.check_runs ?? []).filter((c) => REQUIRED.includes(c.name));
-    const next = pr.draft
+    const todo = pr.draft
       ? 'Draft를 풀면 합칠 수 있어요'
       : checks.some((c) => c.status === 'completed' && c.conclusion !== 'success')
         ? 'CI가 실패했으니 먼저 고쳐 주세요'
         : REQUIRED.every((n) => checks.some((c) => c.name === n && c.conclusion === 'success'))
           ? '이제 합칠 수 있어요'
           : 'CI가 통과하면 합칠 수 있어요';
-    return `✅ *승인됐어요. ${next}*\n${link(pr)} (${esc(name(by))})${quote(review.body)}\n${to}`;
+    return message({ ...reviewed, title: '✅ *승인됐어요*', todo });
   }
+
+  const issueRoles = (issue) => [
+    [issue.pull_request ? '작업자' : '이슈 만든 사람', name(issue.user.login)],
+    ['담당자', names(issue.assignees, '아직 없음')],
+  ];
 
   if (event === 'issue_comment') {
     const mentioned = [...p.comment.body.matchAll(/@([\w-]+)/g)].map((m) => m[1]);
     // 이슈는 한 사람이 몰아서 만들었다. 담당자가 있으면 만든 사람은 부르지 않는다
     const owners = p.issue.assignees.length ? p.issue.assignees : [p.issue.user];
     const to = call([...owners.map((o) => o.login), ...mentioned].filter((l) => l !== by));
-    return to ? `💬 *댓글이 달렸어요*\n${link({ ...p.issue, html_url: p.comment.html_url })} (${esc(name(by))})${quote(p.comment.body)}\n${to}` : null;
+    if (!to) return null;
+    return message({
+      title: `💬 *${p.issue.pull_request ? 'PR' : '이슈'}에 댓글이 달렸어요*`,
+      about: link({ ...p.issue, html_url: p.comment.html_url }),
+      more: [quote(p.comment.body)],
+      to,
+      todo: '댓글을 보고 필요하면 답해 주세요',
+      did: '댓글 쓴 사람',
+      at: p.comment.created_at,
+      roles: issueRoles(p.issue),
+    });
   }
 
   if (event === 'issues' && p.assignee.login !== by) {
     const to = call([p.assignee.login]);
-    return to ? `📌 *맡은 일이 생겼어요*\n${link(p.issue)} (${esc(name(by))} 님이 맡겼어요)\n${to}` : null;
+    if (!to) return null;
+    return message({ title: '📌 *맡은 일이 생겼어요*', about: link(p.issue), to, todo: '이슈를 읽고 시작해 주세요', did: '맡긴 사람', at: p.issue.updated_at, roles: issueRoles(p.issue) });
   }
   return null;
 }
@@ -94,13 +153,16 @@ async function main() {
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
     return res.json();
   };
-  const text = await build(GITHUB_EVENT_NAME, JSON.parse(readFileSync(GITHUB_EVENT_PATH, 'utf8')), { members: JSON.parse(SLACK_MEMBERS || '{}'), api });
-  if (!text) return console.log('사람이 할 일이 없어서 보내지 않는다');
-  const res = await fetch(SLACK_WEBHOOK_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, unfurl_links: false, unfurl_media: false }),
-  });
+  const message = await build(GITHUB_EVENT_NAME, JSON.parse(readFileSync(GITHUB_EVENT_PATH, 'utf8')), { members: JSON.parse(SLACK_MEMBERS || '{}'), api });
+  if (!message) return console.log('사람이 할 일이 없어서 보내지 않는다');
+  const post = (body) => fetch(SLACK_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const { blocks, ...plain } = payload(message);
+  let res = await post({ ...plain, blocks });
+  // 표의 모양이 잘못됐다고 하면 글로라도 보낸다. 받은 다음에 난 오류(5xx)는 두 번 갈 수 있어서 다시 보내지 않는다
+  if (res.status === 400) {
+    console.log(`표를 받지 않아서 글로 보낸다: ${(await res.text()).slice(0, 100)}`);
+    res = await post(plain);
+  }
   // 주소는 적지 않는다. 기록이 공개된다
   if (!res.ok) throw new Error(`Slack이 받지 않았다: ${res.status}`);
   console.log('보냈다');
