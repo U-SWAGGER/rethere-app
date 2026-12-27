@@ -80,7 +80,7 @@ class InviteController {
 
     /**
      * 이미 일행이면 아무것도 바꾸지 않고 여행 번호만 준다. 나갔던 사람은 있던 줄로 돌아와서 적어 둔 지출과 메모가 이어진다.
-     * 정산에 넣는지는 만든 사람이 정해 둔 그대로다.
+     * 참여한 일행은 모두 똑같이 나누므로, 정산에서 빠졌던 사람도 다시 들어간다.
      */
     @PostMapping("/api/invites/{key}/accept")
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -93,7 +93,7 @@ class InviteController {
         int joined = jdbc.sql("""
                 INSERT INTO trip_members (trip_id, user_id, status, joined_at, record_key)
                 VALUES (?, ?, 'JOINED', now(), gen_random_uuid())
-                ON CONFLICT (trip_id, user_id) DO UPDATE SET status = 'JOINED', joined_at = now()
+                ON CONFLICT (trip_id, user_id) DO UPDATE SET status = 'JOINED', joined_at = now(), in_settlement = true
                 WHERE trip_members.status <> 'JOINED'
                 """).params(tripId, me).update();
         if (joined > 0) {
