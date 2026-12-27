@@ -12,7 +12,7 @@ import Preparing from './pages/Preparing';
 import Records, { NotReady } from './pages/Records';
 import Settlement from './pages/Settlement';
 import Trip from './pages/Trip';
-import TripForm from './pages/TripForm';
+import TripForm, { TripEdit } from './pages/TripForm';
 import Trips from './pages/Trips';
 import Work from './pages/Work';
 import Works from './pages/Works';
@@ -42,6 +42,7 @@ export const router = createBrowserRouter([
       },
       { path: '/trips/new', element: <TripForm /> },
       { path: '/trips/:tripId', element: <Trip /> },
+      { path: '/trips/:tripId/edit', element: <TripEdit /> },
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
 
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
