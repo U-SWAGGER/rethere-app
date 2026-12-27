@@ -15,3 +15,7 @@ export const dayOf = (start: string, day: number) =>
   new Date(Date.parse(start) + (day - 1) * 86_400_000).toISOString().slice(0, 10);
 
 export const weekday = (d: string) => `${'일월화수목금토'[new Date(d).getUTCDay()]}요일`;
+
+// 서버가 준 시각을 이 기기의 시간으로 적는다. 예: 1월 3일 오후 7:06
+export const until = (instant: string) =>
+  new Date(instant).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });

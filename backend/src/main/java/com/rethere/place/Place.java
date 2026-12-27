@@ -156,6 +156,11 @@ public class Place {
         return locationOpen && trusted ? closedDays : null;
     }
 
+    /** 매주 쉬는 요일인가. 거짓이어도 쉬지 않는다는 뜻은 아니다. 휴무일을 모르거나 비교할 수 없는 글일 수 있다. */
+    public boolean isClosedOn(LocalDate date) {
+        return getClosedDays() != null && ClosedWeekdays.of(getClosedDays()).contains(date.getDayOfWeek());
+    }
+
     /** 휴무일을 확인한 때. 휴무일과 함께 보여준다. */
     public String getClosedDaysChecked() {
         return getClosedDays() == null ? null : closedDaysChecked;

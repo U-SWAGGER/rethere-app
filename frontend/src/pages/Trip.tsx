@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import InviteDialog from '../components/InviteDialog';
 import LoadTrip from '../components/LoadTrip';
+import ShareTrip from '../components/ShareTrip';
 import TripCosts from '../components/TripCosts';
 import TripCrumb from '../components/TripCrumb';
 import TripMembers from '../components/TripMembers';
@@ -18,6 +21,7 @@ export default function Trip() {
   // 새로고침해도 보던 탭이 남게 주소에 적는다
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'plan';
+  const [dialog, setDialog] = useState<'share' | 'invite'>();
 
   return (
     <LoadTrip>
@@ -42,10 +46,38 @@ export default function Trip() {
                   {period(trip.startDate, trip.endDate)}, {trip.placeCount}곳
                 </p>
               </div>
-              <Link to={`/trips/${trip.id}/edit`} className="btn sec2">
-                여행 고치기
-              </Link>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <Link to={`/trips/${trip.id}/edit`} className="btn sec2">
+                  여행 수정
+                </Link>
+                {trip.owner && (
+                  <button type="button" className="btn sec2" onClick={() => setDialog('share')}>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 15V3.800M7.800 7.800 12 3.600l4.200 4.200M6.500 11.500h-1v8.500h13v-8.500h-1" />
+                    </svg>
+                    여행 공유
+                  </button>
+                )}
+              </div>
             </div>
+            {dialog === 'share' && (
+              <ShareTrip
+                tripId={trip.id}
+                onInvite={() => setDialog('invite')}
+                onClose={() => setDialog(undefined)}
+              />
+            )}
+            {dialog === 'invite' && <InviteDialog tripId={trip.id} onClose={() => setDialog(undefined)} />}
             <div className="tabs">
               {TABS.map((t) => (
                 <button
@@ -62,7 +94,7 @@ export default function Trip() {
             {tab === 'cost' && <TripCosts trip={trip} />}
             {tab === 'mem' && (
               <div className="tpg">
-                <TripMembers />
+                <TripMembers key={`members-${trip.id}`} tripId={trip.id} owner={trip.owner} onInvite={() => setDialog('invite')} />
                 <TripMemos key={trip.id} tripId={trip.id} />
               </div>
             )}

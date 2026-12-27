@@ -90,7 +90,7 @@ body { margin: 0; background: #efe9df; }
 .agw .txt { justify-content:flex-end; }
 
 /* 로그인 창. 디자인의 .dim은 <dialog>의 ::backdrop으로 대신한다 */
-.dlg { position:fixed; width:calc(100% - 36px); max-width:460px; margin:90px auto 0; color:var(--ink); padding:26px; border:1px solid var(--line); border-top:3px solid var(--red); border-radius:7px; background:var(--sheet); box-shadow:var(--shadow); }
+.dlg { position:fixed; width:calc(100% - 36px); max-width:460px; margin:90px auto 0; color:var(--ink); padding:26px; border:1px solid var(--line); border-radius:7px; background:var(--sheet); box-shadow:var(--shadow); }
 .dlg::backdrop { background:rgba(27,27,24,.45); backdrop-filter:blur(2px); }
 /* 저장할 그림. 일정이 길면 창이 아니라 이 안에서 넘겨 본다 */
 .imc { max-height:max(160px,calc(100vh - 400px)); border:1px solid var(--line); background:var(--linen); border-radius:6px; overflow-y:auto; }
@@ -199,11 +199,26 @@ body { margin: 0; background: #efe9df; }
 .tot { margin-top:10px !important; color:var(--red); display:flex; align-items:baseline; gap:4px; }
 .tot b { font:700 40px/1.1 var(--sans); font-variant-numeric:lining-nums; }
 .tot > span { font-family:var(--sans); font-size:20px; }
-.stw b { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.stb { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
+.stb .xl { border-top:0; }
+.stb .xl + p { margin-top:10px; }
+.stl { min-height:44px; padding:8px 0; display:flex; flex-wrap:wrap; align-items:center; gap:0 9px; }
+.stl span { flex:1 1 90px; min-width:0; overflow-wrap:anywhere; }
+.rs .stl svg { display:inline-block; margin:0 9px; vertical-align:-4px; }
+.stl b { margin-left:auto; }
+.stl b, .stw b { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .stsum { margin:24px 0; display:grid; grid-template-columns:1.3fr 1fr .8fr; gap:12px; }
 .stw { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
 .stw .btn[aria-disabled='true'] { opacity:.45; cursor:not-allowed; }
 .av[data-g='true'] { border-style:dashed; background:transparent; }
+
+/* 이름만 적은 사람과 가입한 사람 잇기 */
+.lkr { cursor:pointer; border-bottom:1px solid var(--line); }
+.lkr input { width:20px; height:20px; margin:0 4px 0 0; accent-color:var(--red); }
+.lkd { margin-top:16px !important; border-top:1px solid var(--line); display:grid; grid-template-columns:56px minmax(0,1fr); }
+.lkd > * { padding:12px 0 !important; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.lkd dt { color:var(--muted); }
+.lkd .cap { display:block; }
 
 /* 꼬리말 */
 .ftr { margin-top:90px; border-top:1px solid var(--line); background:var(--paper); color:var(--muted); }

@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { api, ApiError } from '../api';
-import type { TripDetail, TripPlace } from '../api';
+import type { TripDetail, TripPlace, Warning } from '../api';
 import { useAuth } from '../auth';
+import { closedDaysText } from '../closedDays';
 import { countDays, dayOf, monthDay, weekday } from '../dates';
 import { distanceKm, hasSpot } from '../route';
 import { stateText } from '../visitState';
 import TripRoute from './TripRoute';
+import VisitWarning from './VisitWarning';
 
 const KIND = { LODGING: '숙소', MEAL: '식사', ETC: '기타' } as const;
 type Kind = keyof typeof KIND;
@@ -20,11 +22,35 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
   const { openLogin } = useAuth();
   // 열린 칸을 연 단추의 id. add-{며칠째}나 edit-{담은 것의 번호}다. 한 번에 하나만 연다
   const [open, setOpen] = useState<string>();
+  const [asking, setAsking] = useState<{ item: TripPlace; fields: Fields; warnings: Warning[] }>();
   const [error, setError] = useState('');
   const [said, setSaid] = useState('');
   const busy = useRef(false);
   const alert = useRef<HTMLParagraphElement>(null);
   const focusNext = useRef<string[]>([]);
+  // 내가 뺀 것. 일행이 뺀 것과 구분한다
+  const dropped = useRef(new Set<number>());
+  // 적고 있는 칸의 글. 일행이 그 일정을 다른 날로 옮겨 칸이 새로 그려져도 남게 여기에 둔다
+  const [draft, setDraft] = useState<Draft>(blank);
+
+  // 일행이 고치면 서버가 알려 준다. 무엇이 바뀌었는지는 오지 않으므로 다시 불러온다.
+  // 연결된 때에도 불러와 그 전에 바뀐 것을 놓치지 않는다. 끊긴 때에 불러오면 내보내졌는지 안다
+  useEffect(() => {
+    const source = new EventSource(`/api/trips/${trip.id}/events`);
+    const refresh = () => void reload().catch(() => {});
+    source.onopen = refresh;
+    source.onmessage = refresh;
+    source.onerror = refresh;
+    return () => source.close();
+  }, [trip.id, reload]);
+
+  useEffect(() => {
+    const id = open?.startsWith('edit-') && Number(open.slice(5));
+    if (!id || trip.places.some((p) => p.id === id) || dropped.current.has(id)) return;
+    setOpen(undefined);
+    setAsking(undefined);
+    setError('수정하던 일정을 일행이 뺐어요.');
+  }, [open, trip]);
 
   // 칸이 닫히거나 순서가 바뀌면 키보드의 위치를 누르던 단추로 돌려놓는다. 없거나 못 누르면 그다음 것이다
   useEffect(() => {
@@ -44,6 +70,8 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
   const days = Array.from({ length: countDays(trip.startDate, trip.endDate) }, (_, i) => i + 1);
   const undated = trip.places.filter((p) => p.day === null);
   const gone = trip.places.filter((p) => p.visitState === 'GONE');
+  // 가는 날을 바꿨거나, 담은 뒤에 휴무일이나 통제가 새로 알려진 곳
+  const warned = trip.places.filter((p) => p.warnings.length > 0 && !p.warningChecked);
 
   const run = async (request: () => Promise<unknown>, done: string) => {
     if (busy.current) return false;
@@ -67,14 +95,23 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
     }
   };
 
-  const drop = (items: TripPlace[]) =>
-    run(async () => {
-      for (const { id } of items)
-        await api(`/api/trips/${trip.id}/places/${id}`, 'DELETE').catch((e) => {
-          // 다른 일행이 먼저 뺐으면 그대로 넘어간다
-          if (!(e instanceof ApiError && e.status === 404)) throw e;
-        });
-    }, '일정에서 뺐어요.');
+  const each = async (items: TripPlace[], method: string, body?: object) => {
+    for (const { id } of items)
+      await api(`/api/trips/${trip.id}/places/${id}`, method, body).catch((e) => {
+        // 다른 일행이 먼저 뺐으면 그대로 넘어간다
+        if (!(e instanceof ApiError && e.status === 404)) throw e;
+      });
+  };
+
+  const drop = (items: TripPlace[]) => {
+    items.forEach((p) => dropped.current.add(p.id));
+    return run(() => each(items, 'DELETE'), '일정에서 뺐어요.');
+  };
+
+  const start = (id: string, item?: TripPlace) => {
+    setDraft(item ? draftOf(item) : blank);
+    setOpen(id);
+  };
 
   const close = (item?: TripPlace) => {
     focusNext.current = [open!, `add-${item?.day ?? 1}`];
@@ -84,10 +121,23 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
   const patch = (item: TripPlace, body: object, done: string) =>
     run(() => api(`/api/trips/${trip.id}/places/${item.id}`, 'PATCH', body), done);
 
-  // 바꾼 칸만 보낸다. 그사이 일행이 다른 칸을 고쳤으면 그것은 남는다
-  const edit = async (item: TripPlace, fields: Fields) => {
-    const changed = Object.entries(fields).filter(([key, value]) => value !== item[key as keyof Fields]);
-    if (!changed.length || (await patch(item, Object.fromEntries(changed), '일정을 고쳤어요.'))) close(item);
+  // fields에는 바꾼 칸만 있다. 그사이 일행이 다른 칸을 고쳤으면 그것은 남는다
+  // 쉬는 날로 옮기면 서버가 고치지 않고 422를 준다. 물어보고 confirmed를 붙여 다시 보낸다
+  const edit = async (item: TripPlace, fields: Fields, confirmed = false) => {
+    if (!Object.keys(fields).length) return close(item);
+    let warnings: Warning[] | undefined;
+    const saved = await run(
+      () =>
+        api(`/api/trips/${trip.id}/places/${item.id}`, 'PATCH', { ...fields, ...(confirmed && { confirmed }) }).catch(
+          (e) => {
+            if (!(e instanceof ApiError && e.status === 422)) throw e;
+            warnings = e.warnings;
+          },
+        ),
+      '일정을 수정했어요.',
+    );
+    if (warnings) setAsking({ item, fields, warnings });
+    else if (saved) close(item);
   };
 
   const move = async (item: TripPlace, order: number, up: boolean) => {
@@ -104,7 +154,7 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
           item={p}
           next={items[i + 1]}
           onDrop={() => drop([p])}
-          onEdit={() => (open === `edit-${p.id}` ? close(p) : setOpen(`edit-${p.id}`))}
+          onEdit={() => (open === `edit-${p.id}` ? close(p) : start(`edit-${p.id}`, p))}
           onUp={i > 0 ? () => move(p, i, true) : undefined}
           onDown={i < items.length - 1 ? () => move(p, i + 2, false) : undefined}
         >
@@ -112,6 +162,8 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
             <ItemForm
               item={p}
               trip={trip}
+              draft={draft}
+              onChange={setDraft}
               onSave={(fields) => edit(p, fields)}
               onClose={() => close(p)}
               onDrop={async () => {
@@ -138,6 +190,34 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
             </span>
             <button type="button" className="txt" style={{ flex: 'none', fontSize: '15px' }} onClick={() => drop(gone)}>
               일정에서 빼기
+            </button>
+          </div>
+        )}
+        {warned.length > 0 && (
+          <div className="und" style={{ margin: '0 0 24px', padding: '12px 20px' }}>
+            <div style={{ minWidth: '0', overflowWrap: 'anywhere' }}>
+              <strong style={{ fontWeight: '700' }}>가기 전에 확인할 곳이 있어요</strong>
+              <ul>
+                {warned.map((p) => (
+                  <li key={p.id}>
+                    {p.name}:{' '}
+                    {[
+                      p.warnings.includes('CLOSED') && `${monthDay(p.date!)} ${weekday(p.date!)}은 쉬는 날이에요`,
+                      p.warnings.includes('RESTRICTED') && (p.access === '통제' ? '통제 중이에요' : '사유지예요'),
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <button
+              type="button"
+              className="txt"
+              style={{ flex: 'none', fontSize: '15px' }}
+              onClick={() => run(() => each(warned, 'PATCH', { confirmed: true }), '확인했다고 적었어요.')}
+            >
+              그대로 두기
             </button>
           </div>
         )}
@@ -173,6 +253,8 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
               {open === `add-${day}` ? (
                 <ItemForm
                   trip={trip}
+                  draft={draft}
+                  onChange={setDraft}
                   onClose={() => close()}
                   onSave={async (body) => {
                     if (await run(() => api(`/api/trips/${trip.id}/places`, 'POST', { ...body, day }), '일정에 더했어요.'))
@@ -185,7 +267,7 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
                   id={`add-${day}`}
                   className="btn sec2"
                   style={{ marginTop: '14px' }}
-                  onClick={() => setOpen(`add-${day}`)}
+                  onClick={() => start(`add-${day}`)}
                 >
                   <svg
                     width="18"
@@ -219,6 +301,17 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
         <p className="cap">촬영지는 장소 화면의 "여행에 담기"로 담아요.</p>
       </div>
       {trip.places.some(hasSpot) && <TripRoute places={trip.places} days={days} />}
+      {asking && (
+        <VisitWarning
+          name={nameOf(asking.item)}
+          warnings={asking.warnings}
+          date={asking.fields.day ? dayOf(trip.startDate, asking.fields.day) : null}
+          closedDays={asking.item.closedDays}
+          access={asking.item.access!}
+          onGo={() => edit(asking.item, asking.fields, true)}
+          onClose={() => setAsking(undefined)}
+        />
+      )}
     </div>
   );
 }
@@ -261,6 +354,16 @@ function Row({
                 <span className="cap" style={{ display: 'block' }}>
                   {stateText({ visitState: item.visitState!, access: item.access! })}
                 </span>
+                {item.visitState !== 'GONE' && (
+                  <span className="cap" style={{ display: 'block' }}>
+                    {item.closedDays ? `쉬는 날: ${closedDaysText(item.closedDays)}` : '휴무일 정보 없음'}
+                  </span>
+                )}
+                {item.warnings.includes('CLOSED') && (
+                  <span className="bad" style={{ display: 'block' }}>
+                    이날은 쉬는 날이에요
+                  </span>
+                )}
               </>
             ) : (
               <>
@@ -289,11 +392,11 @@ function Row({
                 type="button"
                 id={`edit-${item.id}`}
                 className="txt"
-                aria-label={`${nameOf(item)} 고치기`}
+                aria-label={`${nameOf(item)} 수정`}
                 aria-expanded={!!children}
                 onClick={onEdit}
               >
-                고치기
+                수정
               </button>
             )}
           </div>
@@ -330,28 +433,37 @@ function MoveButton({ id, label, path, onClick }: { id: string; label: string; p
   );
 }
 
-type Fields = { name?: string; kind?: Kind; day?: number | null; time: string | null; memo: string | null };
+type Fields = { name?: string; kind?: Kind; day?: number | null; time?: string | null; memo?: string | null };
+
+// 적고 있는 글. first는 칸을 열었을 때의 값이고, 저장할 때 이것과 달라진 칸만 보낸다
+type Draft = { name: string; kind?: Kind; day: number | null; time: string; memo: string; first?: Fields };
+const blank: Draft = { name: '', day: null, time: '', memo: '' };
+const draftOf = ({ name, kind, day, time, memo }: TripPlace): Draft => {
+  const own = kind === 'PLACE' ? undefined : { name: name!, kind };
+  return { name: '', ...own, day, time: time ?? '', memo: memo ?? '', first: { ...own, day, time, memo } };
+};
 
 // 담은 것을 적거나 고치는 칸. item이 없으면 촬영지가 아닌 것을 새로 적는다. 촬영지의 이름과 종류는 고치지 않는다
 function ItemForm({
   item,
   trip,
+  draft,
+  onChange,
   onSave,
   onClose,
   onDrop,
 }: {
   item?: TripPlace;
   trip: TripDetail;
+  draft: Draft;
+  onChange: (draft: Draft) => void;
   onSave: (fields: Fields) => void;
   onClose: () => void;
   onDrop?: () => void;
 }) {
   const isPlace = item?.kind === 'PLACE';
-  const [name, setName] = useState(item?.name ?? '');
-  const [kind, setKind] = useState(isPlace ? undefined : (item?.kind as Kind | undefined));
-  const [day, setDay] = useState(item?.day ?? null);
-  const [time, setTime] = useState(item?.time ?? '');
-  const [memo, setMemo] = useState(item?.memo ?? '');
+  const { name, kind, day, time, memo, first } = draft;
+  const set = (part: Partial<Draft>) => onChange({ ...draft, ...part });
   const [error, setError] = useState('');
 
   const save = (e: FormEvent<HTMLFormElement>) => {
@@ -362,7 +474,12 @@ function ItemForm({
     if (e.currentTarget.querySelector<HTMLInputElement>('#pat')!.validity.badInput)
       return setError('시간을 끝까지 적거나 모두 지워 주세요.');
     setError('');
-    onSave({ ...(!isPlace && { name, kind }), ...(item && { day }), time: time || null, memo: memo || null });
+    const fields: Fields = { ...(!isPlace && { name, kind }), ...(item && { day }), time: time || null, memo: memo || null };
+    onSave(
+      first
+        ? Object.fromEntries(Object.entries(fields).filter(([key, value]) => value !== first[key as keyof Fields]))
+        : fields,
+    );
   };
 
   return (
@@ -380,7 +497,7 @@ function ItemForm({
               autoComplete="off"
               autoFocus
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => set({ name: e.target.value })}
               placeholder="예: 점심"
             />
           </div>
@@ -396,7 +513,7 @@ function ItemForm({
               style={{ width: '100%' }}
               autoFocus={isPlace}
               value={day ?? ''}
-              onChange={(e) => setDay(e.target.value ? Number(e.target.value) : null)}
+              onChange={(e) => set({ day: e.target.value ? Number(e.target.value) : null })}
             >
               {Array.from({ length: countDays(trip.startDate, trip.endDate) }, (_, i) => i + 1).map((d) => (
                 <option key={d} value={d}>
@@ -411,7 +528,7 @@ function ItemForm({
           <label className="lab" htmlFor="pat">
             시간 <span className="cap">선택</span>
           </label>
-          <input id="pat" type="time" className="fld" value={time} onChange={(e) => setTime(e.target.value)} />
+          <input id="pat" type="time" className="fld" value={time} onChange={(e) => set({ time: e.target.value })} />
         </div>
       </div>
       {!isPlace && (
@@ -421,7 +538,7 @@ function ItemForm({
           </span>
           <div className="chips">
             {(Object.keys(KIND) as Kind[]).map((k) => (
-              <button key={k} type="button" className="chip" aria-pressed={k === kind} onClick={() => setKind(k)}>
+              <button key={k} type="button" className="chip" aria-pressed={k === kind} onClick={() => set({ kind: k })}>
                 {KIND[k]}
               </button>
             ))}
@@ -438,7 +555,7 @@ function ItemForm({
           maxLength={MEMO_MAX}
           autoComplete="off"
           value={memo}
-          onChange={(e) => setMemo(e.target.value)}
+          onChange={(e) => set({ memo: e.target.value })}
           placeholder="예: 표 먼저 끊기"
         />
       </div>

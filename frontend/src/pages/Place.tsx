@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { api, ApiError } from '../api';
 import type { PlaceDetail } from '../api';
 import { checkedAgo } from '../checkedAgo';
+import { closedDaysText } from '../closedDays';
 import AddToTrip from '../components/AddToTrip';
 import CheckMark from '../components/CheckMark';
 import Crumb from '../components/Crumb';
@@ -139,9 +140,7 @@ function Detail({ placeId }: { placeId: string }) {
               <>
                 <dt>쉬는 날</dt>
                 <dd>
-                  {place.closedDays
-                    ? `${place.closedDays.days} (${checkedMonth(place.closedDays.checked)} 확인)`
-                    : '휴무일 정보 없음'}
+                  {place.closedDays ? closedDaysText(place.closedDays) : '휴무일 정보 없음'}
                 </dd>
               </>
             )}
@@ -185,10 +184,4 @@ function Detail({ placeId }: { placeId: string }) {
       </div>
     </div>
   );
-}
-
-// 2026-04나 2026-04-15를 "2026년 4월"로 바꾼다. 다른 모양이면 그대로 둔다
-function checkedMonth(checked: string) {
-  const m = checked.match(/^(\d{4})-(\d{2})(-\d{2})?$/);
-  return m ? `${m[1]}년 ${Number(m[2])}월` : checked;
 }
