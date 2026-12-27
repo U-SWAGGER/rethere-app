@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { api, ApiError } from '../api';
 import type { PlaceDetail } from '../api';
 import { checkedAgo } from '../checkedAgo';
+import AddToTrip from '../components/AddToTrip';
 import CheckMark from '../components/CheckMark';
 import Crumb from '../components/Crumb';
 import Evidence from '../components/Evidence';
@@ -13,7 +14,7 @@ import { mapLinks } from '../mapLinks';
 import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
 
-// 장소 상세. 담기(#25), 사진(#36), 리뷰(#37), 저장(#39), 주차장(#58)은
+// 장소 상세. 사진(#36), 리뷰(#37), 저장(#39), 주차장(#58)은
 // 각 이슈에서 컴포넌트로 만들어 여기에 붙인다
 export default function Place() {
   const { placeId } = useParams();
@@ -146,6 +147,7 @@ function Detail({ placeId }: { placeId: string }) {
             )}
           </dl>
           {place.visitState === 'OPEN' && <p className="pl-note">방문 가능은 영업 중이라는 뜻이 아니에요.</p>}
+          <AddToTrip place={place} />
           {locationOpen && !gone && (
             <nav className="pl-nav" aria-labelledby="pl-nav">
               <h3 id="pl-nav">길찾기</h3>

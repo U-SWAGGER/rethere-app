@@ -1,13 +1,27 @@
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import LoadTrip from '../components/LoadTrip';
+import TripCosts from '../components/TripCosts';
 import TripCrumb from '../components/TripCrumb';
+import TripMembers from '../components/TripMembers';
+import TripMemos from '../components/TripMemos';
+import TripPlan from '../components/TripPlan';
 import { period } from '../dates';
 
-// 여행 상세. 지금은 이름과 날짜만 있다. 일정, 정산, 메모, 일행이 붙을 틀은 #25에서 만든다
+const TABS = [
+  { id: 'plan', label: '일정' },
+  { id: 'cost', label: '정산과 메시지' },
+  { id: 'mem', label: '일행과 메모' },
+];
+
+// 여행 화면의 틀. 일정, 정산, 일행, 메모는 서로 다른 컴포넌트다. 고칠 때는 맡은 컴포넌트만 고친다
 export default function Trip() {
+  // 새로고침해도 보던 탭이 남게 주소에 적는다
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'plan';
+
   return (
     <LoadTrip>
-      {(trip) => (
+      {(trip, reload) => (
         <>
           <title>{`${trip.title} | Re:There`}</title>
           <meta name="robots" content="noindex" />
@@ -25,16 +39,33 @@ export default function Trip() {
               <div>
                 <h1 className="h1">{trip.title}</h1>
                 <p className="sub" style={{ marginTop: '6px' }}>
-                  {period(trip.startDate, trip.endDate)}
+                  {period(trip.startDate, trip.endDate)}, {trip.placeCount}곳
                 </p>
               </div>
               <Link to={`/trips/${trip.id}/edit`} className="btn sec2">
                 여행 고치기
               </Link>
             </div>
-            <p className="sub" style={{ marginTop: '28px' }}>
-              장소를 담는 화면은 아직 준비하고 있어요.
-            </p>
+            <div className="tabs">
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={t.id === tab}
+                  onClick={() => setParams(t.id === 'plan' ? {} : { tab: t.id }, { replace: true })}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            {tab === 'plan' && <TripPlan key={trip.id} trip={trip} reload={reload} />}
+            {tab === 'cost' && <TripCosts trip={trip} />}
+            {tab === 'mem' && (
+              <div className="tpg">
+                <TripMembers />
+                <TripMemos key={trip.id} tripId={trip.id} />
+              </div>
+            )}
           </section>
         </>
       )}
