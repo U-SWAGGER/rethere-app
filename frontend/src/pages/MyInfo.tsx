@@ -4,8 +4,9 @@ import { Link, useNavigate } from 'react-router';
 import { api, ApiError, PROVIDER } from '../api';
 import type { Friends } from '../api';
 import { useAuth, useMember } from '../auth';
+import QuitDialog from '../components/QuitDialog';
 
-// 내 정보. 알림 설정(#42), 찾기 요청(#64), 탈퇴(#22의 다음 PR)는 그 기능을 만들 때 .meg 안에 더한다
+// 내 정보. 알림 설정(#42), 찾기 요청(#64)은 그 기능을 만들 때 .meg 안에 더한다
 export default function MyInfo() {
   const me = useMember();
   const { reload, openLogin, logout } = useAuth();
@@ -14,6 +15,7 @@ export default function MyInfo() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
 
+  const [quitting, setQuitting] = useState(false);
   const [friends, setFriends] = useState<Friends['list']>();
   const memberId = me?.id;
 
@@ -128,6 +130,15 @@ export default function MyInfo() {
           </div>
         </section>
       </div>
+      <button
+        type="button"
+        className="txt"
+        style={{ marginTop: '28px', fontSize: '15px', color: '#6d6860' }}
+        onClick={() => setQuitting(true)}
+      >
+        회원 탈퇴
+      </button>
+      {quitting && <QuitDialog onClose={() => setQuitting(false)} />}
     </section>
   );
 }

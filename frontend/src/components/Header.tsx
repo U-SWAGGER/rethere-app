@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth';
 import BackMark from './BackMark';
 
-// 머리말. 알림(#41)과 운영 화면의 머리말은 그 기능을 만들 때 옮긴다
+// 머리말. 알림(#41)은 그 기능을 만들 때 옮긴다
 export default function Header() {
   const [menu, setMenu] = useState(false);
   const close = () => setMenu(false);
@@ -31,6 +31,7 @@ export default function Header() {
           <NavLink to="/works">작품</NavLink>
           <NavLink to="/map">지도</NavLink>
           <NavLink to="/records">내 기록</NavLink>
+          {me?.admin && <NavLink to="/admin/places">운영</NavLink>}
         </nav>
         <div className="hdr-r">
           {showSearch && (
@@ -117,6 +118,11 @@ export default function Header() {
             <button type="button" className="btn pri" style={{ width: '100%', marginTop: '18px' }} onClick={login}>
               로그인
             </button>
+          )}
+          {me?.admin && (
+            <NavLink to="/admin/places" onClick={close}>
+              운영
+            </NavLink>
           )}
           {my && (
             <>

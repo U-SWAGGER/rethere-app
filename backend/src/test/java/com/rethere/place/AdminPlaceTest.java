@@ -1,0 +1,212 @@
+package com.rethere.place;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.rethere.TestPlaces;
+import com.rethere.user.TestUsers;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+/** 관리자의 장소 자료 고치기. 장소와 주소는 모두 지어낸 값이다. */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Testcontainers
+@Transactional
+class AdminPlaceTest {
+
+    @Container
+    @ServiceConnection
+    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    int admin;
+    int place;
+
+    @BeforeEach
+    void 관리자와_장소() {
+        admin = TestUsers.admin(jdbc);
+        place = place("보임");
+    }
+
+    @Test
+    void 관리자가_아니면_보거나_고칠_수_없다() throws Exception {
+        int member = TestUsers.member(jdbc);
+        String body = "{\"name\":\"바꾼 이름\"}";
+
+        mvc.perform(get("/api/admin/places")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/places").with(TestUsers.login(member))).andExpect(status().isForbidden());
+        mvc.perform(patch(url()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isUnauthorized());
+        change(member, body).andExpect(status().isForbidden());
+        // 토큰이 없으면 관리자도 고칠 수 없다
+        mvc.perform(patch(url()).with(TestUsers.login(admin)).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        assertThat(value("places", "name")).isEqualTo("지어낸 장소");
+        assertThat(logs()).isEmpty();
+    }
+
+    @Test
+    void 숨긴_장소도_목록에_나온다() throws Exception {
+        int hidden = place("숨김");
+
+        mvc.perform(get("/api/admin/places").with(TestUsers.login(admin))).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == " + hidden + ")].hidden").value(true))
+                .andExpect(jsonPath("$[?(@.id == " + place + ")].hidden").value(false))
+                .andExpect(jsonPath("$[?(@.id == " + place + ")].state").value("모름"));
+    }
+
+    @Test
+    void 고친_사람과_이전_값과_새_값과_시각이_남는다() throws Exception {
+        change("{\"name\":\"  바꾼 이름 \",\"address\":\"지어낸시 새동 1\",\"state\":\"통제\"}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("바꾼 이름"))
+                .andExpect(jsonPath("$.address").value("지어낸시 새동 1"))
+                .andExpect(jsonPath("$.state").value("통제"));
+
+        assertThat(logs()).containsExactly(
+                "places.name: 지어낸 장소 → 바꾼 이름",
+                "places.address: 지어낸시 가짜동 → 지어낸시 새동 1",
+                "places.needs_new_address: true → false",
+                "place_status.access: 모름 → 통제");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM change_logs WHERE user_id = ? AND changed_at IS NOT NULL",
+                Integer.class, admin)).isEqualTo(4);
+        mvc.perform(get("/api/places/" + place)).andExpect(jsonPath("$.name").value("바꾼 이름"))
+                .andExpect(jsonPath("$.addressOld").value(false)).andExpect(jsonPath("$.visitState").value("BLOCKED"));
+    }
+
+    @Test
+    void 보내지_않거나_같은_값은_바꾸지_않고_기록도_없다() throws Exception {
+        change("{\"name\":\"지어낸 장소\",\"address\":\"지어낸시 가짜동\",\"state\":\"모름\"}").andExpect(status().isOk());
+        assertThat(logs()).isEmpty();
+
+        change("{\"address\":null}").andExpect(status().isOk()).andExpect(jsonPath("$.name").value("지어낸 장소"));
+        assertThat(value("places", "address")).isNull();
+        assertThat(logs()).contains("places.address: 지어낸시 가짜동 → null");
+    }
+
+    @Test
+    void 없어진_촬영지로_바꿔도_촬영_사실은_남고_다시_바꿀_수_있다() throws Exception {
+        int appearance = TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "지어낸 작품", null), place, "보임");
+
+        change("{\"state\":\"없어진 촬영지\"}").andExpect(jsonPath("$.state").value("없어진 촬영지"));
+        mvc.perform(get("/api/places/" + place)).andExpect(jsonPath("$.visitState").value("GONE"))
+                .andExpect(jsonPath("$.gone").value(true)).andExpect(jsonPath("$.addable").value(false));
+        assertThat(jdbc.queryForObject("SELECT visibility FROM appearances WHERE id = ?", String.class, appearance))
+                .isEqualTo("보임");
+        assertThat(logs()).containsExactly("places.visibility: 보임 → 없어진 촬영지",
+                "place_status.existence: 모름 → 없어짐");
+
+        change("{\"state\":\"자유\"}").andExpect(jsonPath("$.state").value("자유"));
+        assertThat(value("places", "visibility")).isEqualTo("보임");
+        assertThat(value("place_status", "existence")).isEqualTo("있음");
+    }
+
+    @Test
+    void 상태를_바꿔도_마지막_확인일과_위치_공개는_그대로다() throws Exception {
+        change("{\"state\":\"자유\"}").andExpect(jsonPath("$.lastCheckedOn").isEmpty());
+        // 리뷰로 확인한 날이 없으면 화면에는 확인 중이다
+        mvc.perform(get("/api/places/" + place)).andExpect(jsonPath("$.visitState").value("WAITING"));
+
+        change("{\"state\":\"불가\"}").andExpect(jsonPath("$.locationOpen").value(true));
+        assertThat(value("places", "location_visibility")).isEqualTo("EXACT");
+    }
+
+    @Test
+    void 숨긴_장소는_상태를_바꿔도_숨긴_채다() throws Exception {
+        place = place("숨김");
+
+        for (String state : List.of("없어진 촬영지", "자유")) {
+            change("{\"state\":\"" + state + "\"}").andExpect(jsonPath("$.state").value(state))
+                    .andExpect(jsonPath("$.hidden").value(true));
+            mvc.perform(get("/api/places/" + place)).andExpect(status().isNotFound());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"AREA_ONLY", "HIDDEN"})
+    void 위치를_공개하지_않는_장소의_주소는_고칠_수_없다(String locationVisibility) throws Exception {
+        jdbc.update("UPDATE places SET location_visibility = ? WHERE id = ?", locationVisibility, place);
+
+        change("{\"name\":\"바꾼 이름\",\"address\":\"지어낸시 가짜로 12\"}").andExpect(status().isBadRequest());
+        assertThat(value("places", "address")).isEqualTo("지어낸시 가짜동");
+        change("{\"state\":\"통제\"}").andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{}", "{\"name\":\" \"}", "{\"name\":null}", "{\"name\":1}", "{\"name\":\"가\\n나\"}",
+        "{\"address\":[]}", "{\"state\":null}", "{\"state\":\"숨김\"}", "{\"latitude\":1}",
+        "{\"lastCheckedOn\":\"2026-01-01\"}"})
+    void 잘못된_값은_400이다(String body) throws Exception {
+        change(body).andExpect(status().isBadRequest());
+        assertThat(logs()).isEmpty();
+    }
+
+    @Test
+    void 너무_긴_이름은_400이고_없는_장소는_404다() throws Exception {
+        change("{\"name\":\"" + "가".repeat(201) + "\"}").andExpect(status().isBadRequest());
+        change("{\"name\":\"" + "가".repeat(200) + "\"}").andExpect(status().isOk());
+        place = -1;
+        change("{\"name\":\"이름\"}").andExpect(status().isNotFound());
+    }
+
+    @Test
+    void 고친_사람이_탈퇴해도_기록은_남는다() throws Exception {
+        change("{\"name\":\"바꾼 이름\"}").andExpect(status().isOk());
+        jdbc.update("DELETE FROM users WHERE id = ?", admin);
+        assertThat(logs()).hasSize(1);
+    }
+
+    /** 주소는 옛 행정구역 이름으로 표시되어 있고, 현재 상태의 줄은 없다. */
+    private int place(String visibility) {
+        int id = TestPlaces.place(jdbc, visibility);
+        jdbc.update("UPDATE places SET address = '지어낸시 가짜동', needs_new_address = true WHERE id = ?", id);
+        return id;
+    }
+
+    private String url() {
+        return "/api/admin/places/" + place;
+    }
+
+    private ResultActions change(String body) throws Exception {
+        return change(admin, body);
+    }
+
+    private ResultActions change(int user, String body) throws Exception {
+        return mvc.perform(patch(url()).with(TestUsers.login(user)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    private String value(String table, String column) {
+        return jdbc.queryForObject("SELECT %s FROM %s WHERE %s = ?".formatted(column, table,
+                table.equals("places") ? "id" : "place_id"), String.class, place);
+    }
+
+    private List<String> logs() {
+        return jdbc.queryForList("SELECT table_name || '.' || column_name || ': ' || COALESCE(old_value, 'null') || ' → '"
+                + " || COALESCE(new_value, 'null') FROM change_logs WHERE row_id = ? ORDER BY id", String.class, place);
+    }
+}

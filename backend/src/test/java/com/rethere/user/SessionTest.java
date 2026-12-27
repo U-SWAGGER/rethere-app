@@ -58,6 +58,21 @@ class SessionTest {
     }
 
     @Test
+    void 탈퇴하면_이_기기와_다른_기기의_쿠키로_모두_401이다() throws Exception {
+        int user = TestUsers.member(jdbc);
+        String here = "JSESSIONID=" + loginSession(user);
+        String elsewhere = "JSESSIONID=" + loginSession(user);
+        String csrf = send("GET", "/api/me", here, null).headers().allValues("Set-Cookie").stream()
+                .filter(c -> c.startsWith("XSRF-TOKEN=")).findFirst().orElseThrow().split("[=;]")[1];
+
+        assertThat(send("DELETE", "/api/me", here + "; XSRF-TOKEN=" + csrf, csrf).statusCode()).isEqualTo(204);
+
+        assertThat(tomcat().getManager().findSession(here.substring("JSESSIONID=".length()))).isNull();
+        assertThat(send("GET", "/api/me", here, null).statusCode()).isEqualTo(401);
+        assertThat(send("GET", "/api/me", elsewhere, null).statusCode()).isEqualTo(401);
+    }
+
+    @Test
     void 세션_쿠키는_HttpOnly이고_로그인하지_않은_사람에게는_만들지_않는다() throws Exception {
         assertThat(tomcat().getServletContext().getSessionCookieConfig().isHttpOnly()).isTrue();
         assertThat(send("GET", "/api/me", "", null).headers().allValues("Set-Cookie"))
