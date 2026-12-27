@@ -110,6 +110,11 @@ class TripController {
         lock.requireMember(id);
         String title = cleanTitle(request.title());
         int days = countDays(request.startDate(), request.endDate());
+        // 가는 날이 바뀌면 요일이 달라져 경고를 다시 확인해야 한다
+        jdbc.sql("""
+                UPDATE trip_places SET warning_checked = false WHERE trip_id = ? AND day IS NOT NULL
+                AND (SELECT start_date FROM trips WHERE id = trip_id) <> ?
+                """).params(id, request.startDate()).update();
         jdbc.sql("UPDATE trips SET title = ?, start_date = ?, days = ? WHERE id = ?")
                 .params(title, request.startDate(), days, id).update();
         jdbc.sql("""

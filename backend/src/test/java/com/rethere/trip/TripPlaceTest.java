@@ -249,6 +249,101 @@ class TripPlaceTest {
         assertThat(body).doesNotContain("지어낸 장소", "1.5", "2.5", "\"placeId\":" + place);
     }
 
+    // 여행의 첫날 2027-01-30은 토요일, 이튿날은 일요일, 사흗날은 월요일이다
+    @Test
+    void 쉬는_날이면_경고하고_확인해야_담는다() throws Exception {
+        closed("월요일, 1월 1일", "지어낸 출처");
+        String monday = "{\"placeId\":%d,\"day\":3".formatted(place);
+        add(monday + "}").andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.warnings", contains("CLOSED")));
+        add(monday + ",\"confirmed\":\"true\"}").andExpect(status().isUnprocessableContent());
+        detail().andExpect(jsonPath("$.places", hasSize(0)));
+
+        add(monday + ",\"confirmed\":true}").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.warnings", contains("CLOSED"))).andExpect(jsonPath("$.warningChecked").value(true))
+                .andExpect(jsonPath("$.closedDays.days").value("월요일, 1월 1일"))
+                .andExpect(jsonPath("$.closedDays.checked").value("2026-12"));
+        // 쉬지 않는 날과 날짜를 안 정한 것은 경고하지 않는다
+        add("{\"placeId\":%d,\"day\":1}".formatted(place)).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.warnings", hasSize(0)));
+        add("{\"placeId\":%d}".formatted(place)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void 비교할_수_없는_휴무일은_글만_주고_2022년_것과_모르는_것은_없다고_준다() throws Exception {
+        closed("둘째 월요일", "지어낸 출처");
+        String monday = "{\"placeId\":%d,\"day\":3}".formatted(place);
+        add(monday).andExpect(status().isCreated()).andExpect(jsonPath("$.closedDays.days").value("둘째 월요일"))
+                .andExpect(jsonPath("$.warnings", hasSize(0)));
+        closed("월요일", "2022 촬영지 데이터");
+        add(monday).andExpect(status().isCreated()).andExpect(jsonPath("$.closedDays").value(nullValue()));
+        closed(null, null);
+        add(monday).andExpect(status().isCreated()).andExpect(jsonPath("$.closedDays").value(nullValue()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"사유지", "통제"})
+    void 사유지와_통제는_날짜가_없어도_경고한다(String access) throws Exception {
+        mark(place, "있음", access);
+        String body = "{\"placeId\":%d".formatted(place);
+        add(body + "}").andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.warnings", contains("RESTRICTED")));
+        int id = idOf(add(body + ",\"confirmed\":true}"));
+        // 이미 확인했으니 옮길 때 다시 묻지 않는다
+        edit(id, "{\"day\":1}").andExpect(status().isOk()).andExpect(jsonPath("$.warningChecked").value(true));
+    }
+
+    @Test
+    void 쉬는_날로_옮길_때도_확인해야_한다() throws Exception {
+        closed("월요일", "지어낸 출처");
+        int id = idOf(add("{\"placeId\":%d,\"day\":1}".formatted(place)));
+        edit(id, "{\"day\":3,\"memo\":\"지어낸 메모\"}").andExpect(status().isUnprocessableContent());
+        detail().andExpect(jsonPath("$.places[0].day").value(1)).andExpect(jsonPath("$.places[0].memo").value(nullValue()));
+
+        edit(id, "{\"day\":3,\"confirmed\":true}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.warningChecked").value(true));
+        // 날짜를 바꾸지 않으면 묻지 않는다
+        edit(id, "{\"day\":3,\"memo\":\"지어낸 메모\"}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.warningChecked").value(true));
+        edit(id, "{\"day\":1}").andExpect(status().isOk()).andExpect(jsonPath("$.warningChecked").value(false));
+    }
+
+    @Test
+    void 여행의_가는_날을_바꾸면_다시_확인한다() throws Exception {
+        closed("월요일", "지어낸 출처");
+        int id = idOf(add("{\"placeId\":%d,\"day\":3,\"confirmed\":true}".formatted(place)));
+        // 이름만 바꾸면 그대로다
+        move("2027-01-30", "2027-02-01");
+        detail().andExpect(jsonPath("$.places[0].warningChecked").value(true));
+        move("2027-02-06", "2027-02-08");
+        detail().andExpect(jsonPath("$.places[0].warnings", contains("CLOSED")))
+                .andExpect(jsonPath("$.places[0].warningChecked").value(false));
+        edit(id, "{\"confirmed\":true}").andExpect(status().isOk()).andExpect(jsonPath("$.warningChecked").value(true));
+        move("2027-02-07", "2027-02-09");
+        detail().andExpect(jsonPath("$.places[0].warnings", hasSize(0)));
+    }
+
+    @Test
+    void 볼_수_없게_된_곳은_휴무일과_경고도_주지_않는다() throws Exception {
+        closed("월요일", "지어낸 출처");
+        int id = idOf(add("{\"placeId\":%d,\"day\":3,\"confirmed\":true}".formatted(place)));
+        jdbc.update("UPDATE places SET visibility = '숨김' WHERE id = ?", place);
+        detail().andExpect(jsonPath("$.places[0].warnings", hasSize(0)))
+                .andExpect(jsonPath("$.places[0].warningChecked").value(false))
+                .andExpect(jsonPath("$.places[0].closedDays").value(nullValue()));
+        edit(id, "{\"day\":1}").andExpect(status().isOk());
+        edit(id, "{\"day\":3}").andExpect(status().isOk());
+    }
+
+    private void closed(String days, String source) {
+        jdbc.update("UPDATE places SET closed_days = ?, closed_days_source = ?, closed_days_checked = '2026-12' WHERE id = ?",
+                days, source, place);
+    }
+
+    private void move(String start, String end) throws Exception {
+        as(owner, json(patch("/api/trips/" + trip), "{\"title\":\"고친 여행\",\"startDate\":\"%s\",\"endDate\":\"%s\"}"
+                .formatted(start, end))).andExpect(status().isOk());
+    }
+
     @Test
     void 참여한_일행만_담고_고치고_뺀다() throws Exception {
         String meal = "{\"name\":\"점심\",\"kind\":\"MEAL\"}";
