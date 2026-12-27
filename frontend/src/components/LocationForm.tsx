@@ -1,16 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api, ApiError } from '../api';
 import type { AdminPlace } from '../api';
 import { useAuth } from '../auth';
+import { LEVELS } from '../placeLabels';
+import AskDialog from './AskDialog';
 
 type Visibility = AdminPlace['locationVisibility'];
-
-const LEVELS: Record<Visibility, string> = {
-  EXACT: '정확히 공개',
-  AREA_ONLY: '동네까지만',
-  HIDDEN: '알리지 않음',
-};
 
 // 운영: 위치 공개 바꾸기. 숨기면 좌표와 주소가 지워져서, 저장하기 전에 한 번 더 묻는다
 export default function LocationForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: AdminPlace) => void }) {
@@ -126,37 +122,19 @@ export default function LocationForm({ place, onSaved }: { place: AdminPlace; on
           위치 공개 바꾸기
         </button>
       </div>
-      {asking && <Confirm place={place} open={level === 'EXACT'} vanish={!notice.trim()} onYes={save} onClose={() => setAsking(false)} />}
+      {asking && (
+        <AskDialog
+          title={level === 'EXACT' ? '위치를 모두에게 공개할까요?' : '위치를 숨길까요?'}
+          text={
+            level === 'EXACT'
+              ? `‘${place.name}’의 별칭, 장면, 출처가 다시 보여요. 지운 주소와 좌표는 돌아오지 않아서 주소를 새로 적어야 하고, 좌표가 없는 동안 지도에 핀이 없어요.`
+              : `‘${place.name}’의 좌표와 자세한 주소가 바뀐 기록에서도 지워지고 되돌릴 수 없어요.${notice.trim() ? '' : ' 안내가 비어 있어서 장소도 화면에서 사라져요.'}`
+          }
+          yes={level === 'EXACT' ? '공개하기' : '숨기기'}
+          onYes={save}
+          onClose={() => setAsking(false)}
+        />
+      )}
     </form>
-  );
-}
-
-type ConfirmProps = { place: AdminPlace; open: boolean; vanish: boolean; onYes: () => void; onClose: () => void };
-
-function Confirm({ place, open, vanish, onYes, onClose }: ConfirmProps) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal();
-  }, []);
-
-  return (
-    <dialog ref={ref} className="dlg" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text" onClose={onClose}>
-      <h2 id="ask-title" className="h2" style={{ marginBottom: '14px', fontSize: '23px' }}>
-        {open ? '위치를 모두에게 공개할까요?' : '위치를 숨길까요?'}
-      </h2>
-      <p id="ask-text" className="sub">
-        {open
-          ? `‘${place.name}’의 별칭, 장면, 출처가 다시 보여요. 지운 주소와 좌표는 돌아오지 않아서 주소를 새로 적어야 하고, 좌표가 없는 동안 지도에 핀이 없어요.`
-          : `‘${place.name}’의 좌표와 자세한 주소가 바뀐 기록에서도 지워지고 되돌릴 수 없어요.${vanish ? ' 안내가 비어 있어서 장소도 화면에서 사라져요.' : ''}`}
-      </p>
-      <div style={{ marginTop: '20px', display: 'flex', gap: '8px' }}>
-        <button type="button" className="btn pri" style={{ flex: '1' }} onClick={() => ref.current?.close()}>
-          그대로 두기
-        </button>
-        <button type="button" className="btn sec2" style={{ flex: '1' }} onClick={onYes}>
-          {open ? '공개하기' : '숨기기'}
-        </button>
-      </div>
-    </dialog>
   );
 }
