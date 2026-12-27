@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { api, ApiError } from '../api';
 import type { AdminPlace } from '../api';
 import { useAuth } from '../auth';
+import LocationForm from '../components/LocationForm';
 import NotFound from './NotFound';
 
 // 서버의 값과 화면의 글자. 앞의 둘은 리뷰로 확인한 날이 있어야 "방문 가능"으로 보인다
@@ -38,6 +39,7 @@ function Places() {
   useEffect(load, []);
 
   const found = places?.filter((p) => noSpace(p.name).includes(noSpace(query))) ?? [];
+  const replace = (saved: AdminPlace) => setPlaces((all) => all?.map((p) => (p.id === saved.id ? saved : p)));
   const place = places?.find((p) => p.id === picked) ?? places?.[0];
 
   return (
@@ -77,17 +79,25 @@ function Places() {
                   <span className="cap">{p.address ?? '주소 없음'}</span>
                 </span>
                 <span className="cap" style={{ flex: 'none' }}>
-                  {p.hidden ? '숨김' : STATES[p.state]}
+                  {/* 위치를 숨겼는데 안내가 없으면 다른 화면에 나오지 않는다 */}
+                  {p.hidden ? '숨김' : p.locationVisibility !== 'EXACT' && !p.notice ? '안 보임' : STATES[p.state]}
                 </span>
               </button>
             ))}
           </div>
           {place && (
-            <PlaceForm
-              key={place.id}
-              place={place}
-              onSaved={(saved) => setPlaces(places.map((p) => (p.id === saved.id ? saved : p)))}
-            />
+            <div className="box adp">
+              <h2 className="h2" style={{ fontSize: '23px', marginBottom: '18px' }}>
+                {place.name}
+              </h2>
+              {/* 아래에서 위치 공개나 동 이름을 바꾸면 새로 그린다. 이 폼에서 주소를 고쳤을 때는 안내가 남게 그대로 둔다 */}
+              <PlaceForm
+                key={`${place.id} ${place.locationVisibility} ${place.locationVisibility === 'EXACT' ? '' : place.address}`}
+                place={place}
+                onSaved={replace}
+              />
+              <LocationForm key={place.id} place={place} onSaved={replace} />
+            </div>
           )}
         </div>
       )}
@@ -133,75 +143,70 @@ function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: Adm
   };
 
   return (
-    <div className="box adp">
-      <h2 className="h2" style={{ fontSize: '23px', marginBottom: '18px' }}>
-        {place.name}
-      </h2>
-      <form onSubmit={save} noValidate>
-        <div className="xop" style={{ gap: '16px 12px' }}>
-          <div>
-            <label className="lab" htmlFor="place-name">
-              장소 이름
-            </label>
-            <input
-              id="place-name"
-              className="fld"
-              autoComplete="off"
-              maxLength={200}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </div>
-          <div>
-            <label className="lab" htmlFor="place-address">
-              주소
-            </label>
-            <input
-              id="place-address"
-              className="fld"
-              autoComplete="off"
-              maxLength={300}
-              disabled={!place.locationOpen}
-              aria-describedby="place-address-help"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-            />
-          </div>
-          <p id="place-address-help" className="cap w">
-            {place.locationOpen
-              ? '네이버나 카카오 지도에서 복사한 주소는 넣지 않아요. 주소를 고쳐도 지도의 핀은 그대로예요.'
-              : '정확한 위치를 공개하지 않는 장소라 주소를 고칠 수 없어요.'}
-          </p>
-          <div className="w">
-            <span className="lab" id="place-state">
-              지금 상태
-            </span>
-            <div className="chips" role="group" aria-labelledby="place-state">
-              {(Object.keys(STATES) as AdminPlace['state'][]).map((s) => (
-                <button key={s} type="button" className="chip" aria-pressed={state === s} onClick={() => setState(s)}>
-                  {STATES[s]}
-                </button>
-              ))}
-            </div>
-            <p className="cap" style={{ marginTop: '8px' }}>
-              마지막 확인일: {place.lastCheckedOn ?? '없음'}. 리뷰의 방문 날짜로만 바뀌어요.
-              {!place.lastCheckedOn &&
-                ['자유', '유료·예약'].includes(state) &&
-                ' 확인한 날이 없어서 화면에는 ‘확인 중’으로 보여요.'}
-            </p>
-          </div>
+    <form onSubmit={save} noValidate>
+      <div className="xop" style={{ gap: '16px 12px' }}>
+        <div>
+          <label className="lab" htmlFor="place-name">
+            장소 이름
+          </label>
+          <input
+            id="place-name"
+            className="fld"
+            autoComplete="off"
+            maxLength={200}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </div>
-        {message && (
-          <p role={message.error ? 'alert' : 'status'} className={message.error ? 'bad' : 'sub'} style={{ marginTop: '14px' }}>
-            {message.text}
-          </p>
-        )}
-        <div className="ada">
-          <button className="btn pri" type="submit" disabled={saving || Object.keys(changes).length === 0}>
-            저장
-          </button>
+        <div>
+          <label className="lab" htmlFor="place-address">
+            주소
+          </label>
+          <input
+            id="place-address"
+            className="fld"
+            autoComplete="off"
+            maxLength={300}
+            disabled={place.locationVisibility !== 'EXACT'}
+            aria-describedby="place-address-help"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+          />
         </div>
-      </form>
-    </div>
+        <p id="place-address-help" className="cap w">
+          {place.locationVisibility === 'EXACT'
+            ? '네이버나 카카오 지도에서 복사한 주소는 넣지 않아요. 주소를 고쳐도 지도의 핀은 그대로예요.'
+            : '정확한 위치를 공개하지 않는 장소예요. 주소는 아래의 ‘위치 공개’에서 고쳐요.'}
+        </p>
+        <div className="w">
+          <span className="lab" id="place-state">
+            지금 상태
+          </span>
+          <div className="chips" role="group" aria-labelledby="place-state">
+            {(Object.keys(STATES) as AdminPlace['state'][]).map((s) => (
+              <button key={s} type="button" className="chip" aria-pressed={state === s} onClick={() => setState(s)}>
+                {STATES[s]}
+              </button>
+            ))}
+          </div>
+          <p className="cap" style={{ marginTop: '8px' }}>
+            마지막 확인일: {place.lastCheckedOn ?? '없음'}. 리뷰의 방문 날짜로만 바뀌어요.
+            {!place.lastCheckedOn &&
+              ['자유', '유료·예약'].includes(state) &&
+              ' 확인한 날이 없어서 화면에는 ‘확인 중’으로 보여요.'}
+          </p>
+        </div>
+      </div>
+      {message && (
+        <p role={message.error ? 'alert' : 'status'} className={message.error ? 'bad' : 'sub'} style={{ marginTop: '14px' }}>
+          {message.text}
+        </p>
+      )}
+      <div className="ada">
+        <button className="btn pri" type="submit" disabled={saving || Object.keys(changes).length === 0}>
+          저장
+        </button>
+      </div>
+    </form>
   );
 }
