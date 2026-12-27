@@ -73,6 +73,25 @@ export type TripDetail = Trip & { places: TripPlace[] };
 // GET /api/trips/{id}/memos. 먼저 적은 것이 앞이다
 export type Memo = { id: number; content: string; checked: boolean; authorName: string };
 
+// GET /api/trips/{id}/members. id는 사용자가 아니라 일행의 번호다. inSettlement가 참인 사람만 낸 사람으로 고를 수 있다
+export type TripMember = {
+  id: number;
+  name: string;
+  status: 'NAME_ONLY' | 'INVITED' | 'JOINED' | 'LEFT';
+  inSettlement: boolean;
+};
+
+// GET /api/trips/{id}/expenses의 items. 나중에 적은 것이 앞이다. payerId는 일행의 번호다
+export type Expense = {
+  id: number;
+  name: string;
+  amount: number;
+  payerId: number | null;
+  payerName: string | null;
+  spentOn: string | null;
+  memo: string | null;
+};
+
 // GET /api/works. 조건은 workFilter.ts에 있다. 한 쪽에 10편이다
 export type WorkItem = {
   id: number;
