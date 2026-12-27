@@ -13,6 +13,7 @@ import Preparing from './pages/Preparing';
 import Records, { NotReady } from './pages/Records';
 import Rule from './pages/Rule';
 import Settlement from './pages/Settlement';
+import SharedTrip from './pages/SharedTrip';
 import Trip from './pages/Trip';
 import TripForm, { TripEdit } from './pages/TripForm';
 import Trips from './pages/Trips';
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
       { path: '/trips/:tripId', element: <Trip /> },
       { path: '/trips/:tripId/edit', element: <TripEdit /> },
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
+      { path: '/shared/:key', element: <SharedTrip /> },
 
       { path: '/rule', element: <Rule /> },
       { path: '/admin/places', element: <AdminPlaces /> },

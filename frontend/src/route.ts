@@ -3,7 +3,9 @@ import type { TripPlace } from './api';
 export type Spot = { latitude: number; longitude: number };
 
 /** 지도와 이동선에 넣는 것. 촬영지가 아닌 것, 볼 수 없는 장소, 위치를 공개하지 않는 곳은 좌표가 없다. 없어진 곳은 뺀다 */
-export const hasSpot = (p: TripPlace): p is TripPlace & Spot & { name: string } =>
+export const hasSpot = <T extends Pick<TripPlace, 'name' | 'latitude' | 'longitude' | 'visitState'>>(
+  p: T,
+): p is T & Spot & { name: string } =>
   p.latitude !== null && p.longitude !== null && p.visitState !== 'GONE';
 
 /** 다른 사람에게 보내는 글에 넣을 곳. 볼 수 없는 장소, 없어진 곳, 촬영지가 아닌 것(숙소, 식사, 기타)은 뺀다 */

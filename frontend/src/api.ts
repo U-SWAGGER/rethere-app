@@ -82,6 +82,22 @@ export type Warning = 'CLOSED' | 'RESTRICTED';
 export type ClosedDays = { days: string; checked: string };
 export type TripDetail = Trip & { places: TripPlace[] };
 
+// GET /api/shared/{키}. 로그인하지 않아도 본다. 숙소, 기타, 볼 수 없는 장소, 항목별 메모, 일행 이름은 오지 않는다
+export type SharedPlace = Pick<
+  TripPlace,
+  | 'day'
+  | 'date'
+  | 'time'
+  | 'placeId'
+  | 'name'
+  | 'visitState'
+  | 'access'
+  | 'latitude'
+  | 'longitude'
+  | 'closedDays'
+> & { kind: 'PLACE' | 'MEAL' };
+export type SharedTrip = Pick<Trip, 'title' | 'startDate' | 'endDate'> & { places: SharedPlace[] };
+
 // GET /api/trips/{id}/memos. 먼저 적은 것이 앞이다
 export type Memo = { id: number; content: string; checked: boolean; authorName: string };
 
