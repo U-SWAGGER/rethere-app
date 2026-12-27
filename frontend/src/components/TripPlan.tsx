@@ -106,7 +106,7 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
             warnings = e.warnings;
           },
         ),
-      '일정을 고쳤어요.',
+      '일정을 수정했어요.',
     );
     if (warnings) setAsking({ item, fields, warnings });
     else if (saved) close(item);
@@ -360,11 +360,11 @@ function Row({
                 type="button"
                 id={`edit-${item.id}`}
                 className="txt"
-                aria-label={`${nameOf(item)} 고치기`}
+                aria-label={`${nameOf(item)} 수정`}
                 aria-expanded={!!children}
                 onClick={onEdit}
               >
-                고치기
+                수정
               </button>
             )}
           </div>

@@ -43,7 +43,7 @@ export default function Trip() {
                 </p>
               </div>
               <Link to={`/trips/${trip.id}/edit`} className="btn sec2">
-                여행 고치기
+                여행 수정
               </Link>
             </div>
             <div className="tabs">

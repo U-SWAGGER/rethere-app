@@ -74,7 +74,7 @@ export default function TripForm({ trip }: { trip?: Trip }) {
     setError(undefined);
   };
 
-  const name = trip ? '여행 고치기' : '새 여행';
+  const name = trip ? '여행 수정' : '새 여행';
 
   return (
     <>
@@ -83,7 +83,7 @@ export default function TripForm({ trip }: { trip?: Trip }) {
       <TripCrumb here={name} />
       <section className="wrap">
         <form className="form" onSubmit={save} noValidate>
-          <h1 className="h1">{trip ? '여행 고치기' : '어떤 여행인가요?'}</h1>
+          <h1 className="h1">{trip ? '여행 수정' : '어떤 여행인가요?'}</h1>
           <p className="sub" style={{ margin: '10px 0 28px' }}>
             이름과 가는 날만 정하면 돼요. 장소는 나중에 담아도 돼요.
           </p>
