@@ -31,7 +31,7 @@ class SecurityConfig {
     private static final String[] PUBLIC_GET = {
         "/api/works", "/api/works/*",
         "/api/places", "/api/places/*", "/api/places/*/nearby", "/api/places/*/reviews", "/api/places/*/parking",
-        "/api/map/pins", "/api/search",
+        "/api/search",
         "/api/shared/*", "/api/invites/*", "/api/logs/*",
     };
 

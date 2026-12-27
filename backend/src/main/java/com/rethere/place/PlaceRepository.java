@@ -16,6 +16,12 @@ public interface PlaceRepository extends Repository<Place, Integer> {
         String getBusiness();
     }
 
+    interface AliasRow {
+        Integer getPlaceId();
+
+        String getAlias();
+    }
+
     interface SceneRow {
         Integer getAppearanceId();
 
@@ -51,14 +57,17 @@ public interface PlaceRepository extends Repository<Place, Integer> {
     List<Appearance> findPlacesOf(Integer workId);
 
     /**
-     * 범위 안의 핀에 넣을 촬영 사실. 핀은 장소의 좌표에 찍고, 장면에 좌표가 있어도 쓰지 않는다.
+     * 목록과 핀에 넣을 촬영 사실 전부. 숨긴 장소와 숨긴 촬영 사실은 없다.
      * 작품은 조회 수가 많은 것부터, 모르면 맨 뒤, 같으면 번호 순서다 (docs/11).
      */
-    @Query("SELECT a FROM Appearance a JOIN FETCH a.work w JOIN FETCH a.place p"
-            + " WHERE p.locationOpen AND a.visible"
-            + " AND p.latitude BETWEEN :south AND :north AND p.longitude BETWEEN :west AND :east"
-            + " ORDER BY p.id, w.yearlyViews DESC NULLS LAST, w.id")
-    List<Appearance> findPins(double south, double west, double north, double east);
+    @Query("SELECT a FROM Appearance a JOIN FETCH a.work w JOIN FETCH a.place p WHERE p.visible AND a.visible"
+            + " ORDER BY w.yearlyViews DESC NULLS LAST, w.id, p.id")
+    List<Appearance> findAllAppearances();
+
+    /** 위치를 공개하는 장소의 별칭만 준다. */
+    @Query(nativeQuery = true, value = "SELECT place_id, alias FROM place_aliases WHERE place_id IN"
+            + " (SELECT id FROM places WHERE location_visibility = 'EXACT')")
+    List<AliasRow> findAllAliases();
 
     /** 범위 안의 다른 장소. 핀처럼 위치를 공개하고 보여줄 촬영 사실이 있는 곳만 준다. 없어진 곳은 뺀다. */
     @Query("SELECT p FROM Place p WHERE p.locationOpen AND p.id <> :id AND p.visitState <> :gone"

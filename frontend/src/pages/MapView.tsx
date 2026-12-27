@@ -1,106 +1,231 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
-import type { MapPin } from '../api';
+import type { MapPin, PlaceItem, PlaceList } from '../api';
 import { checkedAgo } from '../checkedAgo';
+import FilterInput from '../components/FilterInput';
+import GroupedPins from '../components/GroupedPins';
 import MapBox from '../components/MapBox';
 import type { OpenMap } from '../components/MapBox';
-import PinLayer from '../components/PinLayer';
-import { pinQuery } from '../pinQuery';
+import { fitSpots } from '../fitSpots';
+import { apiQuery, pageQuery, readPlaceFilter, STATES } from '../placeFilter';
+import type { PlaceFilter } from '../placeFilter';
 import { STATE_TONE, stateText } from '../visitState';
 
-// 지도. 장소 목록, 거르기, 핀 묶기는 #15에서 붙인다
+// 전국이 다 보이는 곳
+const KOREA = { latitude: 36.2, longitude: 127.9 };
+const KOREA_ZOOM = 7;
+
+const hasPin = (p: PlaceItem): p is MapPin => p.latitude !== null && p.longitude !== null;
+
+// 지도와 장소 목록. 목록과 핀은 같은 답을 쓴다. 조건은 주소에만 둔다
 export default function MapView() {
-  // 작품을 보다가 왔으면 /map?work=작품번호다. 그 작품을 핀의 맨 앞에 둔다
-  const work = useSearchParams()[0].get('work');
+  const [params, setParams] = useSearchParams();
+  const filter = readPlaceFilter(params);
+  const query = apiQuery(filter);
+  const [found, setFound] = useState<{ query: string; list: PlaceList }>();
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
+  const [selected, setSelected] = useState<number>();
+  // 모바일에서만 쓴다. PC에서는 둘 다 보인다
+  const [view, setView] = useState<'list' | 'map'>('list');
+  // 지도를 열었을 때만 있다. 없으면 목록에서 누른 장소로 바로 간다
+  const [open, setOpen] = useState<OpenMap>();
+
+  useEffect(() => {
+    let old = false;
+    setFailed(false);
+    api<PlaceList>(`/api/places?${query}`)
+      // 조건을 빨리 바꾸면 앞의 답이 늦게 올 수 있다
+      .then((list) => !old && setFound({ query, list }))
+      .catch(() => !old && setFailed(true));
+    return () => {
+      old = true;
+    };
+  }, [query, tries]);
+
+  const change = (part: Partial<PlaceFilter>, replace = false) => {
+    setSelected(undefined);
+    setParams(pageQuery({ ...filter, ...part }), { replace, preventScrollReset: true });
+  };
+
+  const list = found?.list;
+  const pins = list?.items.filter(hasPin) ?? [];
+  const chosen = pins.find((p) => p.placeId === selected);
+
+  // 조건이 바뀌면 거른 곳이 다 보이게 옮긴다
+  useEffect(() => {
+    if (!open || !found) return;
+    if (found.query && pins.length > 0) fitSpots(open, pins, 14);
+    else open.map.morph(new open.maps.LatLng(KOREA.latitude, KOREA.longitude), KOREA_ZOOM);
+  }, [open, found?.query]);
+
+  const show = (p: MapPin) => {
+    setSelected(p.placeId);
+    setView('map');
+    open!.map.morph(new open!.maps.LatLng(p.latitude, p.longitude), Math.max(open!.map.getZoom(), 14));
+  };
+
   return (
-    <div className="mapv">
+    <div className="mapg" data-v={view}>
       <title>지도 | Re:There</title>
       <h1 className="sr">촬영지 지도</h1>
-      <MapBox
-        // 전국이 다 보이는 곳
-        center={{ latitude: 36.2, longitude: 127.9 }}
-        zoom={7}
-        without={
-          <Link to="/works" className="btn sec2">
-            작품에서 찾기
-          </Link>
-        }
-      >
-        {(open) => <Pins open={open} work={work} />}
-      </MapBox>
+      <div className="mlist">
+        <div className="mtool">
+          <div>
+            <FilterInput
+              className="fld"
+              label="지도에서 거르기"
+              placeholder="장소, 작품, 지역"
+              value={filter.q}
+              onChange={(q) => change({ q }, true)}
+            />
+            <select
+              className="sel"
+              aria-label="지역"
+              value={filter.region}
+              onChange={(e) => change({ region: e.target.value })}
+            >
+              <option value="">전국</option>
+              {/* 주소에 적힌 지역이 목록에 없어도 고른 것으로 보이게 한다 */}
+              {[...new Set([...(list?.regions ?? []), ...(filter.region ? [filter.region] : [])])].map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </select>
+          </div>
+          <div className="chips mst" role="group" aria-label="상태로 거르기">
+            {STATES.map((s) => (
+              <button
+                key={s.value}
+                className="chip"
+                onClick={() => change({ state: s.value })}
+                aria-pressed={filter.state === s.value}
+              >
+                {s.label}
+                {list && <span>{s.value ? list.counts[s.value] : sum(list)}</span>}
+              </button>
+            ))}
+          </div>
+          {filter.work && (
+            <button className="chip mwork" onClick={() => change({ work: '' })}>
+              {list?.work?.title ?? '고른 작품'}만 보는 중 <span aria-hidden="true">×</span>
+              <span className="sr">, 눌러서 모두 보기</span>
+            </button>
+          )}
+        </div>
+        <div className="mvt" role="group" aria-label="보는 방법">
+          <button className="chip" onClick={() => setView('list')} aria-pressed={view === 'list'}>
+            목록
+          </button>
+          <button className="chip" onClick={() => setView('map')} aria-pressed={view === 'map'}>
+            지도
+          </button>
+        </div>
+        <p className="sr" role="status">
+          {list && `장소 ${list.items.length}곳`}
+        </p>
+        <div className="mrows">
+          {failed ? (
+            <div className="mnone" role="alert">
+              <p className="h3">촬영지를 불러오지 못했어요</p>
+              <button className="btn sec2" onClick={() => setTries(tries + 1)}>
+                다시 불러오기
+              </button>
+            </div>
+          ) : !list ? (
+            <p className="mnone">불러오고 있어요.</p>
+          ) : list.items.length === 0 ? (
+            <div className="mnone">
+              <p className="h3">조건에 맞는 곳이 없어요</p>
+              <button className="btn sec2" onClick={() => change({ q: '', region: '', state: '', work: '' })}>
+                조건 지우기
+              </button>
+            </div>
+          ) : (
+            list.items.map((p) =>
+              open && hasPin(p) ? (
+                <button key={p.placeId} className="mrow" onClick={() => show(p)} aria-pressed={p.placeId === selected}>
+                  <Row place={p} />
+                </button>
+              ) : (
+                <Link key={p.placeId} className="mrow" to={`/places/${p.placeId}`}>
+                  <Row place={p} />
+                </Link>
+              ),
+            )
+          )}
+        </div>
+      </div>
+      <div className="mm">
+        <MapBox center={KOREA} zoom={KOREA_ZOOM}>
+          {(opened) => (
+            <>
+              <Ready open={opened} onChange={setOpen} />
+              <GroupedPins open={opened} pins={pins} selected={chosen?.placeId} onSelect={setSelected} />
+              {chosen && <Card place={chosen} onClose={() => setSelected(undefined)} />}
+            </>
+          )}
+        </MapBox>
+      </div>
     </div>
   );
 }
 
-function Pins({ open, work }: { open: OpenMap; work: string | null }) {
-  const [pins, setPins] = useState<MapPin[]>([]);
-  const [failed, setFailed] = useState(false);
-  // 고른 장소는 지도를 옮겨 핀이 화면 밖으로 나가도 카드에 남긴다
-  const [selected, setSelected] = useState<MapPin>();
-  const latest = useRef(0);
+const sum = ({ counts }: PlaceList) => counts.OPEN + counts.WAITING + counts.CLOSED;
 
-  const load = () => {
-    const turn = ++latest.current;
-    api<{ items: MapPin[] }>(`/api/map/pins?${pinQuery(open.map.getBounds(), work)}`)
-      .then(({ items }) => {
-        // 지도를 빨리 움직이면 앞의 답이 늦게 올 수 있다
-        if (turn !== latest.current) return;
-        setPins(items);
-        setFailed(false);
-      })
-      .catch(() => turn === latest.current && setFailed(true));
-  };
+// 지도가 열리고 닫힌 것을 목록에 알린다
+function Ready({ open, onChange }: { open: OpenMap; onChange: (open?: OpenMap) => void }) {
   useEffect(() => {
-    load();
-    const moved = open.maps.Event.addListener(open.map, 'idle', load);
-    return () => {
-      latest.current++;
-      open.maps.Event.removeListener(moved);
-    };
-  }, []);
+    onChange(open);
+    return () => onChange(undefined);
+  }, [open]);
+  return null;
+}
 
-  const pick = useRef((_: number) => {});
-  pick.current = (id) => setSelected(pins.find((p) => p.placeId === id));
-
+function Row({ place: p }: { place: PlaceItem }) {
   return (
     <>
-      <PinLayer open={open} pins={pins} selected={selected?.placeId} onSelect={(id) => pick.current(id)} />
-      {failed && (
-        <div className="mp-say" role="alert">
-          촬영지를 불러오지 못했어요.
-          <button className="txt" onClick={load}>
-            다시 불러오기
-          </button>
-        </div>
-      )}
-      {selected && (
-        <section className="msel" aria-label="고른 장소">
-          <div className="msel-t">
-            <h2 className="h3">{selected.name}</h2>
-            <button className="ib" onClick={() => setSelected(undefined)} aria-label="닫기">
-              ×
-            </button>
-          </div>
-          {selected.address && <p className="sub">{selected.address}</p>}
-          <p className="pl-stat">
-            <strong data-s={STATE_TONE[selected.visitState]}>{stateText(selected)}</strong>
-            {selected.lastCheckedOn && (
-              <span title={selected.lastCheckedOn}>{checkedAgo(selected.lastCheckedOn)}</span>
-            )}
-          </p>
-          <ul className="msel-w" aria-label="이곳에서 찍은 작품">
-            {selected.works.map((w) => (
-              <li key={w.id}>
-                <Link to={`/works/${w.id}`}>{w.title}</Link>
-              </li>
-            ))}
-          </ul>
-          <Link to={`/places/${selected.placeId}`} className="btn pri">
-            장소 보기
-          </Link>
-        </section>
-      )}
+      <strong>{p.name}</strong>
+      <span className="sub">
+        {p.works[0].title}
+        {p.workCount > 1 && ` 외 ${p.workCount - 1}편`}
+        {p.address && ` · ${p.address.split(' ').slice(0, 2).join(' ')}`}
+      </span>
+      <Stat place={p} />
     </>
+  );
+}
+
+function Stat({ place: p }: { place: PlaceItem }) {
+  return (
+    <span className="pl-stat">
+      <strong data-s={STATE_TONE[p.visitState]}>{stateText(p)}</strong>
+      {p.lastCheckedOn && <span title={p.lastCheckedOn}>{checkedAgo(p.lastCheckedOn)}</span>}
+    </span>
+  );
+}
+
+function Card({ place: p, onClose }: { place: MapPin; onClose: () => void }) {
+  return (
+    <section className="msel" aria-label="고른 장소">
+      <div className="msel-t">
+        <h2 className="h3">{p.name}</h2>
+        <button className="ib" onClick={onClose} aria-label="닫기">
+          ×
+        </button>
+      </div>
+      {p.address && <p className="sub">{p.address}</p>}
+      <Stat place={p} />
+      <ul className="msel-w" aria-label="이곳에서 찍은 작품">
+        {p.works.map((w) => (
+          <li key={w.id}>
+            <Link to={`/works/${w.id}`}>{w.title}</Link>
+          </li>
+        ))}
+      </ul>
+      <Link to={`/places/${p.placeId}`} className="btn pri">
+        장소 보기
+      </Link>
+    </section>
   );
 }
