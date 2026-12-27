@@ -1,6 +1,5 @@
 package com.rethere.place;
 
-import com.rethere.user.CurrentUser;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -43,15 +42,13 @@ class AdminPlaceController {
     // 마지막만 동, 가, 읍, 면, 리다. "종로3가"처럼 가 앞에는 숫자가 있어야 한다. 없으면 "상가"도 통과한다
     private static final Pattern AREA = Pattern.compile(
             "([가-힣]{1,10}(도|시|군|구|읍|면) )*[가-힣]{1,10}(\\d{0,2}동|\\d{1,2}가|읍|면|리)");
-    /** 위치를 숨길 때 이력에 값 대신 적는다 (docs/15 3장). */
-    private static final String MASKED = "가림";
 
     private final JdbcClient jdbc;
-    private final CurrentUser currentUser;
+    private final PlaceEdits edits;
 
-    AdminPlaceController(JdbcClient jdbc, CurrentUser currentUser) {
+    AdminPlaceController(JdbcClient jdbc, PlaceEdits edits) {
         this.jdbc = jdbc;
-        this.currentUser = currentUser;
+        this.edits = edits;
     }
 
     /**
@@ -82,7 +79,7 @@ class AdminPlaceController {
     @PatchMapping("/{id}")
     @Transactional
     public AdminPlace update(@PathVariable int id, @RequestBody Map<String, Object> body) {
-        lock(id);
+        edits.lock(id);
         if (!Set.of("name", "address", "state").containsAll(body.keySet()) || body.isEmpty()) {
             throw bad("이름, 주소, 상태만 고칠 수 있다");
         }
@@ -92,7 +89,7 @@ class AdminPlaceController {
             if (name == null) {
                 throw bad("이름을 비울 수 없다");
             }
-            set("places", "name", id, name);
+            edits.set("places", "name", id, name);
         }
         if (body.containsKey("address")) {
             String address = clean(body.get("address"), 300);
@@ -101,9 +98,9 @@ class AdminPlaceController {
                 if (!now.locationVisibility().equals(EXACT)) {
                     throw bad("위치를 공개하지 않는 장소의 주소는 고칠 수 없다");
                 }
-                set("places", "address", id, address);
+                edits.set("places", "address", id, address);
                 // 새 주소를 적었으니 "옛 행정구역 이름" 표시를 뗀다
-                set("places", "needs_new_address", id, false);
+                edits.set("places", "needs_new_address", id, false);
             }
         }
         if (body.containsKey("state") && !now.state().equals(body.get("state"))) {
@@ -119,13 +116,13 @@ class AdminPlaceController {
     @PutMapping("/{id}/location")
     @Transactional
     public AdminPlace changeLocation(@PathVariable int id, @RequestBody Location request) {
-        lock(id);
+        edits.lock(id);
         String next = request.visibility();
         if (next == null || !Set.of(EXACT, AREA_ONLY, "HIDDEN").contains(next)) {
             throw bad("없는 위치 공개 값이다");
         }
         if (next.equals(EXACT)) {
-            set("places", "location_visibility", id, EXACT);
+            edits.set("places", "location_visibility", id, EXACT);
             return find(id);
         }
         String address = next.equals(AREA_ONLY) ? cleanArea(request.address()) : null;
@@ -134,11 +131,11 @@ class AdminPlaceController {
         // 장소의 좌표가 남아 있으면 DB가 거절한다. 장면의 좌표는 DB가 막지 못하므로 빠뜨리지 않는다
         String myScenes = "appearance_id IN (SELECT id FROM appearances WHERE place_id = :place)";
         for (String column : new String[] {"latitude", "longitude"}) {
-            erase("places", column, "id = :place", id);
-            erase("scenes", column, myScenes, id);
+            edits.erase("places", column, "id = :place", id);
+            edits.erase("scenes", column, myScenes, id);
         }
         if (!Objects.equals(address, find(id).address())) {
-            erase("places", "address", "id = :place", id);
+            edits.erase("places", "address", "id = :place", id);
             jdbc.sql("UPDATE places SET address = ?, needs_new_address = false WHERE id = ?").params(address, id).update();
         }
         // 위치를 공개하던 때 고친 기록에도 자세한 값이 있다
@@ -147,26 +144,10 @@ class AdminPlaceController {
                     new_value = CASE WHEN new_value IS NOT NULL THEN :masked END
                 WHERE column_name IN ('address', 'latitude', 'longitude') AND (table_name = 'places' AND row_id = :place
                     OR table_name = 'scenes' AND row_id IN (SELECT id FROM scenes WHERE %s))
-                """.formatted(myScenes)).param("masked", MASKED).param("place", id).update();
-        set("places", "notice", id, notice);
-        set("places", "location_visibility", id, next);
+                """.formatted(myScenes)).param("masked", PlaceEdits.MASKED).param("place", id).update();
+        edits.set("places", "notice", id, notice);
+        edits.set("places", "location_visibility", id, next);
         return find(id);
-    }
-
-    /** 위치를 알 수 있는 값을 비운다. 이력에는 값 대신 "가림"으로 적는다. 비어 있던 줄은 기록하지 않는다. */
-    private void erase(String table, String column, String where, int placeId) {
-        jdbc.sql("""
-                WITH erased AS (UPDATE %1$s SET %2$s = NULL WHERE %3$s AND %2$s IS NOT NULL RETURNING id)
-                INSERT INTO change_logs (user_id, table_name, row_id, column_name, old_value)
-                SELECT :me, '%1$s', id, '%2$s', :masked FROM erased
-                """.formatted(table, column, where))
-                .param("place", placeId).param("me", currentUser.get().getId()).param("masked", MASKED).update();
-    }
-
-    /** 두 관리자가 함께 고쳐도 이전 값이 맞게 적히도록 잠근다. 값은 다음 문장에서 읽는다. */
-    private void lock(int id) {
-        jdbc.sql("SELECT id FROM places WHERE id = ? FOR UPDATE").param(id).query(Integer.class).optional()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     private void changeState(int id, AdminPlace now, Object state) {
@@ -180,32 +161,16 @@ class AdminPlaceController {
                 """).param(id).update();
         // 숨긴 장소는 상태를 고쳐도 숨긴 채로 둔다
         if (!now.hidden()) {
-            set("places", "visibility", id, gone ? GONE : "보임");
+            edits.set("places", "visibility", id, gone ? GONE : "보임");
         }
         if (gone) {
-            set("place_status", "existence", id, "없어짐");
+            edits.set("place_status", "existence", id, "없어짐");
             return;
         }
         if (now.state().equals(GONE)) {
-            set("place_status", "existence", id, "있음");
+            edits.set("place_status", "existence", id, "있음");
         }
-        set("place_status", "access", id, state);
-    }
-
-    /** 값이 다를 때만 고치고 기록한다. table과 column에는 이 파일에 적은 이름만 넣는다. 사용자가 보낸 글자를 넣으면 안 된다. */
-    private void set(String table, String column, int id, Object value) {
-        String key = table.equals("places") ? "id" : "place_id";
-        String old = jdbc.sql("SELECT " + column + "::text FROM " + table + " WHERE " + key + " = ?").param(id)
-                .query((row, n) -> new String[] {row.getString(1)}).single()[0];
-        String text = value == null ? null : value.toString();
-        if (Objects.equals(old, text)) {
-            return;
-        }
-        jdbc.sql("UPDATE " + table + " SET " + column + " = ? WHERE " + key + " = ?").params(value, id).update();
-        jdbc.sql("""
-                INSERT INTO change_logs (user_id, table_name, row_id, column_name, old_value, new_value)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """).params(currentUser.get().getId(), table, id, column, old, text).update();
+        edits.set("place_status", "access", id, state);
     }
 
     private AdminPlace find(int id) {

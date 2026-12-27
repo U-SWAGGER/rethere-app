@@ -216,6 +216,18 @@ export type PlaceItem = {
   works: { id: number; title: string }[];
   workCount: number;
 };
+// GET /api/search. 위치를 공개하지 않는 장소는 address가 null일 수 있다. 장소의 works는 자르지 않는다
+export type SearchPlace = {
+  placeId: number;
+  name: string;
+  address: string | null;
+  visitState: VisitState;
+  access: Access;
+  lastCheckedOn: string | null;
+  works: { id: number; title: string }[];
+};
+export type SearchResult = { works: WorkItem[]; places: SearchPlace[] };
+
 /** 핀을 찍을 수 있는 장소 */
 export type MapPin = PlaceItem & { latitude: number; longitude: number };
 
@@ -229,4 +241,17 @@ export type AdminPlace = {
   locationVisibility: 'EXACT' | 'AREA_ONLY' | 'HIDDEN';
   notice: string | null;
   hidden: boolean;
+};
+
+// GET /api/admin/changes?placeId=. 최근에 고친 것이 앞이다. who는 고친 사람이고 탈퇴했으면 null이다.
+// masked는 위치를 숨기면서 지운 주소다
+export type PlaceChange = {
+  id: number;
+  changedAt: string;
+  who: string | null;
+  field: 'NAME' | 'ADDRESS' | 'STATE' | 'LOCATION' | 'NOTICE';
+  before: string | null;
+  after: string | null;
+  masked: boolean;
+  canUndo: boolean;
 };

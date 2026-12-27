@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
 import type { MapPin, PlaceItem, PlaceList } from '../api';
-import { checkedAgo } from '../checkedAgo';
+import { area } from '../area';
 import FilterInput from '../components/FilterInput';
 import GroupedPins from '../components/GroupedPins';
 import MapBox from '../components/MapBox';
+import PlaceStat from '../components/PlaceStat';
 import type { OpenMap } from '../components/MapBox';
 import { fitSpots } from '../fitSpots';
 import { apiQuery, pageQuery, readPlaceFilter, STATES } from '../placeFilter';
 import type { PlaceFilter } from '../placeFilter';
-import { STATE_TONE, stateText } from '../visitState';
 
 // 전국이 다 보이는 곳
 const KOREA = { latitude: 36.2, longitude: 127.9 };
@@ -189,19 +189,10 @@ function Row({ place: p }: { place: PlaceItem }) {
       <span className="sub">
         {p.works[0].title}
         {p.workCount > 1 && ` 외 ${p.workCount - 1}편`}
-        {p.address && ` · ${p.address.split(' ').slice(0, 2).join(' ')}`}
+        {p.address && ` · ${area(p.address)}`}
       </span>
-      <Stat place={p} />
+      <PlaceStat place={p} />
     </>
-  );
-}
-
-function Stat({ place: p }: { place: PlaceItem }) {
-  return (
-    <span className="pl-stat">
-      <strong data-s={STATE_TONE[p.visitState]}>{stateText(p)}</strong>
-      {p.lastCheckedOn && <span title={p.lastCheckedOn}>{checkedAgo(p.lastCheckedOn)}</span>}
-    </span>
   );
 }
 
@@ -215,7 +206,7 @@ function Card({ place: p, onClose }: { place: MapPin; onClose: () => void }) {
         </button>
       </div>
       {p.address && <p className="sub">{p.address}</p>}
-      <Stat place={p} />
+      <PlaceStat place={p} />
       <ul className="msel-w" aria-label="이곳에서 찍은 작품">
         {p.works.map((w) => (
           <li key={w.id}>

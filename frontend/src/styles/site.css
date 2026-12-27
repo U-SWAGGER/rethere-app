@@ -126,6 +126,8 @@ body { margin: 0; background: #efe9df; }
 .adp { padding:22px; }
 .ada { margin-top:20px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
 .adl { margin-top:28px; padding-top:22px; border-top:1px solid var(--line); }
+.chg { margin-top:12px !important; }
+.chg strong { display:block; font-weight:600; overflow-wrap:anywhere; }
 .pks { max-height:640px; overflow-y:auto; }
 .pk { width:100%; min-height:64px; padding:10px 14px; border:0; border-top:1px solid var(--line); background:transparent; text-align:left; display:flex; align-items:center; gap:12px; }
 .pk:hover { background:var(--linen); }
@@ -585,4 +587,53 @@ body { margin: 0; background: #efe9df; }
 @container rs (max-width:600px) {
   /* 모바일의 머리말은 64px이다 */
   .mapg[data-v='map'] { height:calc(100vh - 64px); height:calc(100dvh - 64px); }
+}
+/* 찾기 (#16). 찾기 칸(.find)은 첫 화면도 쓴다 */
+.sch { padding-top:48px; padding-bottom:80px; }
+.sch > h1 { margin-bottom:20px; }
+.find { position:relative; z-index:8; width:min(720px,100%); }
+.sbox { height:58px; padding:0 7px 0 17px; border:1px solid var(--line-dark); border-radius:6px; background:var(--sheet); display:flex; align-items:center; gap:5px; }
+.sbox:focus-within { outline:2px solid var(--red); outline-offset:2px; }
+.sbox-i { flex:none; color:var(--red); }
+/* 모든 입력란에 테두리를 그리는 규칙보다 앞서야 한다 */
+.rs .sbox input { flex:1; min-width:0; min-height:0 !important; height:52px; padding:0 8px !important; border:0 !important; border-radius:0 !important; outline:0; background:transparent !important; color:var(--ink); font-size:16px; }
+.rs .sbox input:focus-visible { outline:0; }
+.go { width:42px; height:42px; flex:none; padding:0; border:0; border-radius:5px; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; }
+.go:hover { background:var(--red-dark); }
+.sug { position:absolute; top:66px; left:0; right:0; z-index:10; padding:6px; border:1px solid var(--line); border-radius:6px; background:var(--sheet); box-shadow:var(--shadow); }
+.sug a { min-height:46px; padding:0 10px; border-radius:4px; color:var(--ink); text-decoration:none; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.sug a strong { min-width:0; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sug a .cap { flex:none; font-size:14px; }
+.sug a:hover, .sug a:focus-visible { background:var(--linen); }
+.sug-0 { min-height:46px; padding:0 10px; color:var(--muted); display:flex; align-items:center; }
+.sch-try { margin-top:14px; }
+.chip-n { font-size:13px; opacity:.8; }
+.sch-top { padding-top:56px; }
+.sch-head { margin-bottom:24px; display:flex; align-items:end; gap:24px; }
+.sch-line { flex:1; height:1px; margin-bottom:8px; background:var(--line); }
+.more { min-height:36px; padding-left:12px; border-left:1px solid var(--line); color:var(--ink); font-size:14px; text-decoration:none; display:inline-flex; align-items:center; }
+.more:hover { color:var(--red); }
+.sch .g5 { gap:40px 22px; }
+.sch-bar { margin:24px 0 36px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+.sch-sec { margin-bottom:56px; }
+.rs .sch-sec h2 { margin-bottom:18px; font-size:23px; }
+.sch-wait { margin-top:40px; color:var(--muted); }
+.srows { border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:40px; }
+.srow { min-height:100%; padding:14px 4px; border-bottom:1px solid var(--line); color:var(--ink); text-decoration:none; display:block; }
+.srow:hover { background:var(--linen); }
+.srow > strong { font-size:17px; font-weight:600; line-height:26px; display:block; }
+.rs .srow .sub { font-size:14px; line-height:22px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.sch-more { margin-top:28px; }
+.rs .srow .pl-stat { margin-top:3px; font-size:13.500px; line-height:22px; }
+.snone { margin-top:40px; max-width:560px; }
+.snone .sub { margin:10px 0 20px; }
+@container rs (max-width:820px) {
+  .srows { grid-template-columns:minmax(0,1fr); }
+}
+@container rs (max-width:600px) {
+  .sch { padding-top:28px; padding-bottom:56px; }
+  .sch-head { gap:12px; margin-bottom:17px; }
+  .sch-line { display:none; }
+  .sch-head .more { margin-left:auto; }
+  .sch .g5 { gap:26px 14px; }
 }
