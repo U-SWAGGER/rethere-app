@@ -1,7 +1,7 @@
 // 실행: node --test .github/notify/notify.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { build, payload } from './notify.mjs';
+import { build, payload, remind } from './notify.mjs';
 
 const members = Object.fromEntries(['a', 'b', 'c'].map((l) => [l, { name: `이름${l}`, id: `U${l}` }]));
 const user = (login, type = 'User') => ({ login, type });
@@ -75,6 +75,40 @@ test('요청한 사람, 작업자, 담당자, 리뷰어가 달라도 섞이지 �
 });
 
 test('표는 첫 줄이 이름, 둘째 줄이 값이고 빈칸이 없다', () => {
-  const [, , table] = payload({ text: '글', table: [['작업자', '이름a'], ['리뷰어', '아직 없음']] }).blocks;
+  const [, , table] = payload({ text: '글', rows: [['작업자', '리뷰어'], ['이름a', '아직 없음']] }).blocks;
   assert.deepEqual(table.rows.map((row) => row.map((cell) => cell.text)), [['작업자', '리뷰어'], ['이름a', '아직 없음']]);
+});
+
+const open = (number, more = {}) => ({
+  number, title: `[Feat] #1 일${number}`, url: `https://github.test/${number}`, isDraft: false, createdAt: '2026-12-27T00:00:00Z', reviewDecision: 'REVIEW_REQUIRED', mergeable: 'MERGEABLE', author: { login: 'a' },
+  reviewRequests: { nodes: [] }, latestReviews: { nodes: [] }, timelineItems: { nodes: [] },
+  commits: { nodes: [{ commit: { committedDate: '2026-12-27T00:00:00Z', statusCheckRollup: { contexts: { nodes: ['backend test', 'frontend build'].map((name) => ({ name, status: 'COMPLETED', conclusion: 'SUCCESS' })) } } } }] },
+  ...more,
+});
+const left = (...prs) => remind(prs, { members, now: new Date('2026-12-28T03:00:00Z') });
+const requests = (...logins) => ({ reviewRequests: { nodes: logins.map((login) => ({ requestedReviewer: { login } })) } });
+const reviewed = (state, login, submittedAt = '2026-12-28T01:00:00Z') => ({ reviewDecision: state, latestReviews: { nodes: [{ state, submittedAt, author: { login } }] } });
+const failed = { commits: { nodes: [{ commit: { committedDate: at, statusCheckRollup: { contexts: { nodes: [{ name: 'backend test', status: 'COMPLETED', conclusion: 'FAILURE' }] } } } }] } };
+
+test('남은 일마다 지금 차례인 사람을 적는다', () => {
+  const row = (pr) => left(pr).rows[1].filter((c) => !c.url);
+  assert.deepEqual(row(open(1)), ['이름a 빼고 누구나', '승인하기', '1일']);
+  assert.deepEqual(row(open(1, requests('b', 'c'))), ['이름b, 이름c', '리뷰하기', '1일']);
+  assert.deepEqual(row(open(1, reviewed('APPROVED', 'b'))), ['이름a', '합치기', '2시간']);
+  assert.deepEqual(row(open(1, { ...reviewed('APPROVED', 'b'), mergeable: 'CONFLICTING' })), ['이름a', '충돌 풀고 합치기', '2시간']);
+  assert.deepEqual(row(open(1, reviewed('CHANGES_REQUESTED', 'b'))), ['이름a', '고치고 리뷰 다시 부탁하기', '2시간']);
+  // 고친 다음 다시 부탁했으면 리뷰어 차례다
+  assert.equal(row(open(1, { ...reviewed('CHANGES_REQUESTED', 'b'), ...requests('b') }))[0], '이름b');
+  assert.equal(row(open(1, failed))[1], '실패한 CI 고치기');
+});
+
+test('남은 일이 없거나 Draft뿐이면 보내지 않는다', () => {
+  assert.equal(left(), null);
+  assert.equal(left(open(1, { isDraft: true })), null);
+});
+
+test('오래 기다린 것이 먼저 오고, 할 일이 남은 사람만 한 번씩 부른다', () => {
+  const message = left(open(1, reviewed('APPROVED', 'b')), open(2, requests('b')), open(3, reviewed('APPROVED', 'b')));
+  assert.equal(message.text, '📋 *아직 남은 일 3개*\n<@Ub> <@Ua>');
+  assert.deepEqual(message.rows.slice(1).map((r) => r[2].text), ['#2 일2', '#1 일1', '#3 일3']);
 });
