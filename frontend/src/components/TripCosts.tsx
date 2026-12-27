@@ -9,8 +9,16 @@ import MessageComposer from './MessageComposer';
 import type { CostState } from './MessageComposer';
 import TripExpenses from './TripExpenses';
 
-type Cost = Pick<MessageTrip, 'expenses' | 'settlement'>;
-const NOTHING: Cost = { expenses: [], settlement: { total: 0, memberCount: 0, perPerson: 0, transfers: [] } };
+const NOTHING: Pick<MessageTrip, 'expenses' | 'settlement'> = {
+  expenses: [],
+  settlement: { total: 0, memberCount: 0, perPerson: 0, transfers: [] },
+};
+
+/** 버전이 같은 지출 목록과 정산. 송금의 번호는 이름으로 바꿨다 */
+export type Cost = {
+  items: Expense[];
+  settlement: Omit<Settlement, 'transfers'> & Pick<MessageTrip['settlement'], 'transfers'>;
+};
 
 // 지출 목록과 정산을 따로 받는다. 그사이에 지출이 바뀌면 버전이 달라서 다시 받는다 (docs/18)
 async function loadCost(tripId: number): Promise<Cost> {
@@ -22,8 +30,7 @@ async function loadCost(tripId: number): Promise<Cost> {
     if (list.revision !== settlement.revision) continue;
     const name = new Map(settlement.members.map((m) => [m.id, m.name]));
     return {
-      // 메시지는 먼저 적은 것부터다
-      expenses: list.items.toReversed(),
+      items: list.items,
       settlement: {
         ...settlement,
         transfers: settlement.transfers.map((t) => ({
@@ -39,11 +46,11 @@ async function loadCost(tripId: number): Promise<Cost> {
 
 // 여행 화면의 "정산과 메시지"
 export default function TripCosts({ trip }: { trip: TripDetail }) {
-  const [cost, setCost] = useState(NOTHING);
+  const [cost, setCost] = useState<Cost>();
   const [state, setState] = useState<CostState>('loading');
   const latest = useRef(0);
 
-  // 지출을 바꿀 때마다 메시지의 금액을 새로 받는다. 늦게 온 옛 응답은 버린다
+  // 지출을 바꿀 때마다 보낼 돈과 메시지의 금액을 새로 받는다. 늦게 온 옛 응답은 버린다
   const refresh = useCallback(async () => {
     const turn = ++latest.current;
     setState('loading');
@@ -55,7 +62,7 @@ export default function TripCosts({ trip }: { trip: TripDetail }) {
     } catch (e) {
       if (turn !== latest.current) return;
       // 옛 금액으로 보내지 않게 지운다
-      setCost(NOTHING);
+      setCost(undefined);
       setState(e instanceof ApiError && e.status === 409 ? 'blocked' : 'failed');
     }
   }, [trip.id]);
@@ -68,13 +75,22 @@ export default function TripCosts({ trip }: { trip: TripDetail }) {
     trip.places.filter((p) => p.day === i + 1 && canShare(p)).map((p) => p.name!),
   );
 
+  // 메시지는 먼저 적은 것부터다
+  const message = cost ? { expenses: cost.items.toReversed(), settlement: cost.settlement } : NOTHING;
+
   return (
     <div className="tpg">
-      <TripExpenses key={`expenses-${trip.id}`} tripId={trip.id} onChange={refresh} />
+      <TripExpenses
+        key={`expenses-${trip.id}`}
+        tripId={trip.id}
+        cost={cost}
+        loading={state === 'loading'}
+        onChange={refresh}
+      />
       <MessageComposer
         key={`message-${trip.id}`}
         // 보기 링크(planUrl)는 #28에서 더한다
-        trip={{ ...trip, ...cost, days, settleUrl: `${location.origin}/trips/${trip.id}/settlement` }}
+        trip={{ ...trip, ...message, days, settleUrl: `${location.origin}/trips/${trip.id}/settlement` }}
         cost={state}
         onRetry={refresh}
       />
