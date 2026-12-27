@@ -185,3 +185,16 @@ export type AdminPlace = {
   notice: string | null;
   hidden: boolean;
 };
+
+// GET /api/admin/changes?placeId=. 최근에 고친 것이 앞이다. who는 고친 사람이고 탈퇴했으면 null이다.
+// masked는 위치를 숨기면서 지운 주소다
+export type PlaceChange = {
+  id: number;
+  changedAt: string;
+  who: string | null;
+  field: 'NAME' | 'ADDRESS' | 'STATE' | 'LOCATION' | 'NOTICE';
+  before: string | null;
+  after: string | null;
+  masked: boolean;
+  canUndo: boolean;
+};

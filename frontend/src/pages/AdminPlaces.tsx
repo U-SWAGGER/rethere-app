@@ -4,18 +4,9 @@ import { api, ApiError } from '../api';
 import type { AdminPlace } from '../api';
 import { useAuth } from '../auth';
 import LocationForm from '../components/LocationForm';
+import PlaceChanges from '../components/PlaceChanges';
+import { STATES } from '../placeLabels';
 import NotFound from './NotFound';
-
-// 서버의 값과 화면의 글자. 앞의 둘은 리뷰로 확인한 날이 있어야 "방문 가능"으로 보인다
-const STATES: Record<AdminPlace['state'], string> = {
-  자유: '방문 가능',
-  '유료·예약': '방문 가능 (유료·예약)',
-  사유지: '사유지',
-  통제: '통제',
-  불가: '방문 불가',
-  모름: '확인 중',
-  '없어진 촬영지': '없어진 촬영지',
-};
 
 const noSpace = (text: string) => text.replace(/\s/g, '').toLowerCase();
 
@@ -31,12 +22,15 @@ function Places() {
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<number>();
+  const [undone, setUndone] = useState(0); // 되돌리면 폼을 새 값으로 다시 그린다
 
   const load = () => {
     setFailed(false);
-    api<AdminPlace[]>('/api/admin/places').then(setPlaces, () => setFailed(true));
+    return api<AdminPlace[]>('/api/admin/places').then(setPlaces, () => setFailed(true));
   };
-  useEffect(load, []);
+  useEffect(() => {
+    load();
+  }, []);
 
   const found = places?.filter((p) => noSpace(p.name).includes(noSpace(query))) ?? [];
   const replace = (saved: AdminPlace) => setPlaces((all) => all?.map((p) => (p.id === saved.id ? saved : p)));
@@ -91,11 +85,12 @@ function Places() {
               </h2>
               {/* 아래에서 위치 공개나 동 이름을 바꾸면 새로 그린다. 이 폼에서 주소를 고쳤을 때는 안내가 남게 그대로 둔다 */}
               <PlaceForm
-                key={`${place.id} ${place.locationVisibility} ${place.locationVisibility === 'EXACT' ? '' : place.address}`}
+                key={`${place.id} ${undone} ${place.locationVisibility} ${place.locationVisibility === 'EXACT' ? '' : place.address}`}
                 place={place}
                 onSaved={replace}
               />
               <LocationForm key={place.id} place={place} onSaved={replace} />
+              <PlaceChanges key={`changes ${place.id}`} place={place} onUndone={() => load().then(() => setUndone((n) => n + 1))} />
             </div>
           )}
         </div>
