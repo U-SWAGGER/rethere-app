@@ -28,7 +28,8 @@ class TripController {
     static final int DAYS_MAX = 31;
 
     private static final String SELECT = """
-            SELECT t.id, t.title, t.start_date, t.start_date + t.days - 1 AS end_date, m.role = 'OWNER' AS owner
+            SELECT t.id, t.title, t.start_date, t.start_date + t.days - 1 AS end_date, m.role = 'OWNER' AS owner,
+                   (SELECT count(*) FROM trip_places p WHERE p.trip_id = t.id AND p.place_id IS NOT NULL) AS place_count
             FROM trips t JOIN trip_members m ON m.trip_id = t.id
             WHERE m.user_id = :me AND m.status = 'JOINED'
             """;
@@ -50,13 +51,13 @@ class TripController {
         this.places = places;
     }
 
-    /** 날짜는 "2027-01-14" 모양이다. 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지다. */
-    record Trip(Integer id, String title, LocalDate startDate, LocalDate endDate, boolean owner) {
+    /** 날짜는 "2027-01-14" 모양이다. 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지, placeCount는 담은 촬영지의 수다. */
+    record Trip(Integer id, String title, LocalDate startDate, LocalDate endDate, boolean owner, int placeCount) {
     }
 
     /** 여행 하나와 담은 것. */
     record TripDetail(Integer id, String title, LocalDate startDate, LocalDate endDate, boolean owner,
-            List<TripPlaces.Item> places) {
+            int placeCount, List<TripPlaces.Item> places) {
     }
 
     /** 만들 때와 고칠 때 모두 이 값을 전부 보낸다. endDate를 비우면 하루 여행이다. */
@@ -84,7 +85,7 @@ class TripController {
     TripDetail get(@PathVariable int id) {
         access.requireMember(id);
         Trip t = find(id);
-        return new TripDetail(t.id(), t.title(), t.startDate(), t.endDate(), t.owner(), places.of(id));
+        return new TripDetail(t.id(), t.title(), t.startDate(), t.endDate(), t.owner(), t.placeCount(), places.of(id));
     }
 
     @PostMapping

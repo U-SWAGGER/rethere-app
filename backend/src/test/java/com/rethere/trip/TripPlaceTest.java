@@ -88,7 +88,8 @@ class TripPlaceTest {
         // 시간이 일러도 담은 순서를 지킨다. 날짜를 안 정한 것은 맨 뒤다
         detail().andExpect(jsonPath("$.title").value("지어낸 여행"))
                 .andExpect(jsonPath("$.places[*].name", contains("지어낸 숙소", "점심", "지어낸 장소", "지어낸 장소")))
-                .andExpect(jsonPath("$.places[*].day", contains(1, 1, 3, null)));
+                .andExpect(jsonPath("$.places[*].day", contains(1, 1, 3, null)))
+                .andExpect(jsonPath("$.placeCount").value(2));
     }
 
     @Test

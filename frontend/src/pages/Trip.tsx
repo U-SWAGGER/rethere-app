@@ -21,7 +21,7 @@ export default function Trip() {
 
   return (
     <LoadTrip>
-      {(trip) => (
+      {(trip, reload) => (
         <>
           <title>{`${trip.title} | Re:There`}</title>
           <meta name="robots" content="noindex" />
@@ -39,7 +39,7 @@ export default function Trip() {
               <div>
                 <h1 className="h1">{trip.title}</h1>
                 <p className="sub" style={{ marginTop: '6px' }}>
-                  {period(trip.startDate, trip.endDate)}
+                  {period(trip.startDate, trip.endDate)}, {trip.placeCount}곳
                 </p>
               </div>
               <Link to={`/trips/${trip.id}/edit`} className="btn sec2">
@@ -58,7 +58,7 @@ export default function Trip() {
                 </button>
               ))}
             </div>
-            {tab === 'plan' && <TripPlan trip={trip} />}
+            {tab === 'plan' && <TripPlan key={trip.id} trip={trip} reload={reload} />}
             {tab === 'cost' && <TripCosts trip={trip} />}
             {tab === 'mem' && (
               <div className="tpg">

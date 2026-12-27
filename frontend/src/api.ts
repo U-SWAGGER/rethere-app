@@ -39,8 +39,16 @@ export type Me = {
   mapConsent: boolean;
 };
 
-// GET /api/trips. 날짜는 "2027-01-14" 모양이고, 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지다
-export type Trip = { id: number; title: string; startDate: string; endDate: string; owner: boolean };
+// GET /api/trips. 날짜는 "2027-01-14" 모양이고, 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지다.
+// placeCount는 담은 촬영지의 수다. 숙소나 식사는 세지 않는다
+export type Trip = {
+  id: number;
+  title: string;
+  startDate: string;
+  endDate: string;
+  owner: boolean;
+  placeCount: number;
+};
 
 // GET /api/trips/{id}. 날짜와 순서대로 온다. day와 date가 null이면 날짜를 안 정한 것이고 맨 뒤에 있다.
 // 촬영지가 아니면(kind가 PLACE가 아니면) placeId, visitState, access, 좌표가 null이다.
