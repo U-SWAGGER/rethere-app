@@ -36,6 +36,16 @@ public interface PlaceRepository extends Repository<Place, Integer> {
             + " WHERE w.id = :workId AND p.visible AND a.visible ORDER BY a.id")
     List<Appearance> findPlacesOf(Integer workId);
 
+    /**
+     * 범위 안의 핀에 넣을 촬영 사실. 핀은 장소의 좌표에 찍고, 장면에 좌표가 있어도 쓰지 않는다.
+     * 작품은 조회 수가 많은 것부터, 모르면 맨 뒤, 같으면 번호 순서다 (docs/11).
+     */
+    @Query("SELECT a FROM Appearance a JOIN FETCH a.work w JOIN FETCH a.place p"
+            + " WHERE p.locationOpen AND a.visible"
+            + " AND p.latitude BETWEEN :south AND :north AND p.longitude BETWEEN :west AND :east"
+            + " ORDER BY p.id, w.yearlyViews DESC NULLS LAST, w.id")
+    List<Appearance> findPins(double south, double west, double north, double east);
+
     @Query(nativeQuery = true, value = "SELECT existence, access, business FROM place_status"
             + " WHERE place_id = :placeId")
     Optional<StatusRow> findStatus(Integer placeId);
