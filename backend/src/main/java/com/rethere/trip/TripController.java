@@ -7,6 +7,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -37,15 +39,24 @@ class TripController {
     private final JdbcClient jdbc;
     private final CurrentUser currentUser;
     private final TripAccess access;
+    private final TripLock lock;
+    private final TripPlaces places;
 
-    TripController(JdbcClient jdbc, CurrentUser currentUser, TripAccess access) {
+    TripController(JdbcClient jdbc, CurrentUser currentUser, TripAccess access, TripLock lock, TripPlaces places) {
         this.jdbc = jdbc;
         this.currentUser = currentUser;
         this.access = access;
+        this.lock = lock;
+        this.places = places;
     }
 
     /** 날짜는 "2027-01-14" 모양이다. 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지다. */
     record Trip(Integer id, String title, LocalDate startDate, LocalDate endDate, boolean owner) {
+    }
+
+    /** 여행 하나와 담은 것. */
+    record TripDetail(Integer id, String title, LocalDate startDate, LocalDate endDate, boolean owner,
+            List<TripPlaces.Item> places) {
     }
 
     /** 만들 때와 고칠 때 모두 이 값을 전부 보낸다. endDate를 비우면 하루 여행이다. */
@@ -70,9 +81,10 @@ class TripController {
     }
 
     @GetMapping("/{id}")
-    Trip get(@PathVariable int id) {
+    TripDetail get(@PathVariable int id) {
         access.requireMember(id);
-        return find(id);
+        Trip t = find(id);
+        return new TripDetail(t.id(), t.title(), t.startDate(), t.endDate(), t.owner(), places.of(id));
     }
 
     @PostMapping
@@ -90,14 +102,21 @@ class TripController {
         return find(id);
     }
 
-    /** 일행도 고칠 수 있다. */
+    /** 일행도 고칠 수 있다. 여행이 짧아지면 남는 날에 담은 것은 지우지 않고 "날짜를 안 정한 것"으로 옮긴다. */
     @PatchMapping("/{id}")
-    Trip update(@PathVariable int id, @RequestBody TripInput request) {
-        access.requireMember(id);
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Trip update(@PathVariable int id, @RequestBody TripInput request) {
+        lock.requireMember(id);
         String title = cleanTitle(request.title());
         int days = countDays(request.startDate(), request.endDate());
         jdbc.sql("UPDATE trips SET title = ?, start_date = ?, days = ? WHERE id = ?")
                 .params(title, request.startDate(), days, id).update();
+        jdbc.sql("""
+                UPDATE trip_places p SET day = NULL, position = r.position
+                FROM (SELECT id, row_number() OVER (ORDER BY day NULLS FIRST, position, id) AS position
+                      FROM trip_places WHERE trip_id = ? AND (day IS NULL OR day > ?)) r
+                WHERE p.id = r.id
+                """).params(id, days).update();
         return find(id);
     }
 

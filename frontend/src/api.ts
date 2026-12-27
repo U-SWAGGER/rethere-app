@@ -42,6 +42,26 @@ export type Me = {
 // GET /api/trips. 날짜는 "2027-01-14" 모양이고, 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지다
 export type Trip = { id: number; title: string; startDate: string; endDate: string; owner: boolean };
 
+// GET /api/trips/{id}. 날짜와 순서대로 온다. day와 date가 null이면 날짜를 안 정한 것이고 맨 뒤에 있다.
+// 촬영지가 아니면(kind가 PLACE가 아니면) placeId, visitState, access, 좌표가 null이다.
+// hidden이면 "볼 수 없는 장소"다. name까지 null이고 memo만 있을 수 있다
+export type TripPlace = {
+  id: number;
+  day: number | null;
+  date: string | null;
+  time: string | null;
+  kind: 'PLACE' | 'LODGING' | 'MEAL' | 'ETC';
+  hidden: boolean;
+  placeId: number | null;
+  name: string | null;
+  visitState: VisitState | null;
+  access: Access | null;
+  latitude: number | null;
+  longitude: number | null;
+  memo: string | null;
+};
+export type TripDetail = Trip & { places: TripPlace[] };
+
 // GET /api/trips/{id}/memos. 먼저 적은 것이 앞이다
 export type Memo = { id: number; content: string; checked: boolean; authorName: string };
 

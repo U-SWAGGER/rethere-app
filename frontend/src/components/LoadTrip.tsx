@@ -2,15 +2,15 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { api, ApiError } from '../api';
-import type { Trip } from '../api';
+import type { TripDetail } from '../api';
 import { useMember } from '../auth';
 import NotFound from '../pages/NotFound';
 
 // 주소의 여행을 불러와 children에 넘긴다. 볼 수 없는 여행이면 "찾는 화면이 없어요"를 보여준다
-export default function LoadTrip({ children }: { children: (trip: Trip) => ReactNode }) {
+export default function LoadTrip({ children }: { children: (trip: TripDetail) => ReactNode }) {
   const { tripId } = useParams();
   const memberId = useMember()?.id;
-  const [trip, setTrip] = useState<Trip>();
+  const [trip, setTrip] = useState<TripDetail>();
   const [error, setError] = useState<number>();
 
   useEffect(() => {
@@ -18,7 +18,7 @@ export default function LoadTrip({ children }: { children: (trip: Trip) => React
     let open = true;
     setTrip(undefined);
     setError(undefined);
-    api<Trip>(`/api/trips/${tripId}`).then(
+    api<TripDetail>(`/api/trips/${tripId}`).then(
       (t) => open && setTrip(t),
       (e) => open && setError(e instanceof ApiError ? e.status : 0),
     );
