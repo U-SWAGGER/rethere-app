@@ -62,7 +62,11 @@ class PlaceDetailTest {
                 .andExpect(jsonPath("$.works[0].checked").value(true))
                 .andExpect(jsonPath("$.works[0].notice").value("금지-촬영 안내"))
                 .andExpect(jsonPath("$.works[0].scenes.length()").value(1))
-                .andExpect(jsonPath("$.works[0].scenes[0]").value("금지-장면"));
+                .andExpect(jsonPath("$.works[0].scenes[0]").value("금지-장면"))
+                .andExpect(jsonPath("$.works[0].sources.length()").value(1))
+                .andExpect(jsonPath("$.works[0].sources[0].type").value("기사"))
+                .andExpect(jsonPath("$.works[0].sources[0].publishedOn").isEmpty())
+                .andExpect(jsonPath("$.works[0].sources[0].url").value("https://example.com/금지"));
     }
 
     /** DB에 잘못 들어온 값이 있어도 응답에는 없어야 한다. 칸의 이름까지 모두 적어 새 칸이 몰래 늘지 않게 한다. */
@@ -83,9 +87,26 @@ class PlaceDetailTest {
                 .containsEntry("aliases", List.of()).containsEntry("closedDays", null)
                 .containsEntry("addable", access.equals("자유"));
         Map<String, Object> work = JsonPath.read(body, "$.works[0]");
-        assertThat(work).containsOnlyKeys("id", "title", "type", "year", "checked", "notice", "scenes")
+        assertThat(work).containsOnlyKeys("id", "title", "type", "year", "checked", "notice", "scenes", "sources")
                 .containsEntry("title", "지어낸 작품").containsEntry("type", null).containsEntry("year", null)
-                .containsEntry("checked", false).containsEntry("notice", null).containsEntry("scenes", List.of());
+                .containsEntry("checked", false).containsEntry("notice", null).containsEntry("scenes", List.of())
+                .containsEntry("sources", List.of());
+    }
+
+    @Test
+    void 출처는_공식_자료부터_주고_웹_주소가_아니면_뺀다() throws Exception {
+        int place = TestPlaces.place(jdbc, "보임");
+        int shown = TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "지어낸 작품", null), place, "보임");
+        int hidden = TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "숨긴 작품", null), place, "숨김");
+        source(shown, "https://example.com/news-old", false, "2016");
+        source(shown, "https://example.com/news-new", false, "2020-01-02");
+        source(shown, "https://example.com/official", true, null);
+        source(shown, "javascript:alert(1)", true, null);
+        source(hidden, "https://example.com/hidden", true, null);
+
+        List<String> urls = JsonPath.read(body(place), "$.works[*].sources[*].url");
+        assertThat(urls).containsExactly("https://example.com/official", "https://example.com/news-new",
+                "https://example.com/news-old");
     }
 
     @Test
@@ -168,6 +189,11 @@ class PlaceDetailTest {
         jdbc.update("INSERT INTO sources (appearance_id, url, source_type, is_official)"
                 + " VALUES (?, 'https://example.com/금지', '기사', false)", appearance);
         return place;
+    }
+
+    private void source(int appearance, String url, boolean official, String publishedOn) {
+        jdbc.update("INSERT INTO sources (appearance_id, url, source_type, is_official, published_on)"
+                + " VALUES (?, ?, '기사', ?, ?)", appearance, url, official, publishedOn);
     }
 
     private int work(String title, Integer yearlyViews, int place, String visibility) {

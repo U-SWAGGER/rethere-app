@@ -6,13 +6,15 @@ import { checkedAgo } from '../checkedAgo';
 import AddToTrip from '../components/AddToTrip';
 import CheckMark from '../components/CheckMark';
 import Crumb from '../components/Crumb';
+import Evidence from '../components/Evidence';
 import MapBox from '../components/MapBox';
+import Nearby from '../components/Nearby';
 import PinLayer from '../components/PinLayer';
 import { mapLinks } from '../mapLinks';
 import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
 
-// 장소 상세. 근거와 가까운 장소(#13), 사진(#36), 리뷰(#37), 저장(#39), 주차장(#58)은
+// 장소 상세. 사진(#36), 리뷰(#37), 저장(#39), 주차장(#58)은
 // 각 이슈에서 컴포넌트로 만들어 여기에 붙인다
 export default function Place() {
   const { placeId } = useParams();
@@ -79,6 +81,7 @@ function Detail({ placeId }: { placeId: string }) {
           // 위치를 공개하지 않는 곳은 확인일을 주지 않으므로 아무 말도 붙이지 않는다
           locationOpen && place.visitState !== 'WAITING' && <span>마지막 확인일 확인 중</span>
         )}
+        {locationOpen && <Link to="#pl-src">근거 보기 ↓</Link>}
       </p>
 
       <div className="pl-grid">
@@ -115,6 +118,7 @@ function Detail({ placeId }: { placeId: string }) {
               </article>
             ))}
           </section>
+          {locationOpen && <Nearby placeId={place.id} />}
         </div>
 
         <aside className="pl-side">
@@ -176,6 +180,7 @@ function Detail({ placeId }: { placeId: string }) {
               )}
             </MapBox>
           )}
+          {locationOpen && <Evidence place={place} />}
         </aside>
       </div>
     </div>

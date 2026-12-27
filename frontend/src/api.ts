@@ -133,7 +133,13 @@ export type PlaceDetail = {
     checked: boolean;
     notice: string | null;
     scenes: string[];
+    sources: { type: string; publishedOn: string | null; url: string }[];
   }[];
+};
+
+// GET /api/places/{id}/nearby. 30km 안에서 가까운 순서로 3곳까지다. 위치를 공개하지 않는 장소면 비어 있다
+export type NearbyList = {
+  items: { id: number; name: string; visitState: VisitState; access: Access; distanceMeters: number }[];
 };
 
 // GET /api/map/pins. 장소마다 하나이고, 위치를 공개하지 않는 장소는 없다. 작품은 5편까지다
