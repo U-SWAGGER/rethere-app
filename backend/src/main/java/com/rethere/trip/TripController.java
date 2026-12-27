@@ -42,13 +42,16 @@ class TripController {
     private final TripAccess access;
     private final TripLock lock;
     private final TripPlaces places;
+    private final TripCreator creator;
 
-    TripController(JdbcClient jdbc, CurrentUser currentUser, TripAccess access, TripLock lock, TripPlaces places) {
+    TripController(JdbcClient jdbc, CurrentUser currentUser, TripAccess access, TripLock lock, TripPlaces places,
+            TripCreator creator) {
         this.jdbc = jdbc;
         this.currentUser = currentUser;
         this.access = access;
         this.lock = lock;
         this.places = places;
+        this.creator = creator;
     }
 
     /** 날짜는 "2027-01-14" 모양이다. 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지, placeCount는 담은 촬영지의 수다. */
@@ -93,14 +96,7 @@ class TripController {
     Trip create(@RequestBody TripInput request) {
         String title = cleanTitle(request.title());
         int days = countDays(request.startDate(), request.endDate());
-        // 여행과 만든 사람을 한 번에 넣는다. 하나만 남는 일이 없다
-        int id = jdbc.sql("""
-                WITH created AS (INSERT INTO trips (title, start_date, days) VALUES (?, ?, ?) RETURNING id)
-                INSERT INTO trip_members (trip_id, user_id, role, status, joined_at, record_key)
-                SELECT id, ?, 'OWNER', 'JOINED', now(), gen_random_uuid() FROM created RETURNING trip_id
-                """).params(title, request.startDate(), days, currentUser.get().getId())
-                .query(Integer.class).single();
-        return find(id);
+        return find(creator.create(title, request.startDate(), days, null));
     }
 
     /** 일행도 고칠 수 있다. 여행이 짧아지면 남는 날에 담은 것은 지우지 않고 "날짜를 안 정한 것"으로 옮긴다. */
@@ -165,7 +161,7 @@ class TripController {
         return title;
     }
 
-    private static int countDays(LocalDate start, LocalDate end) {
+    static int countDays(LocalDate start, LocalDate end) {
         // 해를 잘못 적은 것을 막는다. DB가 담지 못하는 날짜도 여기서 걸린다
         if (start == null || start.getYear() < 1900 || start.getYear() > 2100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "가는 날이 없거나 쓸 수 없는 날짜다");
