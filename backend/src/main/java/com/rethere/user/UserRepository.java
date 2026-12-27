@@ -41,4 +41,15 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     @Query(nativeQuery = true, value = "INSERT INTO user_consents (user_id, item, agreed_at)"
             + " VALUES (:id, 'AGE_14', :now), (:id, 'TERMS', :now), (:id, 'PRIVACY', :now)")
     void saveConsents(Integer id, Instant now);
+
+    @Query(nativeQuery = true, value = "SELECT EXISTS (SELECT 1 FROM user_consents"
+            + " WHERE user_id = :id AND item = 'NAVER_MAP')")
+    boolean hasMapConsent(Integer id);
+
+    /** 이미 동의했으면 처음 동의한 때를 그대로 둔다. */
+    @Transactional
+    @Modifying
+    @Query(nativeQuery = true, value = "INSERT INTO user_consents (user_id, item, agreed_at)"
+            + " VALUES (:id, 'NAVER_MAP', :now) ON CONFLICT DO NOTHING")
+    void saveMapConsent(Integer id, Instant now);
 }

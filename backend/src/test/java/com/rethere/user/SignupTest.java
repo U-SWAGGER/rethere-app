@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -107,6 +108,38 @@ class SignupTest {
     @Test
     void 가입을_끝내지_않으면_이름을_고칠_수_없다() throws Exception {
         rename(TestUsers.notJoined(jdbc), "새 이름").andExpect(status().isForbidden());
+    }
+
+    @Test
+    void 지도에_동의하면_내_계정에만_남고_다시_동의해도_처음_때가_남는다() throws Exception {
+        int me = TestUsers.member(jdbc);
+        int other = TestUsers.member(jdbc);
+        assertMapConsent(me, false);
+
+        agreeToMap(me).andExpect(status().isNoContent());
+        jdbc.update("UPDATE user_consents SET agreed_at = TIMESTAMPTZ '2026-01-02 00:00Z' WHERE user_id = ?", me);
+        agreeToMap(me).andExpect(status().isNoContent());
+
+        assertMapConsent(me, true);
+        assertMapConsent(other, false);
+        assertThat(jdbc.queryForList("SELECT item FROM user_consents WHERE user_id = ?"
+                + " AND agreed_at = TIMESTAMPTZ '2026-01-02 00:00Z'", String.class, me)).containsExactly("NAVER_MAP");
+    }
+
+    @Test
+    void 가입한_사람만_지도_동의를_계정에_남긴다() throws Exception {
+        mvc.perform(put("/api/me/map-consent").with(csrf())).andExpect(status().isUnauthorized());
+        int id = TestUsers.notJoined(jdbc);
+        agreeToMap(id).andExpect(status().isForbidden());
+        assertMapConsent(id, false);
+    }
+
+    private ResultActions agreeToMap(int id) throws Exception {
+        return mvc.perform(put("/api/me/map-consent").with(TestUsers.login(id)).with(csrf()));
+    }
+
+    private void assertMapConsent(int id, boolean expected) throws Exception {
+        mvc.perform(get("/api/me").with(TestUsers.login(id))).andExpect(jsonPath("$.mapConsent").value(expected));
     }
 
     private ResultActions rename(int id, String nickname) throws Exception {

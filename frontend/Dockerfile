@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# 화면 파일에 들어가 누구나 볼 수 있는 값이다. 비밀값을 이렇게 넣지 않는다
+ARG VITE_NAVER_MAP_CLIENT_ID=
 RUN npm run build
 
 FROM caddy:2-alpine

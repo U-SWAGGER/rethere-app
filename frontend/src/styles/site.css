@@ -360,3 +360,38 @@ body { margin: 0; background: #efe9df; }
 .pl-nav > div { margin-top:8px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
 .pl-nav a { min-height:44px; padding:0 8px; border:1px solid #b9b2a8; border-radius:5px; font-size:14px; text-decoration:none; display:flex; align-items:center; justify-content:center; }
 .pl-nav a:hover { border-color:var(--red); }
+
+/* 지도. 같은 커밋에서 지도에 필요한 줄을 옮겼다. 목록(.mlist)은 #15에서 옮긴다. 핀은 그림이 네이버 지도로 바뀌어 새로 만들었다 */
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.mp { position:relative; width:100%; height:100%; overflow:hidden; background:#e7e8e2; }
+.mp-in { width:100%; height:100%; }
+.mp-say { position:absolute !important; z-index:5; top:14px !important; left:50%; transform:translateX(-50%); padding:6px 14px !important; border:1px solid var(--line); border-radius:5px; background:var(--sheet); font-size:14px; white-space:nowrap; display:flex; align-items:center; gap:10px; }
+.mpw { background:var(--linen); display:flex; align-items:center; justify-content:center; }
+.mpg { max-width:400px; padding:26px 20px; text-align:center; }
+.mpg > strong { display:block; font-size:17px; font-weight:650; line-height:1.45; }
+.rs .mpg > p { text-wrap:balance; margin-top:8px; color:var(--ink-2); font-size:14px; line-height:1.6; }
+.rs .mpg .btn { font-size:14px; font-weight:650; }
+.mpg > div { margin-top:16px; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.zm { position:absolute; z-index:5; top:12px; right:12px; overflow:hidden; border:1px solid var(--line); background:var(--sheet); border-radius:5px; }
+.zm button { width:44px; height:44px; padding:0; border:0; background:transparent; font-size:22px; line-height:1; display:flex; align-items:center; justify-content:center; }
+.zm button + button { border-top:1px solid var(--line); }
+.mapv { height:calc(100vh - 73px); height:calc(100dvh - 73px); min-height:420px; }
+.pin { position:absolute; width:40px; height:40px; padding:0; border:0; background:transparent; transform:translate(-50%,-50%); display:flex; align-items:center; justify-content:center; }
+.pin::before { content:''; width:18px; height:18px; border:3px solid #fff; border-radius:50%; background:var(--red); box-shadow:0 2px 6px rgba(0,0,0,.35); }
+.pin > span { display:none; }
+.pin[aria-pressed='true']::before { width:24px; height:24px; background:var(--ink); }
+.pin[aria-pressed='true'] > span { position:absolute; bottom:38px; left:50%; transform:translateX(-50%); height:30px; padding:0 11px; background:var(--ink); color:#fff; font-size:13px; font-weight:700; white-space:nowrap; display:flex; align-items:center; }
+/* 아래에 네이버 로고와 저작권 표시가 보이게 띄운다 */
+.msel { position:absolute; z-index:6; left:18px; bottom:38px; width:min(420px,calc(100% - 36px)); padding:14px 16px 16px; border:1px solid var(--line); background:var(--sheet); box-shadow:var(--shadow); border-radius:6px; }
+.msel-t { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.msel-t .ib { flex:none; margin:-8px -8px 0 0; font-size:24px; }
+.rs .msel .sub { font-size:15px; }
+.rs .msel .pl-stat { margin-top:4px; font-size:14px; }
+.msel-w { display:flex; flex-wrap:wrap; gap:0 14px; }
+.msel-w a { min-height:36px; font-size:15px; display:flex; align-items:center; }
+.msel .btn { width:100%; margin-top:10px; }
+@container rs (max-width:600px) {
+  .msel { left:10px; right:10px; width:auto; }
+  /* 모바일의 머리말은 64px이다 */
+  .mapv { height:calc(100vh - 64px); height:calc(100dvh - 64px); }
+}

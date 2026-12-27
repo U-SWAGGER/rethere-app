@@ -1,9 +1,11 @@
 package com.rethere.user;
 
+import java.time.Instant;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,15 +21,26 @@ class MeController {
         this.users = users;
     }
 
-    /** nickname은 가입을 끝내기 전에 null이다. providers는 연결한 로그인 회사(KAKAO, GOOGLE, NAVER)다. */
-    record Me(Integer id, String nickname, boolean joined, boolean admin, List<String> providers) {
+    /**
+     * nickname은 가입을 끝내기 전에 null이다. providers는 연결한 로그인 회사(KAKAO, GOOGLE, NAVER)다.
+     * mapConsent는 네이버 지도에 동의한 적이 있는가다.
+     */
+    record Me(Integer id, String nickname, boolean joined, boolean admin, List<String> providers,
+            boolean mapConsent) {
     }
 
     @GetMapping("/api/me")
     Me me() {
         User user = currentUser.get();
         return new Me(user.getId(), user.getNickname(), user.isJoined(), user.isAdmin(),
-                users.findProviders(user.getId()));
+                users.findProviders(user.getId()), users.hasMapConsent(user.getId()));
+    }
+
+    /** 네이버 지도를 쓰면 이용 정보가 네이버에 전달된다는 데 동의한다. */
+    @PutMapping("/api/me/map-consent")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void agreeToMap() {
+        users.saveMapConsent(currentUser.get().getId(), Instant.now());
     }
 
     record Rename(String nickname) {
