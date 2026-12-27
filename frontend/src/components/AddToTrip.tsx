@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api, ApiError } from '../api';
-import type { PlaceDetail, Trip } from '../api';
+import type { PlaceDetail, Trip, Warning } from '../api';
 import { useAuth } from '../auth';
 import { countDays, dayOf, monthDay, period } from '../dates';
+import VisitWarning from './VisitWarning';
 
 const DAYS_MAX = 31;
 
@@ -41,6 +42,7 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [added, setAdded] = useState<{ trip: Trip; day: number | null }>();
+  const [asking, setAsking] = useState<{ trip: Trip; day: number | null; warnings: Warning[] }>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -70,9 +72,16 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
     }
   };
 
-  const add = async (trip: Trip) => {
+  // 쉬는 날이나 사유지, 통제면 서버가 담지 않고 422를 준다. 물어보고 confirmed를 붙여 다시 보낸다
+  const add = async (trip: Trip, confirmed = false) => {
     const day = days[trip.id] ? Number(days[trip.id]) : null;
-    await api(`/api/trips/${trip.id}/places`, 'POST', { placeId: place.id, day, memo: memo || null });
+    const body = { placeId: place.id, day, memo: memo || null, ...(confirmed && { confirmed }) };
+    try {
+      await api(`/api/trips/${trip.id}/places`, 'POST', body);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 422) return setAsking({ trip, day, warnings: e.warnings });
+      throw e;
+    }
     setTrips((list) => list?.map((t) => (t.id === trip.id ? { ...t, placeCount: t.placeCount + 1 } : t)));
     setAdded({ trip, day });
   };
@@ -96,134 +105,147 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
   };
 
   return (
-    <dialog ref={ref} className="dlg" aria-label="일정에 담기" onClose={onClose}>
-      <div
-        style={{
-          marginBottom: '12px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          gap: '12px',
-        }}
-      >
-        <div style={{ minWidth: '0' }}>
-          <h2 className="h2" style={{ fontSize: '23px' }}>
-            일정에 담기
-          </h2>
-          <p className="sub">{place.name}</p>
-        </div>
-        <button
-          type="button"
-          className="ib"
-          style={{ flex: 'none', margin: '-6px -8px 0 0' }}
-          onClick={() => ref.current?.close()}
-          aria-label="닫기"
+    <>
+      <dialog ref={ref} className="dlg" aria-label="일정에 담기" onClose={onClose}>
+        <div
+          style={{
+            marginBottom: '12px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: '12px',
+          }}
         >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+          <div style={{ minWidth: '0' }}>
+            <h2 className="h2" style={{ fontSize: '23px' }}>
+              일정에 담기
+            </h2>
+            <p className="sub">{place.name}</p>
+          </div>
+          <button
+            type="button"
+            className="ib"
+            style={{ flex: 'none', margin: '-6px -8px 0 0' }}
+            onClick={() => ref.current?.close()}
+            aria-label="닫기"
           >
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-      </div>
-      <label className="lab" htmlFor="at-memo">
-        메모 <span className="cap">선택</span>
-      </label>
-      <input
-        id="at-memo"
-        className="fld"
-        maxLength={60}
-        autoComplete="off"
-        value={memo}
-        onChange={(e) => setMemo(e.target.value)}
-        placeholder="예: 표 먼저 끊기"
-      />
-      <div role="status" style={{ marginTop: added ? '14px' : '0' }}>
-        {added && (
-          <p>
-            {added.trip.title} {added.day ? `${added.day}일에` : '일정에'} 담았어요.{' '}
-            <Link to={`/trips/${added.trip.id}`} style={{ textDecoration: 'underline' }}>
-              여행 보기
-            </Link>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <label className="lab" htmlFor="at-memo">
+          메모 <span className="cap">선택</span>
+        </label>
+        <input
+          id="at-memo"
+          className="fld"
+          maxLength={60}
+          autoComplete="off"
+          value={memo}
+          onChange={(e) => setMemo(e.target.value)}
+          placeholder="예: 표 먼저 끊기"
+        />
+        <div role="status" style={{ marginTop: added ? '14px' : '0' }}>
+          {added && (
+            <p>
+              {added.trip.title} {added.day ? `${added.day}일에` : '일정에'} 담았어요.{' '}
+              <Link to={`/trips/${added.trip.id}`} style={{ textDecoration: 'underline' }}>
+                여행 보기
+              </Link>
+            </p>
+          )}
+        </div>
+        {error && (
+          <p role="alert" className="bad" style={{ marginTop: '14px' }}>
+            {error}
           </p>
         )}
-      </div>
-      {error && (
-        <p role="alert" className="bad" style={{ marginTop: '14px' }}>
-          {error}
-        </p>
-      )}
-      <div className="atl">
-        {trips?.map((t) => (
-          <div key={t.id} className="lrow" style={{ flexWrap: 'wrap' }}>
-            <span style={{ flex: '1 1 150px', minWidth: '0', overflowWrap: 'anywhere' }}>
-              <strong style={{ display: 'block', fontWeight: '700' }}>{t.title}</strong>
-              <span className="cap">
-                {period(t.startDate, t.endDate)}, {t.placeCount}곳
+        <div className="atl">
+          {trips?.map((t) => (
+            <div key={t.id} className="lrow" style={{ flexWrap: 'wrap' }}>
+              <span style={{ flex: '1 1 150px', minWidth: '0', overflowWrap: 'anywhere' }}>
+                <strong style={{ display: 'block', fontWeight: '700' }}>{t.title}</strong>
+                <span className="cap">
+                  {period(t.startDate, t.endDate)}, {t.placeCount}곳
+                </span>
               </span>
-            </span>
-            <select
-              className="sel"
-              aria-label={`${t.title}, 담을 날`}
-              value={days[t.id] ?? ''}
-              onChange={(e) => setDays({ ...days, [t.id]: e.target.value })}
-            >
-              <option value="">날짜는 나중에</option>
-              {Array.from({ length: countDays(t.startDate, t.endDate) }, (_, i) => (
-                <option key={i} value={i + 1}>
-                  {i + 1}일, {monthDay(dayOf(t.startDate, i + 1))}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              className="btn sec2"
-              aria-label={`${t.title}에 담기`}
-              aria-disabled={busy}
-              onClick={() => run(() => add(t))}
-            >
-              담기
-            </button>
-          </div>
-        ))}
-      </div>
-      <form onSubmit={create} noValidate style={{ marginTop: '18px', display: 'grid', gap: '10px' }}>
-        <strong style={{ fontWeight: '700' }}>새 여행을 만들어 담기</strong>
-        <input
-          className="fld"
-          aria-label="새 여행 이름"
-          placeholder="새 여행 이름"
-          maxLength={20}
-          autoComplete="off"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <div className="xop">
-          <div>
-            <label className="lab" htmlFor="at-start">
-              가는 날
-            </label>
-            <input id="at-start" type="date" className="fld" value={start} onChange={(e) => setStart(e.target.value)} />
-          </div>
-          <div>
-            <label className="lab" htmlFor="at-end">
-              오는 날 <span className="cap">선택</span>
-            </label>
-            <input id="at-end" type="date" className="fld" value={end} onChange={(e) => setEnd(e.target.value)} />
-          </div>
+              <select
+                className="sel"
+                aria-label={`${t.title}, 담을 날`}
+                value={days[t.id] ?? ''}
+                onChange={(e) => setDays({ ...days, [t.id]: e.target.value })}
+              >
+                <option value="">날짜는 나중에</option>
+                {Array.from({ length: countDays(t.startDate, t.endDate) }, (_, i) => (
+                  <option key={i} value={i + 1}>
+                    {i + 1}일, {monthDay(dayOf(t.startDate, i + 1))}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="btn sec2"
+                aria-label={`${t.title}에 담기`}
+                aria-disabled={busy}
+                onClick={() => run(() => add(t))}
+              >
+                담기
+              </button>
+            </div>
+          ))}
         </div>
-        <button className="btn pri" type="submit" aria-disabled={busy}>
-          만들고 담기
-        </button>
-      </form>
-    </dialog>
+        <form onSubmit={create} noValidate style={{ marginTop: '18px', display: 'grid', gap: '10px' }}>
+          <strong style={{ fontWeight: '700' }}>새 여행을 만들어 담기</strong>
+          <input
+            className="fld"
+            aria-label="새 여행 이름"
+            placeholder="새 여행 이름"
+            maxLength={20}
+            autoComplete="off"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <div className="xop">
+            <div>
+              <label className="lab" htmlFor="at-start">
+                가는 날
+              </label>
+              <input id="at-start" type="date" className="fld" value={start} onChange={(e) => setStart(e.target.value)} />
+            </div>
+            <div>
+              <label className="lab" htmlFor="at-end">
+                오는 날 <span className="cap">선택</span>
+              </label>
+              <input id="at-end" type="date" className="fld" value={end} onChange={(e) => setEnd(e.target.value)} />
+            </div>
+          </div>
+          <button className="btn pri" type="submit" aria-disabled={busy}>
+            만들고 담기
+          </button>
+        </form>
+      </dialog>
+      {asking && (
+        <VisitWarning
+          name={place.name}
+          warnings={asking.warnings}
+          date={asking.day === null ? null : dayOf(asking.trip.startDate, asking.day)}
+          closedDays={place.closedDays}
+          access={place.status.access}
+          onGo={() => run(() => add(asking.trip, true))}
+          onClose={() => setAsking(undefined)}
+        />
+      )}
+    </>
   );
 }

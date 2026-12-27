@@ -29,5 +29,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      # 라이브러리를 받는 단계를 먼저 만들어 GitHub에 저장한다. 실행할 때마다 새로 받으면 저장소가 막는다 (#102).
+      # smoke.sh는 같은 빌더에 남은 층을 다시 쓴다. load가 없으면 캐시에 있다는 것만 확인하고 층을 내려받지 않아서,
+      # smoke.sh가 처음부터 다시 만든다. PC에서는 이 두 단계 없이 돌린다
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: backend
+          target: build
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
       # 비밀번호나 .env가 필요 없다. 컨테이너와 볼륨은 끝나면 스스로 지운다
       - run: bash infra/smoke.sh

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { TripPlace } from '../api';
+import type { SharedPlace, TripPlace } from '../api';
 import { hasSpot } from '../route';
 import type { Spot } from '../route';
 import MapBox from './MapBox';
 import type { OpenMap } from './MapBox';
 
-type Stop = Spot & { id: number; name: string };
+type Stop = Spot & { name: string };
 
 // 하루의 촬영지를 순서대로 직선으로 잇는다
-export default function TripRoute({ places, days }: { places: TripPlace[]; days: number[] }) {
+export default function TripRoute({ places, days }: { places: (TripPlace | SharedPlace)[]; days: number[] }) {
   // 장소가 있는 첫날부터 보여준다. 날짜를 안 정한 것만 있으면 첫날이다
   const [day, setDay] = useState(() => places.find((p) => p.day !== null && hasSpot(p))?.day ?? 1);
   const today = places.filter((p) => p.day === day);
@@ -48,7 +48,7 @@ export default function TripRoute({ places, days }: { places: TripPlace[]; days:
 
 function Line({ open: { map, maps }, stops }: { open: OpenMap; stops: Stop[] }) {
   // 메모만 바뀌었을 때 지도가 다시 움직이지 않게, 그릴 것이 달라졌을 때만 다시 그린다
-  const key = JSON.stringify(stops.map((s) => [s.id, s.name, s.latitude, s.longitude]));
+  const key = JSON.stringify(stops.map((s) => [s.name, s.latitude, s.longitude]));
   useEffect(() => {
     const at = stops.map((s) => new maps.LatLng(s.latitude, s.longitude));
     const line = new maps.Polyline({
