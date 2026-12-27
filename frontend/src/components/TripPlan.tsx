@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { api, ApiError } from '../api';
 import type { TripDetail, TripPlace } from '../api';
@@ -14,21 +14,32 @@ type Kind = keyof typeof KIND;
 const NAME_MAX = 30;
 const MEMO_MAX = 60;
 
-// 여행 화면의 "일정". 날짜별로 보고, 촬영지가 아닌 것을 더한다. 고치기와 순서 바꾸기는 #26에서 더한다
+// 여행 화면의 "일정". 날짜별로 보고, 촬영지가 아닌 것을 더하고, 고치고, 순서를 바꾼다.
+// 날짜를 안 정한 곳에서 나만의 목록을 불러오는 것은 #39가 끝난 뒤에 더한다
 export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: () => Promise<void> }) {
   const { openLogin } = useAuth();
-  const [adding, setAdding] = useState<number>();
+  // 열린 칸을 연 단추의 id. add-{며칠째}나 edit-{담은 것의 번호}다. 한 번에 하나만 연다
+  const [open, setOpen] = useState<string>();
   const [error, setError] = useState('');
   const [said, setSaid] = useState('');
   const busy = useRef(false);
-  const closed = useRef<number>(undefined);
+  const alert = useRef<HTMLParagraphElement>(null);
+  const focusNext = useRef<string[]>([]);
 
-  // 적는 칸이 닫히면 키보드의 위치를 그날의 단추로 돌려놓는다
+  // 칸이 닫히거나 순서가 바뀌면 키보드의 위치를 누르던 단추로 돌려놓는다. 없거나 못 누르면 그다음 것이다
   useEffect(() => {
-    if (adding !== undefined || closed.current === undefined) return;
-    document.getElementById(`add-${closed.current}`)?.focus();
-    closed.current = undefined;
-  }, [adding]);
+    if (!focusNext.current.length) return;
+    focusNext.current
+      .map((id) => document.getElementById(id) as HTMLButtonElement | null)
+      .find((button) => button && !button.disabled)
+      ?.focus();
+    focusNext.current = [];
+  }, [open, trip]);
+
+  // 긴 일정의 아래쪽에서 눌러도 오류가 보이게 한다
+  useEffect(() => {
+    if (error) alert.current?.scrollIntoView({ block: 'center' });
+  }, [error]);
 
   const days = Array.from({ length: countDays(trip.startDate, trip.endDate) }, (_, i) => i + 1);
   const undated = trip.places.filter((p) => p.day === null);
@@ -48,7 +59,7 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
       const status = e instanceof ApiError ? e.status : 0;
       if (status === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
       else if (status === 400) setError('쓸 수 없는 글이나 날짜예요. 다시 확인해 주세요.');
-      else if (status === 404) setError('그사이 지워졌거나 볼 수 없는 여행이에요.');
+      else if (status === 404) setError('일행이 먼저 뺐거나 볼 수 없는 여행이에요. 새로고침해 주세요.');
       else setError('저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.');
       return false;
     } finally {
@@ -65,15 +76,50 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
         });
     }, '일정에서 뺐어요.');
 
-  const close = () => {
-    closed.current = adding;
-    setAdding(undefined);
+  const close = (item?: TripPlace) => {
+    focusNext.current = [open!, `add-${item?.day ?? 1}`];
+    setOpen(undefined);
+  };
+
+  const patch = (item: TripPlace, body: object, done: string) =>
+    run(() => api(`/api/trips/${trip.id}/places/${item.id}`, 'PATCH', body), done);
+
+  // 바꾼 칸만 보낸다. 그사이 일행이 다른 칸을 고쳤으면 그것은 남는다
+  const edit = async (item: TripPlace, fields: Fields) => {
+    const changed = Object.entries(fields).filter(([key, value]) => value !== item[key as keyof Fields]);
+    if (!changed.length || (await patch(item, Object.fromEntries(changed), '일정을 고쳤어요.'))) close(item);
+  };
+
+  const move = async (item: TripPlace, order: number, up: boolean) => {
+    const buttons = [`up-${item.id}`, `down-${item.id}`];
+    focusNext.current = up ? buttons : buttons.reverse();
+    if (!(await patch(item, { order }, `${nameOf(item)}, ${order}번째로 옮겼어요.`))) focusNext.current = [];
   };
 
   const list = (items: TripPlace[]) => (
     <ol className="pl">
       {items.map((p, i) => (
-        <Row key={p.id} item={p} next={items[i + 1]} onDrop={() => drop([p])} />
+        <Row
+          key={p.id}
+          item={p}
+          next={items[i + 1]}
+          onDrop={() => drop([p])}
+          onEdit={() => (open === `edit-${p.id}` ? close(p) : setOpen(`edit-${p.id}`))}
+          onUp={i > 0 ? () => move(p, i, true) : undefined}
+          onDown={i < items.length - 1 ? () => move(p, i + 2, false) : undefined}
+        >
+          {open === `edit-${p.id}` && (
+            <ItemForm
+              item={p}
+              trip={trip}
+              onSave={(fields) => edit(p, fields)}
+              onClose={() => close(p)}
+              onDrop={async () => {
+                if (await drop([p])) close(p);
+              }}
+            />
+          )}
+        </Row>
       ))}
     </ol>
   );
@@ -96,11 +142,12 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
           </div>
         )}
         {error && (
-          <p role="alert" className="bad" style={{ marginBottom: '20px' }}>
+          <p ref={alert} role="alert" className="bad" style={{ marginBottom: '20px' }}>
             {error}
           </p>
         )}
-        <p role="status" className="sub" style={said ? { marginBottom: '20px' } : undefined}>
+        {/* 줄이 생기면 단추가 밀려 잘못 누른다. 바뀐 일정이 바로 보이므로 화면 읽기 프로그램에만 알린다 */}
+        <p role="status" className="sr">
           {said}
         </p>
         {days.map((day) => {
@@ -123,9 +170,10 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
                   아직 비어 있어요.
                 </p>
               )}
-              {adding === day ? (
-                <AddForm
-                  onClose={close}
+              {open === `add-${day}` ? (
+                <ItemForm
+                  trip={trip}
+                  onClose={() => close()}
                   onSave={async (body) => {
                     if (await run(() => api(`/api/trips/${trip.id}/places`, 'POST', { ...body, day }), '일정에 더했어요.'))
                       close();
@@ -137,7 +185,7 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
                   id={`add-${day}`}
                   className="btn sec2"
                   style={{ marginTop: '14px' }}
-                  onClick={() => setAdding(day)}
+                  onClick={() => setOpen(`add-${day}`)}
                 >
                   <svg
                     width="18"
@@ -175,7 +223,25 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
   );
 }
 
-function Row({ item, next, onDrop }: { item: TripPlace; next?: TripPlace; onDrop: () => void }) {
+const nameOf = (item: TripPlace) => (item.hidden ? '볼 수 없는 장소' : item.name!);
+
+function Row({
+  item,
+  next,
+  onDrop,
+  onEdit,
+  onUp,
+  onDown,
+  children,
+}: {
+  item: TripPlace;
+  next?: TripPlace;
+  onDrop: () => void;
+  onEdit: () => void;
+  onUp?: () => void;
+  onDown?: () => void;
+  children: ReactNode;
+}) {
   const gap = item.day !== null && next && hasSpot(item) && hasSpot(next) ? distanceKm(item, next) : 0;
   return (
     <li data-s={item.visitState === 'GONE' ? 'gone' : undefined}>
@@ -206,12 +272,33 @@ function Row({ item, next, onDrop }: { item: TripPlace; next?: TripPlace; onDrop
             )}
             {item.memo && <p style={{ marginTop: '4px', fontSize: '15px' }}>{item.memo}</p>}
           </div>
-          {item.hidden && (
-            <button type="button" className="txt" style={{ flex: 'none' }} onClick={onDrop}>
-              일정에서 빼기
-            </button>
-          )}
+          <div className="pla">
+            <MoveButton id={`up-${item.id}`} label={`${nameOf(item)}, 위로`} path="M12 19V5M6 11l6-6 6 6" onClick={onUp} />
+            <MoveButton
+              id={`down-${item.id}`}
+              label={`${nameOf(item)}, 아래로`}
+              path="M12 5v14M6 13l6 6 6-6"
+              onClick={onDown}
+            />
+            {item.hidden ? (
+              <button type="button" className="txt" onClick={onDrop}>
+                일정에서 빼기
+              </button>
+            ) : (
+              <button
+                type="button"
+                id={`edit-${item.id}`}
+                className="txt"
+                aria-label={`${nameOf(item)} 고치기`}
+                aria-expanded={!!children}
+                onClick={onEdit}
+              >
+                고치기
+              </button>
+            )}
+          </div>
         </div>
+        {children && <div style={{ paddingBottom: '18px' }}>{children}</div>}
         {gap >= 0.05 && (
           <p className="cap plgap">
             {next!.name}까지 직선거리 {gap.toFixed(1)}km
@@ -222,42 +309,104 @@ function Row({ item, next, onDrop }: { item: TripPlace; next?: TripPlace; onDrop
   );
 }
 
-type NewItem = { name: string; kind: Kind; time: string | null; memo: string | null };
+// 끌어서 옮기는 방법은 디자인이 정해지면 더한다. 이 단추는 키보드로도 누를 수 있다
+function MoveButton({ id, label, path, onClick }: { id: string; label: string; path: string; onClick?: () => void }) {
+  return (
+    <button type="button" id={id} className="ib" aria-label={label} disabled={!onClick} onClick={onClick}>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d={path} />
+      </svg>
+    </button>
+  );
+}
 
-// 숙소나 식사처럼 촬영지가 아닌 것을 적는 칸
-function AddForm({ onSave, onClose }: { onSave: (item: NewItem) => Promise<void>; onClose: () => void }) {
-  const [name, setName] = useState('');
-  const [kind, setKind] = useState<Kind>();
-  const [time, setTime] = useState('');
-  const [memo, setMemo] = useState('');
+type Fields = { name?: string; kind?: Kind; day?: number | null; time: string | null; memo: string | null };
+
+// 담은 것을 적거나 고치는 칸. item이 없으면 촬영지가 아닌 것을 새로 적는다. 촬영지의 이름과 종류는 고치지 않는다
+function ItemForm({
+  item,
+  trip,
+  onSave,
+  onClose,
+  onDrop,
+}: {
+  item?: TripPlace;
+  trip: TripDetail;
+  onSave: (fields: Fields) => void;
+  onClose: () => void;
+  onDrop?: () => void;
+}) {
+  const isPlace = item?.kind === 'PLACE';
+  const [name, setName] = useState(item?.name ?? '');
+  const [kind, setKind] = useState(isPlace ? undefined : (item?.kind as Kind | undefined));
+  const [day, setDay] = useState(item?.day ?? null);
+  const [time, setTime] = useState(item?.time ?? '');
+  const [memo, setMemo] = useState(item?.memo ?? '');
   const [error, setError] = useState('');
 
-  const save = (e: FormEvent) => {
+  const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!name.trim()) return setError('할 일이나 장소를 적어 주세요.');
-    if (!kind) return setError('숙소, 식사, 기타 가운데 하나를 골라 주세요.');
+    if (!isPlace && !name.trim()) return setError('할 일이나 장소를 적어 주세요.');
+    if (!isPlace && !kind) return setError('숙소, 식사, 기타 가운데 하나를 골라 주세요.');
+    // 덜 적은 시간은 빈 값으로 읽힌다. 그대로 두면 적어 둔 시간이 말없이 지워진다
+    if (e.currentTarget.querySelector<HTMLInputElement>('#pat')!.validity.badInput)
+      return setError('시간을 끝까지 적거나 모두 지워 주세요.');
     setError('');
-    void onSave({ name, kind, time: time || null, memo: memo || null });
+    onSave({ ...(!isPlace && { name, kind }), ...(item && { day }), time: time || null, memo: memo || null });
   };
 
   return (
     <form className="box paf" onSubmit={save} noValidate>
-      <div className="paf1">
-        <div>
-          <label className="lab" htmlFor="pan">
-            할 일이나 장소
-          </label>
-          <input
-            id="pan"
-            className="fld"
-            maxLength={NAME_MAX}
-            autoComplete="off"
-            autoFocus
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="예: 점심"
-          />
-        </div>
+      <div className={isPlace ? 'paf1 paf2' : 'paf1'}>
+        {!isPlace && (
+          <div>
+            <label className="lab" htmlFor="pan">
+              할 일이나 장소
+            </label>
+            <input
+              id="pan"
+              className="fld"
+              maxLength={NAME_MAX}
+              autoComplete="off"
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="예: 점심"
+            />
+          </div>
+        )}
+        {item && (
+          <div style={isPlace ? undefined : { gridRow: '2' }}>
+            <label className="lab" htmlFor="pad">
+              날짜
+            </label>
+            <select
+              id="pad"
+              className="sel"
+              style={{ width: '100%' }}
+              autoFocus={isPlace}
+              value={day ?? ''}
+              onChange={(e) => setDay(e.target.value ? Number(e.target.value) : null)}
+            >
+              {Array.from({ length: countDays(trip.startDate, trip.endDate) }, (_, i) => i + 1).map((d) => (
+                <option key={d} value={d}>
+                  {d}일, {monthDay(dayOf(trip.startDate, d))}
+                </option>
+              ))}
+              <option value="">안 정함</option>
+            </select>
+          </div>
+        )}
         <div>
           <label className="lab" htmlFor="pat">
             시간 <span className="cap">선택</span>
@@ -265,18 +414,20 @@ function AddForm({ onSave, onClose }: { onSave: (item: NewItem) => Promise<void>
           <input id="pat" type="time" className="fld" value={time} onChange={(e) => setTime(e.target.value)} />
         </div>
       </div>
-      <div role="group" aria-labelledby="pak">
-        <span className="lab" id="pak">
-          종류
-        </span>
-        <div className="chips">
-          {(Object.keys(KIND) as Kind[]).map((k) => (
-            <button key={k} type="button" className="chip" aria-pressed={k === kind} onClick={() => setKind(k)}>
-              {KIND[k]}
-            </button>
-          ))}
+      {!isPlace && (
+        <div role="group" aria-labelledby="pak">
+          <span className="lab" id="pak">
+            종류
+          </span>
+          <div className="chips">
+            {(Object.keys(KIND) as Kind[]).map((k) => (
+              <button key={k} type="button" className="chip" aria-pressed={k === kind} onClick={() => setKind(k)}>
+                {KIND[k]}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       <div>
         <label className="lab" htmlFor="pam">
           메모 <span className="cap">선택</span>
@@ -298,11 +449,16 @@ function AddForm({ onSave, onClose }: { onSave: (item: NewItem) => Promise<void>
       )}
       <div style={{ display: 'flex', gap: '8px' }}>
         <button className="btn sec2" type="submit">
-          추가
+          {item ? '저장' : '추가'}
         </button>
         <button className="txt" type="button" style={{ padding: '0 14px' }} onClick={onClose}>
           닫기
         </button>
+        {onDrop && (
+          <button className="txt" type="button" style={{ marginLeft: 'auto' }} onClick={onDrop}>
+            일정에서 빼기
+          </button>
+        )}
       </div>
     </form>
   );

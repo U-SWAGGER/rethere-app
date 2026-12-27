@@ -166,21 +166,108 @@ class TripPlaceTest {
     }
 
     @Test
-    void 참여한_일행만_담고_뺀다() throws Exception {
+    void 순서를_바꾸면_그날_안에서만_바뀌고_그대로_남는다() throws Exception {
+        int a = meal("가", "1");
+        int b = meal("나", "1");
+        int c = meal("다", "1");
+        meal("라", "2");
+
+        edit(c, "{\"order\":1}").andExpect(status().isOk());
+        order("다", "가", "나", "라");
+        edit(c, "{\"order\":2}").andExpect(status().isOk());
+        order("가", "다", "나", "라");
+        // 끝을 넘으면 맨 뒤다
+        edit(a, "{\"order\":2147483647}").andExpect(status().isOk());
+        order("다", "나", "가", "라");
+        // 앞의 것을 빼서 번호가 비어도 몇 번째인지로 센다
+        as(owner, delete("/api/trips/" + trip + "/places/" + c)).andExpect(status().isNoContent());
+        edit(a, "{\"order\":1}").andExpect(status().isOk());
+        order("가", "나", "라");
+        // 순서를 바꾼 뒤에 담은 것은 맨 뒤다
+        meal("마", "1");
+        order("가", "나", "마", "라");
+        edit(b, "{\"order\":3}").andExpect(status().isOk());
+        order("가", "마", "나", "라");
+    }
+
+    @Test
+    void 날짜를_어디로든_옮기고_옮긴_날의_맨_뒤나_고른_자리에_놓는다() throws Exception {
+        int a = idOf(add("{\"placeId\":%d}".formatted(place)));
+        meal("가", "3");
+        meal("나", "3");
+
+        edit(a, "{\"day\":3}").andExpect(status().isOk()).andExpect(jsonPath("$.date").value("2027-02-01"));
+        order("가", "나", "지어낸 장소");
+        // 같은 날짜를 다시 보내면 자리를 바꾸지 않는다
+        edit(a, "{\"order\":1}").andExpect(status().isOk());
+        edit(a, "{\"day\":3}").andExpect(status().isOk());
+        order("지어낸 장소", "가", "나");
+        edit(a, "{\"day\":null}").andExpect(status().isOk()).andExpect(jsonPath("$.date").value(nullValue()));
+        order("가", "나", "지어낸 장소");
+        edit(a, "{\"day\":3,\"order\":2}").andExpect(status().isOk());
+        order("가", "지어낸 장소", "나");
+    }
+
+    @Test
+    void 보낸_칸만_고치고_시간과_메모는_비울_수_있다() throws Exception {
+        int id = idOf(add("{\"name\":\"점심\",\"kind\":\"MEAL\",\"day\":2,\"time\":\"12:00\",\"memo\":\"지어낸 메모\"}"));
+
+        edit(id, "{\"time\":null}").andExpect(status().isOk()).andExpect(jsonPath("$.time").value(nullValue()))
+                .andExpect(jsonPath("$.memo").value("지어낸 메모")).andExpect(jsonPath("$.day").value(2));
+        edit(id, "{\"time\":\"18:30\",\"memo\":\" \",\"name\":\" 저녁 \",\"kind\":\"ETC\"}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.time").value("18:30")).andExpect(jsonPath("$.memo").value(nullValue()))
+                .andExpect(jsonPath("$.name").value("저녁")).andExpect(jsonPath("$.kind").value("ETC"));
+        edit(id, "{}").andExpect(status().isOk()).andExpect(jsonPath("$.time").value("18:30"))
+                .andExpect(jsonPath("$.name").value("저녁"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"day\":0}", "{\"day\":4}", "{\"day\":\"1\"}", "{\"time\":\"9:30\"}", "{\"memo\":1}",
+            "{\"order\":0}", "{\"order\":null}", "{\"order\":\"1\"}",
+            "{\"name\":\" \"}", "{\"name\":null}", "{\"kind\":null}", "{\"kind\":\"PLACE\"}"})
+    void 잘못된_값으로는_고치지_않는다(String body) throws Exception {
+        int id = meal("가", "1");
+        edit(id, body).andExpect(status().isBadRequest());
+        detail().andExpect(jsonPath("$.places[0].name").value("가")).andExpect(jsonPath("$.places[0].kind").value("MEAL"))
+                .andExpect(jsonPath("$.places[0].day").value(1));
+    }
+
+    @Test
+    void 촬영지는_이름과_종류를_고칠_수_없다() throws Exception {
+        int id = idOf(add("{\"placeId\":%d}".formatted(place)));
+        edit(id, "{\"name\":\"다른 이름\"}").andExpect(status().isBadRequest());
+        edit(id, "{\"kind\":\"MEAL\"}").andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void 볼_수_없게_된_곳을_옮겨도_이름과_위치를_알리지_않는다() throws Exception {
+        int id = idOf(add("{\"placeId\":%d,\"day\":1}".formatted(place)));
+        jdbc.update("UPDATE places SET visibility = '숨김' WHERE id = ?", place);
+        String body = edit(id, "{\"day\":2}").andExpect(status().isOk()).andExpect(jsonPath("$.hidden").value(true))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(body).doesNotContain("지어낸 장소", "1.5", "2.5", "\"placeId\":" + place);
+    }
+
+    @Test
+    void 참여한_일행만_담고_고치고_뺀다() throws Exception {
         String meal = "{\"name\":\"점심\",\"kind\":\"MEAL\"}";
         int id = idOf(add(meal));
         String url = "/api/trips/" + trip + "/places";
         as(friend, json(post(url), meal)).andExpect(status().isNotFound());
         as(friend, delete(url + "/" + id)).andExpect(status().isNotFound());
+        as(friend, json(patch(url + "/" + id), "{\"day\":1}")).andExpect(status().isNotFound());
 
-        // 다른 여행의 일행이어도 그 여행의 주소로 이 여행의 것을 뺄 수 없다
+        // 다른 여행의 일행이어도 그 여행의 주소로 이 여행의 것을 고치거나 뺄 수 없다
         int other = newTrip();
         join(other, friend, "OWNER", "JOINED");
         as(friend, delete("/api/trips/" + other + "/places/" + id)).andExpect(status().isNotFound());
-        detail().andExpect(jsonPath("$.places", hasSize(1)));
+        as(friend, json(patch("/api/trips/" + other + "/places/" + id), "{\"day\":1}")).andExpect(status().isNotFound());
+        detail().andExpect(jsonPath("$.places", hasSize(1))).andExpect(jsonPath("$.places[0].day").value(nullValue()));
 
         join(trip, friend, "MEMBER", "JOINED");
         as(friend, json(post(url), meal)).andExpect(status().isCreated());
+        as(friend, json(patch(url + "/" + id), "{\"day\":1}")).andExpect(status().isOk());
         as(friend, delete(url + "/" + id)).andExpect(status().isNoContent());
     }
 
@@ -195,6 +282,18 @@ class TripPlaceTest {
         detail().andExpect(jsonPath("$.places[*].name", contains("첫날", "처음", "이틀째", "사흘째")))
                 .andExpect(jsonPath("$.places[*].day", contains(1, null, null, null)))
                 .andExpect(jsonPath("$.places[0].date").value("2027-03-01"));
+    }
+
+    private int meal(String name, String day) throws Exception {
+        return idOf(add("{\"kind\":\"MEAL\",\"name\":\"%s\",\"day\":%s}".formatted(name, day)));
+    }
+
+    private ResultActions edit(int id, String body) throws Exception {
+        return as(owner, json(patch("/api/trips/" + trip + "/places/" + id), body));
+    }
+
+    private void order(String... names) throws Exception {
+        detail().andExpect(jsonPath("$.places[*].name", contains(names)));
     }
 
     private ResultActions add(String body) throws Exception {
