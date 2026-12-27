@@ -1,5 +1,5 @@
 // 네이버 지도를 불러온다. 이용자가 동의한 뒤에만 부른다. 부르는 순간 이용 정보가 네이버에 전달된다
-// 지도에서 받은 주소와 좌표를 저장하거나 서버로 보내지 않는다. 서버에는 보이는 범위만 보낸다
+// 지도에서 받은 주소와 좌표를 저장하거나 서버로 보내지 않는다
 
 // 쓰는 것만 적은 타입
 type LatLng = { lat(): number; lng(): number };
@@ -8,6 +8,7 @@ export type NaverMap = {
   getZoom(): number;
   setZoom(zoom: number, effect?: boolean): void;
   fitBounds(bounds: object, options?: object): void;
+  morph(center: LatLng, zoom: number): void;
   autoResize(): void;
   destroy(): void;
 };

@@ -1,6 +1,10 @@
 // API를 부른다. 성공이 아니면 상태 코드를 담은 ApiError를 던진다
 export class ApiError extends Error {
-  constructor(public status: number) {
+  constructor(
+    public status: number,
+    // 422일 때만 읽는다. 일정에 넣기 전에 물어볼 경고다
+    public warnings: Warning[] = [],
+  ) {
     super(`API ${status}`);
   }
 }
@@ -16,7 +20,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!res.ok) throw new ApiError(res.status);
+  if (!res.ok) throw new ApiError(res.status, res.status === 422 ? (await res.json()).warnings : []);
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
@@ -67,8 +71,32 @@ export type TripPlace = {
   latitude: number | null;
   longitude: number | null;
   memo: string | null;
+  // null이면 휴무일을 모른다. 촬영지가 아니거나 hidden이어도 null이다
+  closedDays: ClosedDays | null;
+  // 지금 날짜에 알릴 경고와, 보고 그대로 두기로 했는지
+  warnings: Warning[];
+  warningChecked: boolean;
 };
+// CLOSED는 매주 쉬는 요일과 날짜가 겹치는 것, RESTRICTED는 사유지나 통제다
+export type Warning = 'CLOSED' | 'RESTRICTED';
+export type ClosedDays = { days: string; checked: string };
 export type TripDetail = Trip & { places: TripPlace[] };
+
+// GET /api/shared/{키}. 로그인하지 않아도 본다. 숙소, 기타, 볼 수 없는 장소, 항목별 메모, 일행 이름은 오지 않는다
+export type SharedPlace = Pick<
+  TripPlace,
+  | 'day'
+  | 'date'
+  | 'time'
+  | 'placeId'
+  | 'name'
+  | 'visitState'
+  | 'access'
+  | 'latitude'
+  | 'longitude'
+  | 'closedDays'
+> & { kind: 'PLACE' | 'MEAL' };
+export type SharedTrip = Pick<Trip, 'title' | 'startDate' | 'endDate'> & { places: SharedPlace[] };
 
 // GET /api/trips/{id}/memos. 먼저 적은 것이 앞이다
 export type Memo = { id: number; content: string; checked: boolean; authorName: string };
@@ -143,7 +171,7 @@ export type PlaceDetail = {
   longitude: number | null;
   aliases: string[];
   status: { existence: string; access: Access; business: string; lastCheckedOn: string | null };
-  closedDays: { days: string; checked: string } | null;
+  closedDays: ClosedDays | null;
   works: {
     id: number;
     title: string;
@@ -161,18 +189,29 @@ export type NearbyList = {
   items: { id: number; name: string; visitState: VisitState; access: Access; distanceMeters: number }[];
 };
 
-// GET /api/map/pins. 장소마다 하나이고, 위치를 공개하지 않는 장소는 없다. 작품은 5편까지다
-export type MapPin = {
+// GET /api/places. 조건은 placeFilter.ts에 있다. 지도의 목록과 핀이 함께 쓴다
+export type PlaceList = {
+  items: PlaceItem[];
+  /** 상태를 고르기 전의 수 */
+  counts: { OPEN: number; WAITING: number; CLOSED: number };
+  regions: string[];
+  work: { id: number; title: string } | null;
+};
+/** 위치를 공개하지 않는 장소는 좌표가 null이다. works는 5편까지이고 workCount는 모두 센 수다 */
+export type PlaceItem = {
   placeId: number;
   name: string;
   address: string | null;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   visitState: VisitState;
   access: Access;
   lastCheckedOn: string | null;
   works: { id: number; title: string }[];
+  workCount: number;
 };
+/** 핀을 찍을 수 있는 장소 */
+export type MapPin = PlaceItem & { latitude: number; longitude: number };
 
 // GET /api/admin/places. 관리자만 본다. 숨긴 장소도 있다. locationVisibility가 EXACT일 때만 주소를 고친다
 export type AdminPlace = {

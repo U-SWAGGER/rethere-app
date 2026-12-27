@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
@@ -82,8 +83,8 @@ class ExpenseTest {
         int id = add("{\"name\":\"  점심 \",\"amount\":12000}");
 
         as(owner, get(url())).andExpect(status().isOk()).andExpect(content().json("""
-                {"total":12000,"items":[{"id":%d,"name":"점심","amount":12000,
-                 "payerId":null,"payerName":null,"spentOn":null,"memo":null}]}""".formatted(id),
+                {"revision":%d,"total":12000,"items":[{"id":%d,"name":"점심","amount":12000,
+                 "payerId":null,"payerName":null,"spentOn":null,"memo":null}]}""".formatted(revision(), id),
                 JsonCompareMode.STRICT));
         assertThat(row(id)).containsEntry("trip_id", trip).containsEntry("created_by", me)
                 .doesNotContainEntry("updated_at", null);
@@ -106,7 +107,38 @@ class ExpenseTest {
     @Test
     void 지출이_없으면_총액은_0이다() throws Exception {
         as(owner, get(url())).andExpect(status().isOk())
-                .andExpect(content().json("{\"total\":0,\"items\":[]}", JsonCompareMode.STRICT));
+                .andExpect(jsonPath("$.total").value(0)).andExpect(jsonPath("$.items").isEmpty());
+    }
+
+    @Test
+    void 버전이_정산과_같고_금액이나_낸_사람이_바뀌면_오른다() throws Exception {
+        int id = add(LUNCH);
+        int before = JsonPath.read(body(owner), "$.revision");
+        as(owner, get("/api/trips/" + trip + "/settlement")).andExpect(jsonPath("$.revision").value(before));
+
+        change(id, "{\"amount\":13000}").andExpect(status().isOk());
+
+        assertThat(JsonPath.<Integer>read(body(owner), "$.revision")).isEqualTo(before + 1);
+        as(owner, get("/api/trips/" + trip + "/settlement")).andExpect(jsonPath("$.revision").value(before + 1));
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 읽는_도중에_저장된_지출이_옛_버전과_함께_나오지_않는다() throws Exception {
+        try {
+            int before = JsonPath.read(body(owner), "$.revision");
+            // 지출 표를 잠가서, 버전을 읽은 뒤 목록을 읽는 곳에서 멈춘다. 그사이에 지출을 저장한다
+            during(transactions, jdbc, () -> {
+                jdbc.execute("LOCK TABLE expenses IN ACCESS EXCLUSIVE MODE");
+                jdbc.update("INSERT INTO expenses (trip_id, name, amount, created_by) VALUES (?, '점심', 100, ?)", trip, me);
+            }, () -> as(owner, get(url())).andExpect(jsonPath("$.revision").value(before))
+                    .andExpect(jsonPath("$.items").isEmpty()), () -> { });
+
+            as(owner, get(url())).andExpect(jsonPath("$.revision").value(before + 1))
+                    .andExpect(jsonPath("$.items.length()").value(1));
+        } finally {
+            clean();
+        }
     }
 
     @Test
@@ -208,7 +240,7 @@ class ExpenseTest {
 
         send(HttpMethod.PATCH, wrong + "/" + id, "{\"amount\":1}").andExpect(status().isNotFound());
         as(owner, delete(wrong + "/" + id)).andExpect(status().isNotFound());
-        as(owner, get(wrong)).andExpect(content().json("{\"total\":0,\"items\":[]}", JsonCompareMode.STRICT));
+        as(owner, get(wrong)).andExpect(jsonPath("$.total").value(0)).andExpect(jsonPath("$.items").isEmpty());
         assertThat(row(id)).containsEntry("amount", 12000);
     }
 
@@ -564,6 +596,10 @@ class ExpenseTest {
 
     private ResultActions as(int user, MockHttpServletRequestBuilder request) throws Exception {
         return mvc.perform(request.with(TestUsers.login(user)).with(csrf()));
+    }
+
+    private long revision() {
+        return jdbc.queryForObject("SELECT settlement_revision FROM trips WHERE id = ?", Long.class, trip);
     }
 
     private String body(int user) throws Exception {

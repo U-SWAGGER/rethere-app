@@ -245,7 +245,9 @@ class AdminPlaceTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "지어낸시", "지어낸시 가짜로 12", "지어낸시 가짜동 12-3", "지어낸시 가짜로 12 가짜동",
-        "지어낸시 가짜로12, 가짜동", "지어낸시 가짜길 3-1 지어낸빌라 2동", "지어낸시 지어낸아파트101동"})
+        "지어낸시 가짜로12, 가짜동", "지어낸시 가짜길 3-1 지어낸빌라 2동", "지어낸시 지어낸아파트101동",
+        "지어낸시 가짜구 가짜동12-3 가짜상가", "지어낸시 가짜구 가짜동 가짜맨션 가동",
+        "지어낸시 가짜구 가짜동 산12-1 옆집 가짜동", "지어낸시 가짜상가", "지어낸시 가짜동(가짜빌라) 가짜동"})
     void 동네까지만_공개할_때_자세한_주소는_400이고_바뀌지_않는다(String address) throws Exception {
         locate("AREA_ONLY", address, "지어낸 안내").andExpect(status().isBadRequest());
         assertThat(value("places", "location_visibility")).isEqualTo("EXACT");
@@ -253,7 +255,8 @@ class AdminPlaceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"지어낸시 가짜동", "지어낸시 가짜로3가", "지어낸시 가짜1동", "지어낸군 가짜읍 가짜리"})
+    @ValueSource(strings = {"지어낸시 가짜동", "지어낸시 가짜로3가", "지어낸시 가짜1동", "지어낸군 가짜읍 가짜리",
+        "지어낸도 지어낸시 가짜구 가짜동2가"})
     void 동_이름까지의_주소는_받는다(String address) throws Exception {
         locate("AREA_ONLY", address, "지어낸 안내").andExpect(status().isOk())
                 .andExpect(jsonPath("$.address").value(address));

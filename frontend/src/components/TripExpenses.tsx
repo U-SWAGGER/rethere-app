@@ -26,7 +26,8 @@ const detail = (e: Expense) =>
   [e.payerName && `${e.payerName} 결제`, e.spentOn && monthDay(e.spentOn), e.memo].filter(Boolean).join(', ');
 
 // 여행 화면의 "여행 정산". 일행이면 누가 적었든 더하고 고치고 지운다. 여행이 바뀌면 적던 글이 섞이지 않게 key에 여행 번호를 준다
-export default function TripExpenses({ tripId }: { tripId: number }) {
+// onChange는 지출이 바뀌었거나 바뀌었을 수 있을 때 부른다
+export default function TripExpenses({ tripId, onChange }: { tripId: number; onChange: () => void }) {
   const { openLogin } = useAuth();
   const [items, setItems] = useState<Expense[]>();
   const [members, setMembers] = useState<TripMember[]>([]);
@@ -69,6 +70,7 @@ export default function TripExpenses({ tripId }: { tripId: number }) {
     setError(undefined);
     try {
       await request();
+      onChange();
     } catch (e) {
       const status = e instanceof ApiError ? e.status : 0;
       if (status === 401) return openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
@@ -80,6 +82,7 @@ export default function TripExpenses({ tripId }: { tripId: number }) {
           return false;
         },
       );
+      onChange();
       if (status === 404) {
         setEditing(undefined);
         setError({

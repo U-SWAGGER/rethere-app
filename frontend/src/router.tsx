@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import AdminPlaces from './pages/AdminPlaces';
 import Friends from './pages/Friends';
 import Home from './pages/Home';
+import Invite from './pages/Invite';
 import Join from './pages/Join';
 import LoginDone from './pages/LoginDone';
 import MapView from './pages/MapView';
@@ -13,6 +14,7 @@ import Preparing from './pages/Preparing';
 import Records, { NotReady } from './pages/Records';
 import Rule from './pages/Rule';
 import Settlement from './pages/Settlement';
+import SharedTrip from './pages/SharedTrip';
 import Trip from './pages/Trip';
 import TripForm, { TripEdit } from './pages/TripForm';
 import Trips from './pages/Trips';
@@ -46,6 +48,8 @@ export const router = createBrowserRouter([
       { path: '/trips/:tripId', element: <Trip /> },
       { path: '/trips/:tripId/edit', element: <TripEdit /> },
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
+      { path: '/shared/:key', element: <SharedTrip /> },
+      { path: '/invites/:key', element: <Invite /> },
 
       { path: '/rule', element: <Rule /> },
       { path: '/admin/places', element: <AdminPlaces /> },
