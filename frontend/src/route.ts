@@ -11,6 +11,10 @@ export const hasSpot = <T extends Pick<TripPlace, 'name' | 'latitude' | 'longitu
 /** 다른 사람에게 보내는 글에 넣을 곳. 볼 수 없는 장소, 없어진 곳, 촬영지가 아닌 것(숙소, 식사, 기타)은 뺀다 */
 export const canShare = (p: TripPlace) => p.kind === 'PLACE' && !p.hidden && p.visitState !== 'GONE';
 
+/** 그날 갈 곳의 이름. 다른 사람에게 보내는 글과 그림에 넣는다 */
+export const namesToShare = (places: TripPlace[], day: number) =>
+  places.filter((p) => p.day === day && canShare(p)).map((p) => p.name!);
+
 /** 두 곳의 직선거리(km) */
 export function distanceKm(a: Spot, b: Spot) {
   const rad = Math.PI / 180;

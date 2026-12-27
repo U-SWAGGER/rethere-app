@@ -3,7 +3,7 @@ import { api, ApiError } from '../api';
 import type { Expense, TripDetail } from '../api';
 import { countDays } from '../dates';
 import type { MessageTrip } from '../message';
-import { canShare } from '../route';
+import { namesToShare } from '../route';
 import type { Settlement } from '../settlement';
 import MessageComposer from './MessageComposer';
 import type { CostState } from './MessageComposer';
@@ -71,9 +71,7 @@ export default function TripCosts({ trip }: { trip: TripDetail }) {
     void refresh();
   }, [refresh]);
 
-  const days = Array.from({ length: countDays(trip.startDate, trip.endDate) }, (_, i) =>
-    trip.places.filter((p) => p.day === i + 1 && canShare(p)).map((p) => p.name!),
-  );
+  const days = Array.from({ length: countDays(trip.startDate, trip.endDate) }, (_, i) => namesToShare(trip.places, i + 1));
 
   // 메시지는 먼저 적은 것부터다
   const message = cost ? { expenses: cost.items.toReversed(), settlement: cost.settlement } : NOTHING;

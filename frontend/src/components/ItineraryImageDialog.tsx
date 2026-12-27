@@ -1,12 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
+import type { TripDetail } from '../api';
+import { countDays, dayOf, monthDay, period } from '../dates';
 import { drawItinerary, placesText } from '../itineraryImage';
 import type { Itinerary } from '../itineraryImage';
+import { namesToShare } from '../route';
 
 // 이미지로 저장 창. 저장될 그림을 그대로 보여준다. 내려받기가 막힌 앱 안의 브라우저에서도 그림을 길게 눌러 저장할 수 있다
-export default function ItineraryImageDialog({ trip, onClose }: { trip: Itinerary; onClose: () => void }) {
+export default function ItineraryImageDialog({ trip: detail, onClose }: { trip: TripDetail; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [url, setUrl] = useState<string>();
   const [failed, setFailed] = useState(false);
+  const trip: Itinerary = {
+    title: detail.title,
+    period: period(detail.startDate, detail.endDate),
+    days: Array.from({ length: countDays(detail.startDate, detail.endDate) }, (_, i) => ({
+      date: monthDay(dayOf(detail.startDate, i + 1)),
+      places: namesToShare(detail.places, i + 1),
+    })),
+  };
   // 부모가 다시 그려져도 내용이 같으면 그림을 새로 만들지 않는다
   const content = JSON.stringify(trip);
 
