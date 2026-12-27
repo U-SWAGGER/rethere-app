@@ -1,17 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { api } from '../api';
+import { api, ApiError } from '../api';
 import type { Trip } from '../api';
+import { useAuth } from '../auth';
 import { period } from '../dates';
 
-// 내 기록의 여행 일정. 담은 곳의 수와 사진은 장소 담기(#25), 지운 여행은 되살리기(#24)에서 더한다
+// 내 기록의 여행 일정. 담은 곳의 수와 사진은 장소 담기(#25)에서 더한다
 export default function Trips() {
   const [trips, setTrips] = useState<Trip[]>();
-  const [failed, setFailed] = useState(false);
+  const [deleted, setDeleted] = useState<Trip[]>();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const { openLogin } = useAuth();
+
+  const load = useCallback(async () => {
+    const [mine, gone] = await Promise.all([api<Trip[]>('/api/trips'), api<Trip[]>('/api/trips/deleted')]);
+    setTrips(mine);
+    setDeleted(gone);
+  }, []);
 
   useEffect(() => {
-    api<Trip[]>('/api/trips').then(setTrips, () => setFailed(true));
-  }, []);
+    load().catch(() => setError('불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.'));
+  }, [load]);
+
+  const restore = async (id: number) => {
+    setBusy(true);
+    setError('');
+    try {
+      await api(`/api/trips/${id}/restore`, 'POST');
+    } catch (e) {
+      const status = e instanceof ApiError ? e.status : 0;
+      if (status === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
+      else if (status === 404) setError('되살릴 수 없는 여행이에요. 30일이 지났거나 이미 되살렸어요.');
+      else setError('되살리지 못했어요. 잠시 뒤에 다시 눌러 주세요.');
+    }
+    await load().catch(() => {});
+    setBusy(false);
+  };
 
   return (
     <div style={{ paddingTop: '32px' }}>
@@ -32,9 +57,9 @@ export default function Trips() {
           새 여행 만들기
         </Link>
       </div>
-      {failed && (
-        <p role="alert" className="bad">
-          불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.
+      {error && (
+        <p role="alert" className="bad" style={{ marginBottom: '20px' }}>
+          {error}
         </p>
       )}
       {trips?.length === 0 && (
@@ -65,6 +90,26 @@ export default function Trips() {
             여행 열기
           </Link>
         </article>
+      ))}
+      {deleted?.map((t) => (
+        <div key={t.id} className="und" style={{ marginTop: '16px', padding: '12px 20px' }}>
+          <span>
+            <strong style={{ fontWeight: '600' }}>{t.title}</strong>
+            <span className="cap" style={{ display: 'block' }}>
+              지운 여행이에요. 30일 안에 되살릴 수 있어요.
+            </span>
+          </span>
+          <button
+            type="button"
+            className="txt"
+            style={{ flex: 'none', fontSize: '15px' }}
+            aria-label={`${t.title} 되살리기`}
+            disabled={busy}
+            onClick={() => restore(t.id)}
+          >
+            되살리기
+          </button>
+        </div>
       ))}
     </div>
   );

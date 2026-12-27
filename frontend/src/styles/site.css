@@ -137,7 +137,7 @@ body { margin: 0; background: #efe9df; }
 .mac .btn:disabled { opacity:.45; cursor:not-allowed; }
 
 /* 정산 상세 */
-.und { min-height:50px; margin-top:12px; padding:8px 13px; border:1px solid #d8bca9; border-left:3px solid var(--amber); background:#f3eade; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:13px; border-radius:6px; }
+.und { min-height:50px; margin-top:12px; padding:8px 13px; border:1px solid #d8bca9; background:#f3eade; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:13px; border-radius:6px; }
 .tot { margin-top:10px !important; color:var(--red); display:flex; align-items:baseline; gap:4px; }
 .tot b { font:700 40px/1.1 var(--sans); font-variant-numeric:lining-nums; }
 .tot > span { font-family:var(--sans); font-size:20px; }

@@ -1,0 +1,38 @@
+package com.rethere.trash;
+
+import java.util.concurrent.TimeUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+/**
+ * 지운 지 30일이 지난 것을 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
+ * 리뷰(#35)와 사진(#36)도 clean()에 더한다.
+ */
+@Component
+public class TrashCleaner {
+
+    /** 지운 뒤 되살릴 수 있는 날 수. */
+    public static final int KEEP_DAYS = 30;
+
+    private static final Logger log = LoggerFactory.getLogger(TrashCleaner.class);
+
+    private final JdbcClient jdbc;
+
+    TrashCleaner(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    // 정해진 시각에 한 번만 돌면 그때 서버가 꺼져 있을 때 하루가 밀린다
+    @Scheduled(initialDelay = 10, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
+    void clean() {
+        // 일행은 여행과 함께 지워진다 (ON DELETE CASCADE)
+        int trips = jdbc.sql("DELETE FROM trips WHERE deleted_at <= now() - make_interval(days => ?)")
+                .param(KEEP_DAYS).update();
+        if (trips > 0) {
+            log.info("지운 지 {}일이 지난 여행 {}개를 완전히 지웠다", KEEP_DAYS, trips);
+        }
+    }
+}
