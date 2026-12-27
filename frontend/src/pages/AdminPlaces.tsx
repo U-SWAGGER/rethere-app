@@ -1,0 +1,207 @@
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+import { api, ApiError } from '../api';
+import type { AdminPlace } from '../api';
+import { useAuth } from '../auth';
+import NotFound from './NotFound';
+
+// 서버의 값과 화면의 글자. 앞의 둘은 리뷰로 확인한 날이 있어야 "방문 가능"으로 보인다
+const STATES: Record<AdminPlace['state'], string> = {
+  자유: '방문 가능',
+  '유료·예약': '방문 가능 (유료·예약)',
+  사유지: '사유지',
+  통제: '통제',
+  불가: '방문 불가',
+  모름: '확인 중',
+  '없어진 촬영지': '없어진 촬영지',
+};
+
+const noSpace = (text: string) => text.replace(/\s/g, '').toLowerCase();
+
+// 운영: 장소 자료 고치기. 권한은 서버가 확인하고, 여기서는 관리자가 아니면 없는 화면으로 보인다
+export default function AdminPlaces() {
+  const { me } = useAuth();
+  if (me === undefined) return null;
+  return me?.admin ? <Places /> : <NotFound />;
+}
+
+function Places() {
+  const [places, setPlaces] = useState<AdminPlace[]>();
+  const [failed, setFailed] = useState(false);
+  const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<number>();
+
+  const load = () => {
+    setFailed(false);
+    api<AdminPlace[]>('/api/admin/places').then(setPlaces, () => setFailed(true));
+  };
+  useEffect(load, []);
+
+  const found = places?.filter((p) => noSpace(p.name).includes(noSpace(query))) ?? [];
+  const place = places?.find((p) => p.id === picked) ?? places?.[0];
+
+  return (
+    <section className="wrap" style={{ paddingTop: '40px' }}>
+      <title>장소 자료 | Re:There</title>
+      <meta name="robots" content="noindex" />
+      <h1 className="h1">장소 자료</h1>
+      {failed && (
+        <div className="empty" role="alert">
+          <p className="h3">장소를 불러오지 못했어요</p>
+          <button type="button" className="btn sec2" onClick={load}>
+            다시 불러오기
+          </button>
+        </div>
+      )}
+      {places && (
+        <div className="adg">
+          <div className="box pks">
+            <div style={{ padding: '12px' }}>
+              <input
+                className="fld"
+                aria-label="장소 찾기"
+                placeholder="장소 이름"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+            {found.length === 0 && (
+              <p className="sub" role="status" style={{ padding: '4px 14px 16px' }}>
+                그런 이름의 장소가 없어요.
+              </p>
+            )}
+            {found.map((p) => (
+              <button key={p.id} type="button" className="pk" aria-pressed={p === place} onClick={() => setPicked(p.id)}>
+                <span style={{ flex: '1', minWidth: '0' }}>
+                  <strong style={{ display: 'block', fontWeight: '600' }}>{p.name}</strong>
+                  <span className="cap">{p.address ?? '주소 없음'}</span>
+                </span>
+                <span className="cap" style={{ flex: 'none' }}>
+                  {p.hidden ? '숨김' : STATES[p.state]}
+                </span>
+              </button>
+            ))}
+          </div>
+          {place && (
+            <PlaceForm
+              key={place.id}
+              place={place}
+              onSaved={(saved) => setPlaces(places.map((p) => (p.id === saved.id ? saved : p)))}
+            />
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: AdminPlace) => void }) {
+  const { openLogin } = useAuth();
+  const [name, setName] = useState(place.name);
+  const [address, setAddress] = useState(place.address ?? '');
+  const [state, setState] = useState(place.state);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error?: boolean }>();
+
+  // 고친 값만 보낸다. 다른 관리자가 그사이 고친 칸을 옛 값으로 덮지 않는다
+  const changes = {
+    ...(name.trim() !== place.name && { name }),
+    ...(address.trim() !== (place.address ?? '') && { address }),
+    ...(state !== place.state && { state }),
+  };
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return setMessage({ text: '장소 이름을 적어 주세요.', error: true });
+    setSaving(true);
+    setMessage(undefined);
+    try {
+      const saved = await api<AdminPlace>(`/api/admin/places/${place.id}`, 'PATCH', changes);
+      onSaved(saved);
+      setName(saved.name);
+      setAddress(saved.address ?? '');
+      setState(saved.state);
+      setMessage({ text: '저장했어요.' });
+    } catch (e) {
+      const status = e instanceof ApiError ? e.status : 0;
+      if (status === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
+      else if (status === 400) setMessage({ text: '쓸 수 없는 값이 있어요. 이름과 주소를 다시 봐 주세요.', error: true });
+      else setMessage({ text: '저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.', error: true });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="box adp">
+      <h2 className="h2" style={{ fontSize: '23px', marginBottom: '18px' }}>
+        {place.name}
+      </h2>
+      <form onSubmit={save} noValidate>
+        <div className="xop" style={{ gap: '16px 12px' }}>
+          <div>
+            <label className="lab" htmlFor="place-name">
+              장소 이름
+            </label>
+            <input
+              id="place-name"
+              className="fld"
+              autoComplete="off"
+              maxLength={200}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="lab" htmlFor="place-address">
+              주소
+            </label>
+            <input
+              id="place-address"
+              className="fld"
+              autoComplete="off"
+              maxLength={300}
+              disabled={!place.locationOpen}
+              aria-describedby="place-address-help"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+          </div>
+          <p id="place-address-help" className="cap w">
+            {place.locationOpen
+              ? '네이버나 카카오 지도에서 복사한 주소는 넣지 않아요. 주소를 고쳐도 지도의 핀은 그대로예요.'
+              : '정확한 위치를 공개하지 않는 장소라 주소를 고칠 수 없어요.'}
+          </p>
+          <div className="w">
+            <span className="lab" id="place-state">
+              지금 상태
+            </span>
+            <div className="chips" role="group" aria-labelledby="place-state">
+              {(Object.keys(STATES) as AdminPlace['state'][]).map((s) => (
+                <button key={s} type="button" className="chip" aria-pressed={state === s} onClick={() => setState(s)}>
+                  {STATES[s]}
+                </button>
+              ))}
+            </div>
+            <p className="cap" style={{ marginTop: '8px' }}>
+              마지막 확인일: {place.lastCheckedOn ?? '없음'}. 리뷰의 방문 날짜로만 바뀌어요.
+              {!place.lastCheckedOn &&
+                ['자유', '유료·예약'].includes(state) &&
+                ' 확인한 날이 없어서 화면에는 ‘확인 중’으로 보여요.'}
+            </p>
+          </div>
+        </div>
+        {message && (
+          <p role={message.error ? 'alert' : 'status'} className={message.error ? 'bad' : 'sub'} style={{ marginTop: '14px' }}>
+            {message.text}
+          </p>
+        )}
+        <div className="ada">
+          <button className="btn pri" type="submit" disabled={saving || Object.keys(changes).length === 0}>
+            저장
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

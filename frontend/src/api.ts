@@ -184,3 +184,14 @@ export type PlaceItem = {
 };
 /** 핀을 찍을 수 있는 장소 */
 export type MapPin = PlaceItem & { latitude: number; longitude: number };
+
+// GET /api/admin/places. 관리자만 본다. 숨긴 장소도 있다. locationOpen이 거짓이면 주소를 고칠 수 없다
+export type AdminPlace = {
+  id: number;
+  name: string;
+  address: string | null;
+  state: Access | '없어진 촬영지';
+  lastCheckedOn: string | null;
+  locationOpen: boolean;
+  hidden: boolean;
+};

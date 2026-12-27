@@ -3,12 +3,14 @@ package com.rethere.trip;
 import com.rethere.place.Place;
 import com.rethere.place.PlaceRepository;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,7 +19,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-/** 여행에 담고 뺀다. 참여한 일행이면 누구나 한다. 담은 것은 GET /api/trips/{번호}가 준다. */
+/** 여행에 담고, 고치고, 뺀다. 참여한 일행이면 누구나 한다. 담은 것은 GET /api/trips/{번호}가 준다. */
 @RestController
 @RequestMapping("/api/trips/{tripId}/places")
 class TripPlaceController {
@@ -70,6 +72,60 @@ class TripPlaceController {
                 """).param("trip", tripId).param("day", day).param("time", time).param("place", placeId)
                 .param("name", name).param("kind", kind).param("memo", memo).query(Integer.class).single();
         return tripPlaces.of(tripId).stream().filter(i -> i.id() == id).findFirst().orElseThrow();
+    }
+
+    private record Saved(Integer day, String time, Integer placeId, String name, String kind, String memo) {
+    }
+
+    /**
+     * 보낸 칸만 고친다. day, time, memo는 null을 보내면 비운다. name과 kind는 촬영지가 아닌 것만 고친다.
+     * order는 그날의 몇 번째인지다. 1부터이고, 끝을 넘으면 맨 뒤다. order 없이 날짜를 옮기면 옮긴 날의 맨 뒤에 넣는다.
+     */
+    @PatchMapping("/{id}")
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public TripPlaces.Item update(@PathVariable int tripId, @PathVariable int id, @RequestBody Map<String, Object> body) {
+        lock.requireMember(tripId);
+        Saved old = jdbc.sql("""
+                SELECT day, to_char(visit_time, 'HH24:MI') AS time, place_id, name, kind, memo
+                FROM trip_places WHERE id = ? AND trip_id = ?
+                """).params(id, tripId).query(Saved.class).optional()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        Integer day = body.containsKey("day") ? day(tripId, body.get("day")) : old.day();
+        String time = body.containsKey("time") ? time(body.get("time")) : old.time();
+        String memo = body.containsKey("memo") ? text(body.get("memo"), MEMO_MAX, "메모는 60자까지다") : old.memo();
+        String name = body.containsKey("name") ? text(body.get("name"), NAME_MAX, "이름은 1자부터 30자까지다") : old.name();
+        Object kind = body.containsKey("kind") ? body.get("kind") : old.kind();
+        if (old.placeId() != null ? body.containsKey("name") || body.containsKey("kind")
+                : name == null || !(kind instanceof String k && KINDS.contains(k))) {
+            throw bad("촬영지의 이름과 종류는 고칠 수 없고, 촬영지가 아니면 둘 다 있어야 한다");
+        }
+        Object order = body.get("order");
+        if (body.containsKey("order") && !(order instanceof Integer o && o >= 1)) {
+            throw bad("순서는 1부터다");
+        }
+        jdbc.sql("""
+                UPDATE trip_places SET day = :day::int, visit_time = :time::time, name = :name, kind = :kind, memo = :memo
+                WHERE id = :id
+                """).param("day", day).param("time", time).param("name", name).param("kind", kind).param("memo", memo)
+                .param("id", id).update();
+        if (order != null || !Objects.equals(day, old.day())) {
+            move(tripId, id, day, order == null ? Integer.MAX_VALUE : (Integer) order);
+        }
+        return tripPlaces.of(tripId).stream().filter(i -> i.id() == id).findFirst().orElseThrow();
+    }
+
+    /** 그날의 order번째에 놓고 그날의 순서를 1부터 다시 매긴다. */
+    private void move(int tripId, int id, Integer day, int order) {
+        jdbc.sql("""
+                WITH others AS (
+                  SELECT id, row_number() OVER (ORDER BY position, id) AS n FROM trip_places
+                  WHERE trip_id = :trip AND day IS NOT DISTINCT FROM :day::int AND id <> :id
+                )
+                UPDATE trip_places p SET position = CASE
+                  WHEN p.id = :id THEN LEAST(:order, (SELECT count(*) + 1 FROM others))
+                  ELSE (SELECT CASE WHEN n >= :order THEN n + 1 ELSE n END FROM others WHERE others.id = p.id) END
+                WHERE p.trip_id = :trip AND p.day IS NOT DISTINCT FROM :day::int
+                """).param("trip", tripId).param("day", day).param("id", id).param("order", order).update();
     }
 
     @DeleteMapping("/{id}")
