@@ -1,0 +1,18 @@
+{
+  "data_version": "data-v2",
+  "dataset_commit": "17075f4ec13f439f7eb56762d8a5eb113232bdff",
+  "sha256": {
+    "schema.sql": "8b3f7e93d405b545d0c3f9ad5ac6bf3ca5b4aed20550e26207068ea4371fdaf1",
+    "seed.sql": "610e3103d6b68433a342788fd5cd6e1e9d22af04f9ec47f90ad12f8b2605b2f7",
+    "public_view.json": "ac2b02a30d05a65899f69e050725e8cbe75fb72d9a53aca0ba94f2ec989f949d"
+  },
+  "rows": {
+    "works": 205,
+    "places": 55,
+    "place_aliases": 11,
+    "appearances": 338,
+    "scenes": 41,
+    "sources": 64,
+    "place_status": 55
+  }
+}

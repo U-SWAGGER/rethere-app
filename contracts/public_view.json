@@ -1,0 +1,4976 @@
+{
+  "설명": "화면에 나와야 하는 값. docs/11-화면데이터계약.md의 규칙을 적용한 결과다",
+  "places": [
+    {
+      "id": 2,
+      "name": "영진해변",
+      "address": "강원특별자치도 강릉시 주문진읍 해안로 1609",
+      "address_is_old": false,
+      "latitude": 37.8691601,
+      "longitude": 128.8365243,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "연중무휴",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 2,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 2,
+              "description": "은탁이 도깨비를 불러낸 바다의 방사제",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 102,
+          "work_id": 43,
+          "title": "너의 결혼식",
+          "type": "영화",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "삼양라운드힐",
+      "address": "강원특별자치도 평창군 대관령면 꽃밭양지길 708-9",
+      "address_is_old": false,
+      "latitude": 37.723053,
+      "longitude": 128.719629,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "연중무휴",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 3,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 3,
+              "description": "김신이 허허벌판을 홀로 걷는 장면",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 294,
+          "work_id": 175,
+          "title": "친절한 금자씨",
+          "type": "영화",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 299,
+          "work_id": 179,
+          "title": "태극기 휘날리며",
+          "type": "영화",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "발왕산 관광케이블카",
+      "address": "강원특별자치도 평창군 대관령면 올림픽로 715",
+      "address_is_old": false,
+      "latitude": 37.642873,
+      "longitude": 128.680066,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "매월 둘째·넷째 월요일",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 4,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 4,
+              "description": "은탁이 케이블카를 타는 장면, 하차장에서 김신이 손을 내미는 장면",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 88,
+          "work_id": 33,
+          "title": "내 아이디는 강남미인",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "월정사 전나무 숲길",
+      "address": "강원특별자치도 평창군 진부면 오대산로 350-1",
+      "address_is_old": false,
+      "latitude": 37.731998,
+      "longitude": 128.599855,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "연중무휴",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 5,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 5,
+              "description": "김신과 은탁이 숲길에서 마음을 확인하는 장면",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "안성 석남사",
+      "address": "경기도 안성시 금광면 상촌새말길 3-120",
+      "address_is_old": false,
+      "latitude": 36.939541,
+      "longitude": 127.306754,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "연중무휴",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 7,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 7,
+              "description": "김신이 풍등을 날리는 장면",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 91,
+          "work_id": 34,
+          "title": "내 여자친구는 구미호",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "안양 동편마을",
+      "address": "경기도 안양시 동안구 동편로27번길 37",
+      "address_is_old": false,
+      "latitude": 37.407881,
+      "longitude": 126.971295,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "연중무휴",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "자유",
+        "business": "해당 없음"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 8,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 8,
+              "description": "은탁에게 도시락을 건네는 버스정류장",
+              "episode": 7,
+              "latitude": null,
+              "longitude": null
+            },
+            {
+              "id": 9,
+              "description": "은탁을 수능 시험장에 데려다주는 장면",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "지노카페",
+      "address": "경기도 파주시 탄현면 새오리로 211-31",
+      "address_is_old": false,
+      "latitude": 37.800985,
+      "longitude": 126.686346,
+      "place_type": "카페",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "월~목요일",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 9,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 10,
+              "description": "캐나다의 식당으로 나온 곳",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 209,
+          "work_id": 118,
+          "title": "아가씨",
+          "type": "영화",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "건국대학교",
+      "address": "서울특별시 광진구 능동로 120",
+      "address_is_old": false,
+      "latitude": 37.5425241,
+      "longitude": 127.073699,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 11,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 12,
+              "description": "은탁이 논술 시험을 치른 대학. 박물관 앞에서 김신이 기다리는 장면",
+              "episode": 7,
+              "latitude": null,
+              "longitude": null
+            },
+            {
+              "id": 13,
+              "description": "은탁이 태희와 다시 만나는 호숫가",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 70,
+          "work_id": 19,
+          "title": "구미호뎐",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 89,
+          "work_id": 33,
+          "title": "내 아이디는 강남미인",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 106,
+          "work_id": 46,
+          "title": "당신이 잠든 사이에",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 121,
+          "work_id": 56,
+          "title": "두번째 스무살",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 141,
+          "work_id": 73,
+          "title": "멜로홀릭",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 167,
+          "work_id": 93,
+          "title": "부잣집 아들",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 204,
+          "work_id": 114,
+          "title": "시카고 타자기",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 218,
+          "work_id": 124,
+          "title": "알랑말랑",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 290,
+          "work_id": 172,
+          "title": "최강 배달꾼",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 310,
+          "work_id": 189,
+          "title": "하백의 신부 2017",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 312,
+          "work_id": 191,
+          "title": "하자있는 인간들",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "그랜드 워커힐 서울",
+      "address": "서울특별시 광진구 워커힐로 177",
+      "address_is_old": false,
+      "latitude": 37.555208,
+      "longitude": 127.111341,
+      "place_type": "숙박",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 12,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 14,
+              "description": "은탁이 묵는 호텔",
+              "episode": 4,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "work_id": 15,
+          "title": "고스트 닥터",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 93,
+          "work_id": 36,
+          "title": "내게 거짓말을 해봐",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 125,
+          "work_id": 60,
+          "title": "러블리호러블리",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 127,
+          "work_id": 62,
+          "title": "런온",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 151,
+          "work_id": 80,
+          "title": "미라클",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 158,
+          "work_id": 85,
+          "title": "별똥별",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 165,
+          "work_id": 91,
+          "title": "봄의 왈츠",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 174,
+          "work_id": 96,
+          "title": "비밀의 숲 2",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 178,
+          "work_id": 100,
+          "title": "사내맞선",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 183,
+          "work_id": 101,
+          "title": "사랑비",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 192,
+          "work_id": 106,
+          "title": "상속자들",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 201,
+          "work_id": 113,
+          "title": "시지프스: the myth",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 225,
+          "work_id": 129,
+          "title": "어쩌다 발견한 하루",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 226,
+          "work_id": 130,
+          "title": "언더커버",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 240,
+          "work_id": 141,
+          "title": "예쁜 남자",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 246,
+          "work_id": 144,
+          "title": "왜 오수재인가",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 254,
+          "work_id": 150,
+          "title": "월수금화목토",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 261,
+          "work_id": 155,
+          "title": "이브",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 270,
+          "work_id": 163,
+          "title": "좋아하면 울리는",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 275,
+          "work_id": 164,
+          "title": "진심이 닿다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 305,
+          "work_id": 184,
+          "title": "편의점 샛별이",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 318,
+          "work_id": 193,
+          "title": "한 사람만",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 329,
+          "work_id": 201,
+          "title": "황금신부",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 331,
+          "work_id": 203,
+          "title": "VIP",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "덕성여자대학교",
+      "address": "서울특별시 도봉구 삼양로144길 33",
+      "address_is_old": false,
+      "latitude": 37.65247,
+      "longitude": 127.01583,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 13,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 15,
+              "description": "도서관 화장실 문과 사물함 앞 장면",
+              "episode": 1,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 64,
+          "work_id": 14,
+          "title": "고백부부",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 168,
+          "work_id": 94,
+          "title": "뷰티 인사이드",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 207,
+          "work_id": 116,
+          "title": "식샤를 합시다 3",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 324,
+          "work_id": 198,
+          "title": "화양연화",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "신촌벽화터널",
+      "address": "서울특별시 서대문구 대신동 143-28",
+      "address_is_old": false,
+      "latitude": 37.560188,
+      "longitude": 126.94127,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 14,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 16,
+              "description": "김신과 저승사자가 대파를 들고 터널을 걷는 장면",
+              "episode": 10,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 107,
+          "work_id": 46,
+          "title": "당신이 잠든 사이에",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 140,
+          "work_id": 72,
+          "title": "맨홀-이상한 나라의 필",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 155,
+          "work_id": 82,
+          "title": "민트 컨디션",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 189,
+          "work_id": 105,
+          "title": "사생활",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 215,
+          "work_id": 122,
+          "title": "안녕 나야!",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 241,
+          "work_id": 142,
+          "title": "오! 주인님",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 258,
+          "work_id": 153,
+          "title": "이미테이션",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 276,
+          "work_id": 164,
+          "title": "진심이 닿다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 283,
+          "work_id": 168,
+          "title": "첫사랑은 처음이라서",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 285,
+          "work_id": 169,
+          "title": "청춘기록",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "사근용답간인도교",
+      "address": "서울특별시 성동구 사근동 235-1",
+      "address_is_old": false,
+      "latitude": 37.562502,
+      "longitude": 127.05006,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 16,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 18,
+              "description": "저승사자와 써니가 처음 만나는 다리",
+              "episode": 3,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "모카책방 벽화",
+      "address": "서울특별시 성동구 성수이로7길 41",
+      "address_is_old": false,
+      "latitude": 37.542826,
+      "longitude": 127.05326,
+      "place_type": "명소",
+      "gone": true,
+      "can_add_to_trip": false,
+      "notice": "벽화가 사라져 지금은 볼 수 없어요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "없어짐",
+        "access": "해당 없음",
+        "business": "해당 없음"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 18,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 19,
+              "description": "은탁이 불을 끄다 김신을 부르는 벽화 앞",
+              "episode": 3,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "롯데월드몰",
+      "address": "서울특별시 송파구 올림픽로 300",
+      "address_is_old": false,
+      "latitude": 37.512599,
+      "longitude": 127.102714,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 19,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 20,
+              "description": "김신과 은탁이 생활용품점에서 물건을 고르는 장면",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 57,
+          "work_id": 10,
+          "title": "검색어를 입력하세요 WWW",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 85,
+          "work_id": 30,
+          "title": "날 녹여주오",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 95,
+          "work_id": 38,
+          "title": "내일",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 124,
+          "work_id": 59,
+          "title": "라이프",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 202,
+          "work_id": 113,
+          "title": "시지프스: the myth",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 265,
+          "work_id": 158,
+          "title": "일단 뜨겁게 청소하라",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 281,
+          "work_id": 166,
+          "title": "참치와 돌고래",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 286,
+          "work_id": 170,
+          "title": "초면에 사랑합니다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 322,
+          "work_id": 197,
+          "title": "호텔 델루나",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "이화벽화마을",
+      "address": "서울특별시 종로구 낙산성곽서1길 28",
+      "address_is_old": false,
+      "latitude": 37.578224,
+      "longitude": 127.008009,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": "주민이 사는 동네예요. 조용히 둘러봐 주세요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 22,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 23,
+              "description": "은탁이 귀신들과 이야기하고 김신이 지켜보는 장면",
+              "episode": 2,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 94,
+          "work_id": 37,
+          "title": "내성적인 보스",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 97,
+          "work_id": 40,
+          "title": "너도 인간이니",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 194,
+          "work_id": 108,
+          "title": "세가지 색 판타지",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 260,
+          "work_id": 154,
+          "title": "이번 생은 처음이라",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 279,
+          "work_id": 165,
+          "title": "찬란한 유산",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 301,
+          "work_id": 181,
+          "title": "터치",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "대학로",
+      "address": "서울특별시 종로구 연건동 1-1",
+      "address_is_old": false,
+      "latitude": 37.582205,
+      "longitude": 127.00189,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 23,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 24,
+              "description": "은탁이 아르바이트를 구하러 걷는 거리",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "경복궁",
+      "address": "서울특별시 종로구 사직로 161",
+      "address_is_old": false,
+      "latitude": 37.5806736,
+      "longitude": 126.976952,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 24,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": "궁 안이 아니라 광화문 앞에서 촬영했어요.",
+          "scenes": [
+            {
+              "id": 25,
+              "description": "캐나다에서 돌아온 김신과 은탁이 광화문을 지나는 장면",
+              "episode": 2,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 65,
+          "work_id": 14,
+          "title": "고백부부",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 68,
+          "work_id": 17,
+          "title": "공주의 남자",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 69,
+          "work_id": 18,
+          "title": "광해, 왕이 된 남자",
+          "type": "영화",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 71,
+          "work_id": 20,
+          "title": "궁",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 110,
+          "work_id": 47,
+          "title": "대박",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 144,
+          "work_id": 74,
+          "title": "명성황후",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 145,
+          "work_id": 75,
+          "title": "모던보이",
+          "type": "영화",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 177,
+          "work_id": 99,
+          "title": "뿌리 깊은 나무",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 186,
+          "work_id": 104,
+          "title": "사랑의 온도",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 196,
+          "work_id": 109,
+          "title": "세상에서 제일 예쁜 내 딸",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 205,
+          "work_id": 114,
+          "title": "시카고 타자기",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 232,
+          "work_id": 133,
+          "title": "여인천하",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 234,
+          "work_id": 135,
+          "title": "연애미수",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 236,
+          "work_id": 137,
+          "title": "연애의 흔적",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 238,
+          "work_id": 139,
+          "title": "엽기적인 그녀",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 247,
+          "work_id": 145,
+          "title": "용의 눈물",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 263,
+          "work_id": 157,
+          "title": "인현왕후의 남자",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 267,
+          "work_id": 160,
+          "title": "장희빈",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 271,
+          "work_id": 163,
+          "title": "좋아하면 울리는",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 298,
+          "work_id": 178,
+          "title": "킹덤",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 319,
+          "work_id": 194,
+          "title": "해를 품은 달",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "운현궁 양관",
+      "address": "서울특별시 종로구 삼일대로 460",
+      "address_is_old": false,
+      "latitude": 37.576111,
+      "longitude": 126.987749,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": "관계자가 아니면 들어갈 수 없어요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "통제",
+        "business": "해당 없음"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 25,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 26,
+              "description": "김신과 저승사자가 사는 집",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "work_id": 6,
+          "title": "각시탈",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 56,
+          "work_id": 9,
+          "title": "검사 프린세스",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 72,
+          "work_id": 20,
+          "title": "궁",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 83,
+          "work_id": 28,
+          "title": "나의 아저씨",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 114,
+          "work_id": 51,
+          "title": "더킹 투하츠",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 199,
+          "work_id": 112,
+          "title": "시간",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 208,
+          "work_id": 117,
+          "title": "신이라 불리는 사나이",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 219,
+          "work_id": 125,
+          "title": "암살",
+          "type": "영화",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "윤보선길",
+      "address": "서울특별시 종로구 윤보선길",
+      "address_is_old": false,
+      "latitude": 37.577559,
+      "longitude": 126.98376,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 26,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 27,
+              "description": "은탁이 돌의자에 앉아 귀신들과 이야기하는 장면",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 76,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 78,
+          "work_id": 24,
+          "title": "금수저",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 86,
+          "work_id": 31,
+          "title": "날씨가 좋으면 찾아가겠어요",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 101,
+          "work_id": 42,
+          "title": "너에게 가는 속도 493km",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 108,
+          "work_id": 46,
+          "title": "당신이 잠든 사이에",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 128,
+          "work_id": 62,
+          "title": "런온",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 131,
+          "work_id": 64,
+          "title": "로맨스가 필요해 3",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 152,
+          "work_id": 80,
+          "title": "미라클",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 187,
+          "work_id": 104,
+          "title": "사랑의 온도",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 190,
+          "work_id": 105,
+          "title": "사생활",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 211,
+          "work_id": 120,
+          "title": "악마판사",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 227,
+          "work_id": 131,
+          "title": "여신강림",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 233,
+          "work_id": 134,
+          "title": "연애는 귀찮지만 외로운 건 싫어!",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 242,
+          "work_id": 142,
+          "title": "오! 주인님",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 252,
+          "work_id": 149,
+          "title": "월계수 양복점 신사들",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 255,
+          "work_id": 151,
+          "title": "위대한 유혹자",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 287,
+          "work_id": 170,
+          "title": "초면에 사랑합니다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 307,
+          "work_id": 186,
+          "title": "풍선껌",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 315,
+          "work_id": 192,
+          "title": "학교 2021",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 326,
+          "work_id": 200,
+          "title": "황금빛 내 인생",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "자작나무이야기",
+      "address": "서울특별시 종로구 율곡로1길 74-15",
+      "address_is_old": false,
+      "latitude": 37.57864,
+      "longitude": 126.98183,
+      "place_type": "카페",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "자유",
+        "business": "영업"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 27,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 28,
+              "description": "써니와 은탁이 전생을 이야기하는 찻집",
+              "episode": 11,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 111,
+          "work_id": 48,
+          "title": "대장금이 보고 있다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 277,
+          "work_id": 164,
+          "title": "진심이 닿다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 296,
+          "work_id": 177,
+          "title": "키스식스센스",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "감고당길",
+      "address": "서울특별시 종로구 율곡로3길",
+      "address_is_old": false,
+      "latitude": 37.577861,
+      "longitude": 126.982358,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 28,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 29,
+              "description": "김신과 은탁이 빗속에서 처음 스쳐 가는 돌담길",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "work_id": 3,
+          "title": "#좋맛탱: 좋은 맛에 취하다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 74,
+          "work_id": 22,
+          "title": "그 남자의 기억법",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 81,
+          "work_id": 27,
+          "title": "나 홀로 그대",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 96,
+          "work_id": 39,
+          "title": "너는 나의 봄",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 99,
+          "work_id": 41,
+          "title": "너를 닮은 사람",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 109,
+          "work_id": 46,
+          "title": "당신이 잠든 사이에",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 116,
+          "work_id": 53,
+          "title": "도도솔솔라라솔",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 123,
+          "work_id": 58,
+          "title": "또! 오해영",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 132,
+          "work_id": 65,
+          "title": "로맨스는 별책부록",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 134,
+          "work_id": 67,
+          "title": "리치맨",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 137,
+          "work_id": 69,
+          "title": "마이 프린세스",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 142,
+          "work_id": 73,
+          "title": "멜로홀릭",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 153,
+          "work_id": 80,
+          "title": "미라클",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 171,
+          "work_id": 95,
+          "title": "브람스를 좋아하세요",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 179,
+          "work_id": 100,
+          "title": "사내맞선",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 191,
+          "work_id": 105,
+          "title": "사생활",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 210,
+          "work_id": 119,
+          "title": "아름다웠던 우리에게",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 212,
+          "work_id": 120,
+          "title": "악마판사",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 217,
+          "work_id": 123,
+          "title": "알고있지만",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 228,
+          "work_id": 131,
+          "title": "여신강림",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 230,
+          "work_id": 132,
+          "title": "여우각시별",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 243,
+          "work_id": 142,
+          "title": "오! 주인님",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 253,
+          "work_id": 149,
+          "title": "월계수 양복점 신사들",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 264,
+          "work_id": 157,
+          "title": "인현왕후의 남자",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 272,
+          "work_id": 163,
+          "title": "좋아하면 울리는",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 278,
+          "work_id": 164,
+          "title": "진심이 닿다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 291,
+          "work_id": 173,
+          "title": "추리의 여왕",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 295,
+          "work_id": 176,
+          "title": "커피프린스 1호점",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 297,
+          "work_id": 177,
+          "title": "키스식스센스",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 316,
+          "work_id": 192,
+          "title": "학교 2021",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 323,
+          "work_id": 197,
+          "title": "호텔 델루나",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 327,
+          "work_id": 200,
+          "title": "황금빛 내 인생",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "인사동길",
+      "address": "서울특별시 종로구 인사동길 26-1",
+      "address_is_old": false,
+      "latitude": 37.573114,
+      "longitude": 126.9862,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 29,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 30,
+              "description": "은탁이 김신과 통화하며 걷는 거리",
+              "episode": 12,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 156,
+          "work_id": 83,
+          "title": "밤이면 밤마다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 157,
+          "work_id": 84,
+          "title": "백년의 신부",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 220,
+          "work_id": 126,
+          "title": "어느 날 우리 집 현관으로 멸망이 들어왔다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "쌈지길",
+      "address": "서울특별시 종로구 인사동길 44",
+      "address_is_old": false,
+      "latitude": 37.574295,
+      "longitude": 126.98487,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "설날·추석",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 30,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 31,
+              "description": "은탁이 좁은 곳에서 김신을 부르는 장면",
+              "episode": 12,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 280,
+          "work_id": 165,
+          "title": "찬란한 유산",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "중앙고등학교",
+      "address": "서울특별시 종로구 창덕궁길 164",
+      "address_is_old": false,
+      "latitude": 37.584081,
+      "longitude": 126.986846,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": "평일에는 들어갈 수 없어요. 방문 전에 확인해 주세요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "통제",
+        "business": "해당 없음"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 32,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 33,
+              "description": "은탁이 다니는 고등학교",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "work_id": 4,
+          "title": "49일",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 59,
+          "work_id": 11,
+          "title": "겨울연가",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 77,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 117,
+          "work_id": 53,
+          "title": "도도솔솔라라솔",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 188,
+          "work_id": 104,
+          "title": "사랑의 온도",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 214,
+          "work_id": 121,
+          "title": "안나라수마나라",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 223,
+          "work_id": 127,
+          "title": "어느 멋진 날",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 229,
+          "work_id": 131,
+          "title": "여신강림",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 237,
+          "work_id": 138,
+          "title": "열두밤",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 257,
+          "work_id": 152,
+          "title": "으라차차 와이키키 2",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 273,
+          "work_id": 163,
+          "title": "좋아하면 울리는",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 284,
+          "work_id": 168,
+          "title": "첫사랑은 처음이라서",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 313,
+          "work_id": 191,
+          "title": "하자있는 인간들",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 321,
+          "work_id": 196,
+          "title": "형수님은 열아홉",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "BBQ 종로본점 (문 닫음)",
+      "address": "서울특별시 종로구 청계천로 81",
+      "address_is_old": false,
+      "latitude": 37.56853,
+      "longitude": 126.98657,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": "매장은 문을 닫았어요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "폐업"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 33,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 34,
+              "description": "써니가 새로 연 치킨집",
+              "episode": 9,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 113,
+          "work_id": 50,
+          "title": "더 킹 : 영원의 군주",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "광화문",
+      "address": "서울특별시 종로구 사직로 161",
+      "address_is_old": false,
+      "latitude": 37.575923,
+      "longitude": 126.976897,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 34,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 35,
+              "description": "캐나다에서 돌아온 김신과 은탁이 문을 지나는 장면",
+              "episode": 2,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "덕수궁 돌담길",
+      "address": "서울특별시 중구 세종대로 99",
+      "address_is_old": false,
+      "latitude": 37.565924,
+      "longitude": 126.97501,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "연중무휴",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 35,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 36,
+              "description": "저승사자의 찻집이 있는 돌담길",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "work_id": 2,
+          "title": "(아는 건 별로 없지만) 가족입니다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 54,
+          "work_id": 7,
+          "title": "개인의 취향",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 63,
+          "work_id": 13,
+          "title": "경우의 수",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 73,
+          "work_id": 21,
+          "title": "궁궐의연인",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 75,
+          "work_id": 22,
+          "title": "그 남자의 기억법",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 84,
+          "work_id": 29,
+          "title": "나의 해방일지",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 100,
+          "work_id": 41,
+          "title": "너를 닮은 사람",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 115,
+          "work_id": 52,
+          "title": "덕혜옹주",
+          "type": "영화",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 118,
+          "work_id": 53,
+          "title": "도도솔솔라라솔",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 119,
+          "work_id": 54,
+          "title": "도시남녀의 사랑법",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 129,
+          "work_id": 62,
+          "title": "런온",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 146,
+          "work_id": 76,
+          "title": "모범택시",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 154,
+          "work_id": 81,
+          "title": "미생",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 159,
+          "work_id": 85,
+          "title": "별똥별",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 160,
+          "work_id": 86,
+          "title": "별에서 온 그대",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 164,
+          "work_id": 90,
+          "title": "봄밤",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 169,
+          "work_id": 94,
+          "title": "뷰티 인사이드",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 172,
+          "work_id": 95,
+          "title": "브람스를 좋아하세요",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 175,
+          "work_id": 97,
+          "title": "비트윈",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 193,
+          "work_id": 107,
+          "title": "선배, 그 립스틱 바르지 마요",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 203,
+          "work_id": 113,
+          "title": "시지프스: the myth",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 235,
+          "work_id": 136,
+          "title": "연애의 발견",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 239,
+          "work_id": 140,
+          "title": "영혼수선공",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 244,
+          "work_id": 142,
+          "title": "오! 주인님",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 245,
+          "work_id": 143,
+          "title": "오월의 청춘",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 262,
+          "work_id": 156,
+          "title": "이상한 변호사 우영우",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 288,
+          "work_id": 170,
+          "title": "초면에 사랑합니다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 289,
+          "work_id": 171,
+          "title": "총리와 나",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 308,
+          "work_id": 187,
+          "title": "프라하의 연인",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 320,
+          "work_id": 195,
+          "title": "현재는 아름다워",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 328,
+          "work_id": 200,
+          "title": "황금빛 내 인생",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "한미서점",
+      "address": "인천광역시 제물포구 금곡로 9",
+      "address_is_old": false,
+      "latitude": 37.472555,
+      "longitude": 126.63665,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": "영업시간과 쉬는 날이 자료마다 달라요. 방문 전에 확인해 주세요. (032-773-8448)",
+      "closed_days": "일정하지 않음",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 36,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 37,
+              "description": "김신이 은탁의 머리를 쓰다듬는 장면, 서가에서 책을 읽는 장면",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 143,
+          "work_id": 73,
+          "title": "멜로홀릭",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 163,
+          "work_id": 89,
+          "title": "본 어게인",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "송현근린공원",
+      "address": "인천광역시 제물포구 송현공원로 75-21",
+      "address_is_old": false,
+      "latitude": 37.479176,
+      "longitude": 126.640268,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 37,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 38,
+              "description": "김신이 저승사자를 막아서는 장면",
+              "episode": 2,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "아이즈빌아울렛",
+      "address": "인천광역시 부평구 마장로 489",
+      "address_is_old": false,
+      "latitude": 37.521801,
+      "longitude": 126.70363,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 38,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 39,
+              "description": "영화관 데이트와 인형 뽑기 장면",
+              "episode": 7,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 58,
+          "work_id": 10,
+          "title": "검색어를 입력하세요 WWW",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 87,
+          "work_id": 32,
+          "title": "남자친구",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "드림파크",
+      "address": "인천광역시 서구 거월로 61",
+      "address_is_old": true,
+      "latitude": 37.574796,
+      "longitude": 126.654209,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "월요일, 12~3월",
+      "closed_days_checked": "2026-12",
+      "open_info": "4~11월 화~일요일 10~18시",
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "해당 없음"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 39,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": "촬영한 구간은 들어갈 수 없을 수도 있어요. 방문 전에 확인해 주세요. (032-560-9940)",
+          "scenes": [
+            {
+              "id": 40,
+              "description": "납치된 은탁을 구하러 김신이 걷는 길",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "청라호수공원",
+      "address": "인천광역시 서해구 청라커낼로 135",
+      "address_is_old": false,
+      "latitude": 37.533275,
+      "longitude": 126.63381,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 40,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 41,
+              "description": "김신이 취해서 진심을 말하는 장면, 검의 비밀을 밝히는 장면",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 231,
+          "work_id": 132,
+          "title": "여우각시별",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "포스코타워송도",
+      "address": "인천광역시 연수구 컨벤시아대로 165",
+      "address_is_old": false,
+      "latitude": 37.389269,
+      "longitude": 126.64424,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 41,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": false,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 42,
+              "description": "김신이 앉아 맥주를 마시던 옥상",
+              "episode": 1,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "work_id": 8,
+          "title": "검법남녀",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 61,
+          "work_id": 13,
+          "title": "경우의 수",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 79,
+          "work_id": 25,
+          "title": "김과장",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 80,
+          "work_id": 26,
+          "title": "김비서가 왜 그럴까",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 82,
+          "work_id": 27,
+          "title": "나 홀로 그대",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 92,
+          "work_id": 35,
+          "title": "내가 가장 예뻤을 때",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 98,
+          "work_id": 40,
+          "title": "너도 인간이니",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 103,
+          "work_id": 44,
+          "title": "닥터스",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 104,
+          "work_id": 45,
+          "title": "달리와 감자탕",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 133,
+          "work_id": 66,
+          "title": "리갈하이",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 136,
+          "work_id": 68,
+          "title": "마성의 기쁨",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 138,
+          "work_id": 70,
+          "title": "마인",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 150,
+          "work_id": 79,
+          "title": "미남당",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 161,
+          "work_id": 87,
+          "title": "보건교사 안은영",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 162,
+          "work_id": 88,
+          "title": "복수해라",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 170,
+          "work_id": 94,
+          "title": "뷰티 인사이드",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 180,
+          "work_id": 100,
+          "title": "사내맞선",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 184,
+          "work_id": 102,
+          "title": "사랑은 뷰티풀 인생은 원더풀",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 197,
+          "work_id": 110,
+          "title": "순정에 반하다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 216,
+          "work_id": 122,
+          "title": "안녕 나야!",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 249,
+          "work_id": 147,
+          "title": "원 더 우먼",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 250,
+          "work_id": 148,
+          "title": "월간 집",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 259,
+          "work_id": 153,
+          "title": "이미테이션",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 268,
+          "work_id": 161,
+          "title": "전설의 마녀",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 282,
+          "work_id": 167,
+          "title": "철인왕후",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 292,
+          "work_id": 174,
+          "title": "출사표",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 300,
+          "work_id": 180,
+          "title": "태양의 후예",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 302,
+          "work_id": 181,
+          "title": "터치",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 304,
+          "work_id": 183,
+          "title": "퍼퓸",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 306,
+          "work_id": 185,
+          "title": "푸른 바다의 전설",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 309,
+          "work_id": 188,
+          "title": "하늘에서 내리는 일억개의 별",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 311,
+          "work_id": 190,
+          "title": "하이클래스",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 314,
+          "work_id": 191,
+          "title": "하자있는 인간들",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 325,
+          "work_id": 199,
+          "title": "화유기",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 330,
+          "work_id": 202,
+          "title": "SKY 캐슬",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "경원재 바이 워커힐",
+      "address": "인천광역시 연수구 테크노파크로 200",
+      "address_is_old": false,
+      "latitude": 37.391611,
+      "longitude": 126.63723,
+      "place_type": "숙박",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 42,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 43,
+              "description": "김신과 은탁이 하룻밤을 보낸 곳",
+              "episode": 13,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 60,
+          "work_id": 12,
+          "title": "결혼백서",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 62,
+          "work_id": 13,
+          "title": "경우의 수",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 90,
+          "work_id": 33,
+          "title": "내 아이디는 강남미인",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 105,
+          "work_id": 45,
+          "title": "달리와 감자탕",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 112,
+          "work_id": 49,
+          "title": "더 케이투",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 120,
+          "work_id": 55,
+          "title": "돈꽃",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 139,
+          "work_id": 71,
+          "title": "매드독",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 147,
+          "work_id": 76,
+          "title": "모범택시",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 166,
+          "work_id": 92,
+          "title": "부암동 복수자들",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 173,
+          "work_id": 95,
+          "title": "브람스를 좋아하세요",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 176,
+          "work_id": 98,
+          "title": "빈센조",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 185,
+          "work_id": 103,
+          "title": "사랑의 불시착",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 200,
+          "work_id": 112,
+          "title": "시간",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 206,
+          "work_id": 115,
+          "title": "시크릿 부티크",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 213,
+          "work_id": 120,
+          "title": "악마판사",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 224,
+          "work_id": 128,
+          "title": "어바웃타임",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 248,
+          "work_id": 146,
+          "title": "우리, 사랑했을까",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 256,
+          "work_id": 151,
+          "title": "위대한 유혹자",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 303,
+          "work_id": 182,
+          "title": "파수꾼",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "제물포구락부",
+      "address": "인천광역시 제물포구 자유공원남로 25",
+      "address_is_old": false,
+      "latitude": 37.474586,
+      "longitude": 126.622487,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "월요일, 1월 1일, 설·추석 연휴",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 44,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 44,
+              "description": "도깨비를 모시는 유회장의 집",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "인천아트플랫폼",
+      "address": "인천광역시 제물포구 제물량로218번길 3",
+      "address_is_old": false,
+      "latitude": 37.472906,
+      "longitude": 126.62001,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 45,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 45,
+              "description": "김신과 은탁이 함께 걷는 장면",
+              "episode": 14,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 122,
+          "work_id": 57,
+          "title": "드림하이",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 126,
+          "work_id": 61,
+          "title": "럭키",
+          "type": "영화",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 130,
+          "work_id": 63,
+          "title": "레버리지:사기조작단",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 135,
+          "work_id": 67,
+          "title": "리치맨",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 149,
+          "work_id": 78,
+          "title": "목표가 생겼다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 182,
+          "work_id": 100,
+          "title": "사내맞선",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 198,
+          "work_id": 111,
+          "title": "스위치 - 세상을 바꿔라",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 222,
+          "work_id": 126,
+          "title": "어느 날 우리 집 현관으로 멸망이 들어왔다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 251,
+          "work_id": 148,
+          "title": "월간 집",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 266,
+          "work_id": 159,
+          "title": "일리있는 사랑",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 293,
+          "work_id": 174,
+          "title": "출사표",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "자유공원",
+      "address": "인천광역시 제물포구 제물량로232번길 46",
+      "address_is_old": false,
+      "latitude": 37.4752537,
+      "longitude": 126.621846,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 46,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": "촬영한 매점의 정확한 위치는 확인되지 않았어요.",
+          "scenes": [
+            {
+              "id": 46,
+              "description": "은탁이 우연히 김신을 부르는 매점 앞",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 148,
+          "work_id": 77,
+          "title": "모범형사",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 181,
+          "work_id": 100,
+          "title": "사내맞선",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 195,
+          "work_id": 108,
+          "title": "세가지 색 판타지",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 221,
+          "work_id": 126,
+          "title": "어느 날 우리 집 현관으로 멸망이 들어왔다",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 274,
+          "work_id": 163,
+          "title": "좋아하면 울리는",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 317,
+          "work_id": 192,
+          "title": "학교 2021",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "나주영상테마파크",
+      "address": "전라남도 나주시 공산면 덕음로 450",
+      "address_is_old": true,
+      "latitude": 34.979823,
+      "longitude": 126.60098,
+      "place_type": "명소",
+      "gone": true,
+      "can_add_to_trip": false,
+      "notice": "철거되어 지금은 볼 수 없어요. 그 자리에 남도의병역사박물관이 있어요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "없어짐",
+        "access": "해당 없음",
+        "business": "해당 없음"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 47,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 48,
+              "description": "고려 장군 김신이 전쟁에서 이기고 돌아와 죽임을 당하는 장면",
+              "episode": 1,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "넓은들 학원농장",
+      "address": "전북특별자치도 고창군 공음면 학원농장길 150",
+      "address_is_old": false,
+      "latitude": 35.37545,
+      "longitude": 126.542953,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": "연중무휴",
+      "closed_days_checked": "2026-12",
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 48,
+          "work_id": 1,
+          "title": "도깨비",
+          "type": "드라마",
+          "released_on": "2016-12-02",
+          "verified": true,
+          "notice": null,
+          "scenes": [
+            {
+              "id": 49,
+              "description": "김신과 은탁이 첫 입맞춤을 하는 메밀밭",
+              "episode": null,
+              "latitude": null,
+              "longitude": null
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "work_id": 5,
+          "title": "7일의 왕비",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 67,
+          "work_id": 16,
+          "title": "공동경비구역 JSA",
+          "type": "영화",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 269,
+          "work_id": 162,
+          "title": "조선로코 녹두전",
+          "type": "드라마",
+          "released_on": null,
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "황매산성",
+      "address": "경상남도 산청군 차황면 법평리 산 1",
+      "address_is_old": false,
+      "latitude": 35.486018,
+      "longitude": 127.97475,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 332,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "화왕산성",
+      "address": "경상남도 창녕군 창녕읍 옥천리 산322",
+      "address_is_old": false,
+      "latitude": 35.546106,
+      "longitude": 128.537389,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 333,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "합천영상테마파크",
+      "address": "경상남도 합천군 용주면 합천호수로 757",
+      "address_is_old": false,
+      "latitude": 35.5489346,
+      "longitude": 128.072475,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 334,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "삼릉숲",
+      "address": "경상북도 경주시 배동",
+      "address_is_old": false,
+      "latitude": 35.798733,
+      "longitude": 129.208281,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 335,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "만휴정",
+      "address": "경상북도 안동시 길안면 묵계하리길 42",
+      "address_is_old": false,
+      "latitude": 36.41043,
+      "longitude": 128.9099,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 336,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "고산정",
+      "address": "경상북도 안동시 도산면 가송길 177-42",
+      "address_is_old": false,
+      "latitude": 36.767715,
+      "longitude": 128.892121,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 337,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "계명대학교 대명캠퍼스",
+      "address": "대구광역시 남구 명덕로 104",
+      "address_is_old": false,
+      "latitude": 35.85427,
+      "longitude": 128.580543,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 338,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "계명한학촌",
+      "address": "대구광역시 달서구 달구벌대로 1095",
+      "address_is_old": false,
+      "latitude": 35.8555794,
+      "longitude": 128.484165,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 339,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "문화공감수정",
+      "address": "부산광역시 동구 홍곡로 75",
+      "address_is_old": false,
+      "latitude": 35.125713,
+      "longitude": 129.042622,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 340,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "한옥카페 선운각",
+      "address": "서울특별시 강북구 삼양로173길 223",
+      "address_is_old": false,
+      "latitude": 37.6549982,
+      "longitude": 126.999365,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 341,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "구 서도역",
+      "address": "전북특별자치도 남원시 사매면 서도길 32",
+      "address_is_old": false,
+      "latitude": 35.490738,
+      "longitude": 127.329307,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 342,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "선샤인스튜디오",
+      "address": "충청남도 논산시 연무읍 봉황로 90",
+      "address_is_old": false,
+      "latitude": 36.102539,
+      "longitude": 127.10657,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 343,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "운보의 집",
+      "address": "충청북도 청주시 청원구 내수읍 형동2길 92-41",
+      "address_is_old": false,
+      "latitude": 36.692197,
+      "longitude": 127.5651,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 344,
+          "work_id": 204,
+          "title": "미스터 션샤인",
+          "type": "드라마",
+          "released_on": "2018-07-07",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "옛 신촌역사",
+      "address": "서울특별시 서대문구 신촌역로 30",
+      "address_is_old": false,
+      "latitude": 37.5595153,
+      "longitude": 126.9428133,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": "작품에 나온 역이에요. 실제로 여기서 촬영했는지는 확인되지 않았어요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 345,
+          "work_id": 205,
+          "title": "응답하라 1994",
+          "type": "드라마",
+          "released_on": "2013-10-18",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "연세대학교 연희관",
+      "address": "서울특별시 서대문구 연세로 50",
+      "address_is_old": false,
+      "latitude": 37.5637563,
+      "longitude": 126.937546,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 346,
+          "work_id": 205,
+          "title": "응답하라 1994",
+          "type": "드라마",
+          "released_on": "2013-10-18",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "신촌 하숙집",
+      "address": "서울특별시 종로구 평창동",
+      "address_is_old": false,
+      "latitude": null,
+      "longitude": null,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": false,
+      "notice": "갈 수 없는 곳이에요. 사람이 사는 집이라 정확한 위치는 알려 드리지 않아요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "불가",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 347,
+          "work_id": 205,
+          "title": "응답하라 1994",
+          "type": "드라마",
+          "released_on": "2013-10-18",
+          "verified": false,
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    }
+  ]
+}

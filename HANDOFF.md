@@ -17,16 +17,14 @@
 | 개발용 DB (`infra/compose.yaml`) | 켜진다 | PC에서 PostgreSQL 18로 켜 봤다 |
 | 배포용 구성 (`infra/compose.deploy.yaml`) | PC에서 켜진다. 서버에는 올리지 않았다. 켜는 방법과 올리는 순서는 [infra](infra/README.md)에 있다 | `bash infra/smoke.sh`가 통과한다 |
 | 표 초안 (`contracts/schema.draft.sql`) | `V1`로 대신했다. 이제 쓰지 않는다 | - |
-| 초기 데이터 | **받지 않았다** | 데이터 저장소에서 좌표 두 곳의 검수를 기다린다 |
+| 초기 데이터 (#60) | `data-v2`를 받았다 (`V13__seed.sql`). 작품 205편, 장소 55곳이고 도깨비는 39곳이다. 새로 조사한 작품은 아직 없다. 공개일은 도깨비 말고는 거의 비어 있다 | `ContractFilesTest`, `LocationSafetyTest`가 통과한다. 장소 55곳의 API 응답을 `public_view.json`과 비교했다. CI에서 비교하는 시험은 아직 없다 |
 | CI (`.github/workflows/`) | 백엔드 시험과 프론트엔드 빌드(`ci.yml`)는 `main`과 `develop`의 PR과 병합 뒤에 돈다. 배포용 구성 확인(`smoke.yml`, 필수 아님)은 PR에서는 배포와 관련된 파일이 바뀔 때만, 병합 뒤에는 항상 돈다 | GitHub에서 통과했다 |
 | 브랜치 | `develop`이 기본 브랜치다. `main`과 `develop`에 보호 규칙이 있다 ([16 문서](docs/16-Git협업규칙.md)) | GitHub API로 적용된 규칙을 조회했다 |
 | AWS | **없다** | - |
 
 ## 다음 순서
 
-1. 데이터 저장소의 표 설정을 `V1`과 같게 바꾼 뒤 초기 데이터를 받는다 (`contracts/README.md`).
+1. 새로 조사한 작품을 두 번째로 받는 방법을 정한다 (`contracts/README.md`의 "다시 받을 때").
 2. 작품 페이지의 HTML을 서버에서 만들지, 미리 만들어 둘지 정한다. 지금은 HTML 본문이 비어 있어 검색엔진이 내용을 못 읽을 수 있다.
-3. 작품, 장소, 지도 API를 만들고 응답을 `public_view.json`과 비교한다.
+3. 작품과 장소 API의 응답을 CI에서 `public_view.json`과 비교한다 (#60의 마지막 PR).
 4. AWS를 쓸 수 있게 되면 사진을 S3로 바꾸고, 볼륨에 있던 사진을 옮긴다 (#52). 그전까지 서버에서 `down -v`를 하지 않는다. 올린 사진이 모두 사라진다.
-
-데이터를 기다리는 동안에는 지어낸 장소 몇 개로 개발한다.
