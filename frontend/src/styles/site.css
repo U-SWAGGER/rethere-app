@@ -212,6 +212,14 @@ body { margin: 0; background: #efe9df; }
 .stw .btn[aria-disabled='true'] { opacity:.45; cursor:not-allowed; }
 .av[data-g='true'] { border-style:dashed; background:transparent; }
 
+/* 이름만 적은 사람과 가입한 사람 잇기 */
+.lkr { cursor:pointer; border-bottom:1px solid var(--line); }
+.lkr input { width:20px; height:20px; margin:0 4px 0 0; accent-color:var(--red); }
+.lkd { margin-top:16px !important; border-top:1px solid var(--line); display:grid; grid-template-columns:56px minmax(0,1fr); }
+.lkd > * { padding:12px 0 !important; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.lkd dt { color:var(--muted); }
+.lkd .cap { display:block; }
+
 /* 꼬리말 */
 .ftr { margin-top:90px; border-top:1px solid var(--line); background:var(--paper); color:var(--muted); }
 .ftr .wrap { padding-top:24px; padding-bottom:30px; }
