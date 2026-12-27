@@ -13,6 +13,7 @@ import Place from './pages/Place';
 import Preparing from './pages/Preparing';
 import Records, { NotReady } from './pages/Records';
 import Rule from './pages/Rule';
+import Search from './pages/Search';
 import Settlement from './pages/Settlement';
 import SharedTrip from './pages/SharedTrip';
 import Trip from './pages/Trip';
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
       { path: '/shared/:key', element: <SharedTrip /> },
       { path: '/invites/:key', element: <Invite /> },
 
+      { path: '/search', element: <Search /> },
       { path: '/rule', element: <Rule /> },
       { path: '/admin/places', element: <AdminPlaces /> },
 
