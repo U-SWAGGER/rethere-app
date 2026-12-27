@@ -1,0 +1,336 @@
+import { useEffect, useState } from 'react';
+import type { FormEvent, ReactNode } from 'react';
+import { Link, useParams } from 'react-router';
+import { api, ApiError } from '../api';
+import type { PlaceDetail } from '../api';
+import { useAuth, useMember } from '../auth';
+import PlaceStat from '../components/PlaceStat';
+import { dayOf, koreaToday } from '../dates';
+import { ANSWERS, missing, TAGS, WORKS_SHOWN, worksToShow } from '../review';
+import type { Answer, Tag } from '../review';
+import NotFound from './NotFound';
+
+const CONTENT_MAX = 500;
+
+// 리뷰 쓰기. 사진(#36)과, 마지막 확인일이 어떻게 바뀌는지 알리는 말(#37)은 그 이슈에서 더한다
+export default function Review() {
+  const { placeId } = useParams();
+  const me = useMember();
+  const [place, setPlace] = useState<PlaceDetail>();
+  const [failure, setFailure] = useState<'missing' | 'error'>();
+
+  useEffect(() => {
+    api<PlaceDetail>(`/api/places/${encodeURIComponent(placeId!)}`)
+      .then(setPlace)
+      .catch((e) => setFailure(e instanceof ApiError && [400, 404].includes(e.status) ? 'missing' : 'error'));
+  }, [placeId]);
+
+  if (!me) return null;
+  if (failure === 'missing') return <NotFound />;
+  if (failure)
+    return (
+      <p role="alert" className="wrap bad" style={{ paddingTop: '48px' }}>
+        불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.
+      </p>
+    );
+  if (!place) return null;
+  return (
+    <>
+      <title>{`${place.name} 리뷰 쓰기 | Re:There`}</title>
+      <meta name="robots" content="noindex" />
+      <nav className="crumb wrap" aria-label="지금 위치">
+        <Link to={`/places/${place.id}`}>{place.name}</Link>
+        <span aria-hidden="true">&gt;</span>
+        <span>리뷰 쓰기</span>
+      </nav>
+      <section className="wrap">
+        {place.locationOpen ? (
+          <Form place={place} />
+        ) : (
+          <p className="sub">정확한 위치를 공개하지 않는 곳이라 리뷰를 받지 않아요.</p>
+        )}
+      </section>
+    </>
+  );
+}
+
+function Form({ place }: { place: PlaceDetail }) {
+  const { openLogin } = useAuth();
+  const today = koreaToday();
+  const [visitedOn, setVisitedOn] = useState('');
+  // 작품이 하나뿐이면 골라 둔다
+  const [workIds, setWorkIds] = useState(place.works.length === 1 ? [place.works[0].id] : []);
+  const [noWork, setNoWork] = useState(false);
+  const [q, setQ] = useState('');
+  const [rating, setRating] = useState(0);
+  const [status, setStatus] = useState<Answer | ''>('');
+  const [statusNote, setStatusNote] = useState('');
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [content, setContent] = useState('');
+  const [tried, setTried] = useState(false);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const left = missing({ visitedOn, workIds, noWork, rating, status, statusNote }, today);
+  const shown = worksToShow(place.works, workIds, q);
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (saving) return;
+    setTried(true);
+    setError('');
+    if (left.length) return;
+    setSaving(true);
+    try {
+      await api('/api/reviews', 'POST', {
+        placeId: place.id,
+        visitedOn,
+        workIds,
+        noWork,
+        rating,
+        status,
+        statusNote: status === 'OTHER' ? statusNote : null,
+        tags,
+        // 서버는 줄바꿈이 아닌 제어 문자를 받지 않는다. 붙여 넣은 글에는 탭이 흔하다
+        content: content.replace(/\t/g, ' '),
+      });
+      setDone(true);
+    } catch (e) {
+      const code = e instanceof ApiError ? e.status : 0;
+      if (code === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
+      else if (code === 400) setError('쓸 수 없는 글자나 날짜가 있어요. 다시 확인해 주세요.');
+      else if (code === 404 || code === 409) setError('지금은 리뷰를 남길 수 없는 장소예요.');
+      else setError('남기지 못했어요. 잠시 뒤에 다시 눌러 주세요.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (done)
+    return (
+      <div className="empty" role="status">
+        <p className="h3">기록을 남겼어요</p>
+        <p className="sub">{place.name}의 지금 모습을 알려 주셔서 고마워요.</p>
+        <Link className="btn sec2" to={`/places/${place.id}`} replace>
+          장소로 돌아가기
+        </Link>
+      </div>
+    );
+
+  return (
+    <div className="split">
+      <form className="form" onSubmit={save} noValidate>
+        <h1 className="h1">
+          {place.name},<br />
+          어땠나요?
+        </h1>
+        <p className="sub" style={{ margin: '10px 0 28px' }}>
+          날짜, 작품, 만족도, 지금 모습만 고르면 남길 수 있어요.
+        </p>
+        <fieldset>
+          <legend>언제 다녀왔나요?</legend>
+          <div className="chips">
+            {[
+              ['오늘', today],
+              ['어제', dayOf(today, 0)],
+            ].map(([label, date]) => (
+              <Chip key={label} on={visitedOn === date} onPick={() => setVisitedOn(date)}>
+                {label}
+              </Chip>
+            ))}
+            <input
+              type="date"
+              className="fld"
+              style={{ width: '172px' }}
+              aria-label="다녀온 날짜"
+              max={today}
+              value={visitedOn}
+              onChange={(e) => setVisitedOn(e.target.value)}
+            />
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>어떤 작품을 보고 갔나요?</legend>
+          <div>
+            {place.works.length > WORKS_SHOWN && (
+              <input
+                type="text"
+                className="fld"
+                style={{ marginBottom: '12px' }}
+                aria-label="작품 찾기"
+                placeholder={`작품 ${place.works.length}편에서 찾기`}
+                maxLength={50}
+                autoComplete="off"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                // 찾다가 Enter를 눌러도 리뷰를 보내지 않는다
+                onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+              />
+            )}
+            <div className="chips">
+              {shown.map((w) => (
+                <Chip
+                  key={w.id}
+                  on={workIds.includes(w.id)}
+                  onPick={() => {
+                    setNoWork(false);
+                    setWorkIds(toggle(workIds, w.id));
+                  }}
+                >
+                  {w.title}
+                </Chip>
+              ))}
+              <Chip
+                on={noWork}
+                onPick={() => {
+                  setNoWork(!noWork);
+                  setWorkIds([]);
+                }}
+              >
+                작품은 안 봤어요
+              </Chip>
+            </div>
+            <p className="sub" role="status">
+              {q.trim() && shown.every((w) => workIds.includes(w.id)) && '더 찾은 작품이 없어요.'}
+            </p>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>얼마나 만족했나요?</legend>
+          <div style={{ marginLeft: '-8px', display: 'flex', alignItems: 'center' }}>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className="star"
+                aria-pressed={rating === n}
+                aria-label={`5점 중 ${n}점`}
+                onClick={() => setRating(n)}
+              >
+                <svg
+                  width="34"
+                  height="34"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  style={{ color: n <= rating ? '#cf3425' : '#fff' }}
+                >
+                  <path
+                    d="M12 3.200 14.700 8.900 20.900 9.700 16.400 14 17.500 20.200 12 17.200 6.500 20.200 7.600 14 3.100 9.700 9.300 8.900Z"
+                    fill="currentColor"
+                    stroke="#cf3425"
+                    strokeWidth="1.400"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            ))}
+            <strong style={{ marginLeft: '10px', fontSize: '18px' }}>{rating > 0 && `${rating}점`}</strong>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>지금은 어떤 모습인가요?</legend>
+          <div className="chips">
+            {(Object.keys(ANSWERS) as Answer[]).map((a) => (
+              <Chip key={a} on={status === a} onPick={() => setStatus(a)}>
+                {ANSWERS[a]}
+              </Chip>
+            ))}
+          </div>
+          {status === 'OTHER' && (
+            <div style={{ marginTop: '14px' }}>
+              <label className="lab" htmlFor="note">
+                어떤 모습이었나요?
+              </label>
+              <input
+                id="note"
+                className="fld"
+                maxLength={50}
+                autoComplete="off"
+                aria-invalid={tried && !statusNote.trim()}
+                placeholder="예: 공사 중이라 가까이 갈 수 없었어요"
+                value={statusNote}
+                onChange={(e) => setStatusNote(e.target.value)}
+              />
+            </div>
+          )}
+          <p className="sub" aria-live="polite" style={{ marginTop: '10px', fontSize: '15px' }}>
+            {status && status !== 'SAME' && '운영자가 확인한 뒤 장소 정보에 반영해요.'}
+          </p>
+        </fieldset>
+        <fieldset>
+          <legend>
+            더 남기고 싶은 이야기{' '}
+            <span className="cap" style={{ fontWeight: '500' }}>
+              비워 두어도 돼요
+            </span>
+          </legend>
+          <div className="chips">
+            {(Object.keys(TAGS) as Tag[]).map((t) => (
+              <Chip key={t} on={tags.includes(t)} onPick={() => setTags(toggle(tags, t))}>
+                {TAGS[t]}
+              </Chip>
+            ))}
+          </div>
+          <textarea
+            className="fld"
+            aria-label="글로 남기기"
+            maxLength={CONTENT_MAX}
+            style={{ height: '112px', marginTop: '12px', padding: '12px 14px', resize: 'vertical', display: 'block' }}
+            placeholder="다음에 갈 사람에게 알려 주고 싶은 것"
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+          />
+          <p className="cap" style={{ marginTop: '4px', textAlign: 'right' }}>
+            {content.length} / {CONTENT_MAX}
+          </p>
+        </fieldset>
+        <div>
+          {(error || (tried && left.length > 0)) && (
+            <p role="alert" className="bad" style={{ marginBottom: '12px' }}>
+              {error || `아직 안 고른 것: ${left.join(', ')}`}
+            </p>
+          )}
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button className="btn pri" type="submit" style={{ flex: '1' }} aria-disabled={saving}>
+              기록 남기기
+            </button>
+            <Link className="btn sec2" to={`/places/${place.id}`}>
+              그만두기
+            </Link>
+          </div>
+          <p className="cap" style={{ marginTop: '12px' }}>
+            리뷰는 모두에게 공개돼요. 실제로 방문하지 않고 작성한 리뷰는 운영정책 위반으로 삭제될 수 있습니다.
+          </p>
+        </div>
+      </form>
+      <aside className="stick rvs">
+        <div className="box" style={{ padding: '16px' }}>
+          <h2 className="h3">{place.name}</h2>
+          {place.address && (
+            <p className="sub" style={{ fontSize: '15px' }}>
+              {place.address}
+            </p>
+          )}
+          <PlaceStat
+            place={{
+              visitState: place.visitState,
+              access: place.status.access,
+              lastCheckedOn: place.status.lastCheckedOn,
+            }}
+          />
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
+
+function Chip({ on, onPick, children }: { on: boolean; onPick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" className="chip" aria-pressed={on} onClick={onPick}>
+      {children}
+    </button>
+  );
+}
