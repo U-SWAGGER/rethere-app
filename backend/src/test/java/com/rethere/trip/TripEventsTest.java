@@ -232,6 +232,16 @@ class TripEventsTest {
         next(lines, CLOSED);
     }
 
+    /** 주석(":"으로 시작하는 줄)이면 화면의 코드가 볼 수 없어서 끊긴 것을 알지 못한다. */
+    @Test
+    void 살아_있다는_신호는_화면이_볼_수_있는_모양이다() throws Exception {
+        try (var reader = new java.io.BufferedReader(new java.io.InputStreamReader(connect(friend, trip).body()))) {
+            events.keepAlive();
+            var lines = reader.lines().filter(line -> !line.isEmpty()).limit(3).map(line -> line.replace(" ", "")).toList();
+            assertThat(lines).containsExactly(":connected", "event:alive", "data:alive");
+        }
+    }
+
     private String url(String path) {
         return "/api/trips/" + trip + path;
     }
@@ -257,7 +267,7 @@ class TripEventsTest {
         var lines = new LinkedBlockingQueue<String>();
         Thread.startVirtualThread(() -> {
             try (var reader = new java.io.BufferedReader(new java.io.InputStreamReader(response.body()))) {
-                reader.lines().filter(line -> !line.isEmpty() && !line.equals(":alive")).forEach(lines::add);
+                reader.lines().filter(line -> !line.isEmpty() && !line.contains("alive")).forEach(lines::add);
                 lines.add(CLOSED);
             } catch (Exception e) {
                 lines.add("오류로 끊김: " + e);

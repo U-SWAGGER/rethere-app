@@ -7,6 +7,7 @@ import { useAuth } from '../auth';
 import { closedDaysText } from '../closedDays';
 import { countDays, dayOf, monthDay, weekday } from '../dates';
 import { distanceKm, hasSpot } from '../route';
+import { useTripEvents } from '../useTripEvents';
 import { stateText } from '../visitState';
 import TripRoute from './TripRoute';
 import VisitWarning from './VisitWarning';
@@ -33,16 +34,7 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
   // 적고 있는 칸의 글. 일행이 그 일정을 다른 날로 옮겨 칸이 새로 그려져도 남게 여기에 둔다
   const [draft, setDraft] = useState<Draft>(blank);
 
-  // 일행이 고치면 서버가 알려 준다. 무엇이 바뀌었는지는 오지 않으므로 다시 불러온다.
-  // 연결된 때에도 불러와 그 전에 바뀐 것을 놓치지 않는다. 끊긴 때에 불러오면 내보내졌는지 안다
-  useEffect(() => {
-    const source = new EventSource(`/api/trips/${trip.id}/events`);
-    const refresh = () => void reload().catch(() => {});
-    source.onopen = refresh;
-    source.onmessage = refresh;
-    source.onerror = refresh;
-    return () => source.close();
-  }, [trip.id, reload]);
+  const lost = useTripEvents(trip.id, reload);
 
   useEffect(() => {
     const id = open?.startsWith('edit-') && Number(open.slice(5));
@@ -73,21 +65,26 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
   // 가는 날을 바꿨거나, 담은 뒤에 휴무일이나 통제가 새로 알려진 곳
   const warned = trip.places.filter((p) => p.warnings.length > 0 && !p.warningChecked);
 
+  // request가 false를 주면 서버가 저장하지 않고 다시 물은 것이다
   const run = async (request: () => Promise<unknown>, done: string) => {
     if (busy.current) return false;
     busy.current = true;
     setError('');
     setSaid('');
     try {
-      await request();
-      await reload();
-      setSaid(done);
-      return true;
+      const saved = await request();
+      // 저장은 됐다. "저장하지 못했어요"라고 하면 한 번 더 눌러 두 번 담긴다
+      await reload().catch(() => setError('저장했지만 바뀐 일정을 불러오지 못했어요. 곧 다시 불러올게요.'));
+      if (saved !== false) setSaid(done);
+      return saved !== false;
     } catch (e) {
       const status = e instanceof ApiError ? e.status : 0;
+      // 여러 개 가운데 일부만 저장됐거나, 저장됐는데 답을 못 받았을 수 있다. 서버에 있는 대로 보여준다
+      if (status !== 401 && status !== 400) await reload().catch(() => {});
       if (status === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
       else if (status === 400) setError('쓸 수 없는 글이나 날짜예요. 다시 확인해 주세요.');
-      else if (status === 404) setError('일행이 먼저 뺐거나 볼 수 없는 여행이에요. 새로고침해 주세요.');
+      else if (status === 404) setError('일행이 먼저 뺀 일정이에요.');
+      else if (!status) setError('인터넷이 끊겨 저장하지 못했을 수 있어요. 일정을 확인하고 다시 눌러 주세요.');
       else setError('저장하지 못했어요. 잠시 뒤에 다시 눌러 주세요.');
       return false;
     } finally {
@@ -132,6 +129,7 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
           (e) => {
             if (!(e instanceof ApiError && e.status === 422)) throw e;
             warnings = e.warnings;
+            return false;
           },
         ),
       '일정을 수정했어요.',
@@ -229,6 +227,9 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
         {/* 줄이 생기면 단추가 밀려 잘못 누른다. 바뀐 일정이 바로 보이므로 화면 읽기 프로그램에만 알린다 */}
         <p role="status" className="sr">
           {said}
+        </p>
+        <p role="status" className={lost ? 'lost' : 'sr'}>
+          {lost && '연결이 끊겨 일행이 고친 것이 안 보일 수 있어요. 다시 연결하고 있어요.'}
         </p>
         {days.map((day) => {
           const items = trip.places.filter((p) => p.day === day);

@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -40,10 +41,12 @@ public class TripEvents {
     private final Set<Connection> connections = ConcurrentHashMap.newKeySet();
     // 저장한 사람의 응답이 일행의 연결을 기다리지 않게 따로 보낸다. 하나라서 보내는 순서가 바뀌지 않는다
     private final ExecutorService sender = Executors.newSingleThreadExecutor();
+    private final JdbcClient jdbc;
     private final TripAccess access;
     private final CurrentUser currentUser;
 
-    TripEvents(TripAccess access, CurrentUser currentUser) {
+    TripEvents(JdbcClient jdbc, TripAccess access, CurrentUser currentUser) {
+        this.jdbc = jdbc;
         this.access = access;
         this.currentUser = currentUser;
     }
@@ -66,6 +69,12 @@ public class TripEvents {
         return connection.emitter();
     }
 
+    /** 일정을 고친 곳에서 부른다. 고친 사람과 시각을 적고 알린다. member는 일행 번호(trip_members)다. */
+    void edited(int tripId, int member) {
+        jdbc.sql("UPDATE trips SET updated_by = ?, updated_at = now() WHERE id = ?").params(member, tripId).update();
+        changed(tripId);
+    }
+
     /**
      * 일정이나 일행을 바꾸는 곳에서 부른다. 트랜잭션 안이면 저장이 끝난 뒤에 보내고, 되돌려지면 보내지 않는다.
      * 나갔거나 내보내진 사람의 연결과 지운 여행의 연결은 이때 끊는다.
@@ -84,11 +93,14 @@ public class TripEvents {
         }
     }
 
-    /** 조용한 연결을 중간의 서버가 끊지 않게 하고, 이미 닫힌 연결과 탈퇴한 사람의 연결을 정리한다. */
+    /**
+     * 조용한 연결을 중간의 서버가 끊지 않게 하고, 이미 닫힌 연결과 탈퇴한 사람의 연결을 정리한다.
+     * 화면은 이것이 한참 오지 않으면 끊긴 것으로 보고 다시 연결한다. 주석으로 보내면 화면의 코드가 볼 수 없다.
+     */
     @Scheduled(fixedRate = 20, timeUnit = TimeUnit.SECONDS)
     void keepAlive() {
         connections.stream().map(Connection::tripId).distinct()
-                .forEach(tripId -> sender.execute(() -> push(tripId, SseEmitter.event().comment("alive"))));
+                .forEach(tripId -> sender.execute(() -> push(tripId, SseEmitter.event().name("alive").data("alive"))));
     }
 
     /** 열린 연결이 있으면 서버가 꺼질 때 끝나기를 기다리느라 늦어진다. */
