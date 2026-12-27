@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import Layout from './components/Layout';
+import AdminPlaces from './pages/AdminPlaces';
 import Friends from './pages/Friends';
 import Home from './pages/Home';
 import Join from './pages/Join';
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
 
       { path: '/rule', element: <Rule /> },
+      { path: '/admin/places', element: <AdminPlaces /> },
 
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
       { path: '/search', element: <Preparing title="찾기" /> },
