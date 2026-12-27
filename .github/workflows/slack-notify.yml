@@ -1,0 +1,40 @@
+# 사람이 할 일이 생겼을 때만 Slack에 한글로 알린다. 무엇을 보내는지는 .github/notify/notify.mjs에 있다
+# 저장소 비밀값 SLACK_WEBHOOK_URL이 없으면 아무것도 보내지 않는다. SLACK_MEMBERS도 비밀값이다. 변수로 두면 공개되는 실행 기록에 찍힌다
+name: Slack notify
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, review_requested]
+  pull_request_review:
+    types: [submitted]
+  issue_comment:
+    types: [created]
+  issues:
+    types: [assigned]
+  workflow_run:
+    workflows: [CI, Smoke]
+    types: [completed]
+    branches: [main, develop]
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+jobs:
+  notify:
+    name: slack notify
+    # 성공한 CI까지 실행하지 않는다
+    if: >-
+      github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push'
+      && contains(fromJSON('["failure", "timed_out"]'), github.event.workflow_run.conclusion))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # PR에서 고친 스크립트가 아니라 합쳐진 것을 쓴다. 비밀값을 쓰기 때문이다
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/notify
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SLACK_MEMBERS: ${{ secrets.SLACK_MEMBERS }}
+        run: if [ -f .github/notify/notify.mjs ]; then node .github/notify/notify.mjs; fi
