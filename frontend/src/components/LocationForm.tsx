@@ -33,8 +33,8 @@ export default function LocationForm({ place, onSaved }: { place: AdminPlace; on
     e.preventDefault();
     if (level === 'AREA_ONLY' && !area.trim()) return setMessage({ text: '동 이름까지의 주소를 적어 주세요.', error: true });
     setMessage(undefined);
-    // 이미 숨긴 곳의 동 이름이나 안내를 고칠 때는 지울 좌표가 없어서 묻지 않는다
-    if (now !== 'EXACT' && level !== 'EXACT') save();
+    // 이미 숨긴 곳의 동 이름이나 안내를 고칠 때는 지울 좌표가 없어서 묻지 않는다. 안내가 비면 장소가 사라지므로 묻는다
+    if (now !== 'EXACT' && level !== 'EXACT' && notice.trim()) save();
     else setAsking(true);
   };
 
@@ -52,7 +52,7 @@ export default function LocationForm({ place, onSaved }: { place: AdminPlace; on
       const status = e instanceof ApiError ? e.status : 0;
       if (status === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
       else if (status === 400)
-        setMessage({ text: '주소는 동 이름까지만 적어 주세요. 도로 이름, 번지, 건물 번호는 넣을 수 없어요.', error: true });
+        setMessage({ text: '주소는 시·군·구와 동 이름만 적어 주세요. 도로, 번지, 건물 이름은 넣을 수 없어요.', error: true });
       else setMessage({ text: '바꾸지 못했어요. 잠시 뒤에 다시 눌러 주세요.', error: true });
     } finally {
       setSaving(false);
@@ -126,14 +126,14 @@ export default function LocationForm({ place, onSaved }: { place: AdminPlace; on
           위치 공개 바꾸기
         </button>
       </div>
-      {asking && <Confirm place={place} open={level === 'EXACT'} onYes={save} onClose={() => setAsking(false)} />}
+      {asking && <Confirm place={place} open={level === 'EXACT'} vanish={!notice.trim()} onYes={save} onClose={() => setAsking(false)} />}
     </form>
   );
 }
 
-type ConfirmProps = { place: AdminPlace; open: boolean; onYes: () => void; onClose: () => void };
+type ConfirmProps = { place: AdminPlace; open: boolean; vanish: boolean; onYes: () => void; onClose: () => void };
 
-function Confirm({ place, open, onYes, onClose }: ConfirmProps) {
+function Confirm({ place, open, vanish, onYes, onClose }: ConfirmProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
@@ -147,7 +147,7 @@ function Confirm({ place, open, onYes, onClose }: ConfirmProps) {
       <p id="ask-text" className="sub">
         {open
           ? `‘${place.name}’의 별칭, 장면, 출처가 다시 보여요. 지운 주소와 좌표는 돌아오지 않아서 주소를 새로 적어야 하고, 좌표가 없는 동안 지도에 핀이 없어요.`
-          : `‘${place.name}’의 좌표와 자세한 주소가 바뀐 기록에서도 지워지고 되돌릴 수 없어요.`}
+          : `‘${place.name}’의 좌표와 자세한 주소가 바뀐 기록에서도 지워지고 되돌릴 수 없어요.${vanish ? ' 안내가 비어 있어서 장소도 화면에서 사라져요.' : ''}`}
       </p>
       <div style={{ marginTop: '20px', display: 'flex', gap: '8px' }}>
         <button type="button" className="btn pri" style={{ flex: '1' }} onClick={() => ref.current?.close()}>

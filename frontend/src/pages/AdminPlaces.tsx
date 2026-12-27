@@ -79,7 +79,8 @@ function Places() {
                   <span className="cap">{p.address ?? '주소 없음'}</span>
                 </span>
                 <span className="cap" style={{ flex: 'none' }}>
-                  {p.hidden ? '숨김' : STATES[p.state]}
+                  {/* 위치를 숨겼는데 안내가 없으면 다른 화면에 나오지 않는다 */}
+                  {p.hidden ? '숨김' : p.locationVisibility !== 'EXACT' && !p.notice ? '안 보임' : STATES[p.state]}
                 </span>
               </button>
             ))}

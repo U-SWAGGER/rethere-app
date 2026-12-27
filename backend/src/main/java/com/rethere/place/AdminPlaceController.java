@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,9 @@ class AdminPlaceController {
 
     private static final String EXACT = "EXACT";
     private static final String AREA_ONLY = "AREA_ONLY";
+    // 마지막만 동, 가, 읍, 면, 리다. "종로3가"처럼 가 앞에는 숫자가 있어야 한다. 없으면 "상가"도 통과한다
+    private static final Pattern AREA = Pattern.compile(
+            "([가-힣]{1,10}(도|시|군|구|읍|면) )*[가-힣]{1,10}(\\d{0,2}동|\\d{1,2}가|읍|면|리)");
     /** 위치를 숨길 때 이력에 값 대신 적는다 (docs/15 3장). */
     private static final String MASKED = "가림";
 
@@ -220,11 +224,13 @@ class AdminPlaceController {
         return text.matches("[\\s\\p{Z}\\p{Cf}]*") ? null : text;
     }
 
-    /** 동 이름까지의 주소. 도로 번호, 번지, 건물 번호가 보이면 400이다. 사람의 확인을 대신하지는 못한다. */
+    /**
+     * 시·군·구와 동 이름만 있는 주소. 막을 것을 찾지 않고 받을 모양을 정해 둔다. 막을 것을 찾으면 "가짜동12-3"이나
+     * "가짜맨션 가동"처럼 빠져나간다. 동 이름처럼 생긴 건물 이름은 구분하지 못하므로 사람의 확인을 대신하지는 못한다.
+     */
     private static String cleanArea(String input) {
-        String area = clean(input, 300);
-        if (area == null || !area.matches(".*(동|가|읍|면|리)")
-                || area.matches(".*((로|길)\\s*\\d+(-\\d+)?([\\s,].*)?|\\s\\d.*|\\d{3}.*)")) {
+        String area = clean(input == null ? null : input.replaceAll("[\\s\\p{Z}]+", " "), 300);
+        if (area == null || !AREA.matcher(area).matches()) {
             throw bad("주소는 동 이름까지만 적는다");
         }
         return area;
