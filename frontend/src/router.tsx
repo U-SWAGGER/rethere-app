@@ -4,6 +4,7 @@ import Friends from './pages/Friends';
 import Home from './pages/Home';
 import Join from './pages/Join';
 import LoginDone from './pages/LoginDone';
+import MapView from './pages/MapView';
 import MyInfo from './pages/MyInfo';
 import NotFound from './pages/NotFound';
 import Place from './pages/Place';
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
       { path: '/works', element: <Works /> },
       { path: '/works/:workId', element: <Work /> },
       { path: '/places/:placeId', element: <Place /> },
+      { path: '/map', element: <MapView /> },
       { path: '/join', element: <Join /> },
       { path: '/login/done', element: <LoginDone /> },
       { path: '/me', element: <MyInfo /> },
@@ -41,7 +43,6 @@ export const router = createBrowserRouter([
       { path: '/trips/:tripId', element: <Trip /> },
 
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
-      { path: '/map', element: <Preparing title="지도" /> },
       { path: '/search', element: <Preparing title="찾기" /> },
       { path: '/request', element: <Preparing title="촬영지 찾기 요청" /> },
       { path: '/rule', element: <Preparing title="확인 기준" /> },

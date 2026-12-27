@@ -36,6 +36,7 @@ export type Me = {
   joined: boolean;
   admin: boolean;
   providers: (keyof typeof PROVIDER)[];
+  mapConsent: boolean;
 };
 
 // GET /api/trips. 날짜는 "2027-01-14" 모양이고, 하루 여행이면 두 날짜가 같다
@@ -100,4 +101,17 @@ export type PlaceDetail = {
     notice: string | null;
     scenes: string[];
   }[];
+};
+
+// GET /api/map/pins. 장소마다 하나이고, 위치를 공개하지 않는 장소는 없다. 작품은 5편까지다
+export type MapPin = {
+  placeId: number;
+  name: string;
+  address: string | null;
+  latitude: number;
+  longitude: number;
+  visitState: VisitState;
+  access: Access;
+  lastCheckedOn: string | null;
+  works: { id: number; title: string }[];
 };
