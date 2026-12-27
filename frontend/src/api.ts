@@ -1,6 +1,10 @@
 // API를 부른다. 성공이 아니면 상태 코드를 담은 ApiError를 던진다
 export class ApiError extends Error {
-  constructor(public status: number) {
+  constructor(
+    public status: number,
+    // 422일 때만 읽는다. 일정에 넣기 전에 물어볼 경고다
+    public warnings: Warning[] = [],
+  ) {
     super(`API ${status}`);
   }
 }
@@ -16,7 +20,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!res.ok) throw new ApiError(res.status);
+  if (!res.ok) throw new ApiError(res.status, res.status === 422 ? (await res.json()).warnings : []);
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
@@ -67,7 +71,15 @@ export type TripPlace = {
   latitude: number | null;
   longitude: number | null;
   memo: string | null;
+  // null이면 휴무일을 모른다. 촬영지가 아니거나 hidden이어도 null이다
+  closedDays: ClosedDays | null;
+  // 지금 날짜에 알릴 경고와, 보고 그대로 두기로 했는지
+  warnings: Warning[];
+  warningChecked: boolean;
 };
+// CLOSED는 매주 쉬는 요일과 날짜가 겹치는 것, RESTRICTED는 사유지나 통제다
+export type Warning = 'CLOSED' | 'RESTRICTED';
+export type ClosedDays = { days: string; checked: string };
 export type TripDetail = Trip & { places: TripPlace[] };
 
 // GET /api/trips/{id}/memos. 먼저 적은 것이 앞이다
@@ -143,7 +155,7 @@ export type PlaceDetail = {
   longitude: number | null;
   aliases: string[];
   status: { existence: string; access: Access; business: string; lastCheckedOn: string | null };
-  closedDays: { days: string; checked: string } | null;
+  closedDays: ClosedDays | null;
   works: {
     id: number;
     title: string;
