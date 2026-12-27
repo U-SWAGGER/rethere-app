@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth';
+import { useNotifications } from '../notifications';
 import BackMark from './BackMark';
 
-// 머리말. 알림(#41)은 그 기능을 만들 때 옮긴다
+// 머리말
 export default function Header() {
   const [menu, setMenu] = useState(false);
   const close = () => setMenu(false);
@@ -12,6 +13,7 @@ export default function Header() {
   const { pathname } = useLocation();
   const showSearch = pathname !== '/' && pathname !== '/search';
   const { me, openLogin, logout } = useAuth();
+  const unread = useNotifications().list?.filter((n) => !n.read).length ?? 0;
   const login = () => {
     close();
     openLogin();
@@ -50,6 +52,29 @@ export default function Header() {
                 <path d="M11 18.200a7.200 7.200 0 1 0 0-14.400 7.200 7.200 0 0 0 0 14.400M16.300 16.300 20.500 20.500" />
               </svg>
               <span>작품·장소 검색</span>
+            </Link>
+          )}
+          {me?.joined && (
+            <Link
+              to="/notifications"
+              className="ib bel"
+              onClick={close}
+              aria-label={unread ? `알림, 새 소식 ${unread}개` : '알림'}
+            >
+              <svg
+                width="21"
+                height="21"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 16.500V10.800a6 6 0 0 1 12 0v5.700l1.500 1.800h-15ZM10 20.800h4" />
+              </svg>
+              {unread > 0 && <i />}
             </Link>
           )}
           {me === null && (

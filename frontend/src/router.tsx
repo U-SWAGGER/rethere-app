@@ -9,6 +9,7 @@ import LoginDone from './pages/LoginDone';
 import MapView from './pages/MapView';
 import MyInfo from './pages/MyInfo';
 import NotFound from './pages/NotFound';
+import Notifications from './pages/Notifications';
 import Place from './pages/Place';
 import Preparing from './pages/Preparing';
 import Records, { NotReady } from './pages/Records';
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
       { path: '/login/done', element: <LoginDone /> },
       { path: '/me', element: <MyInfo /> },
       { path: '/friends', element: <Friends /> },
+      { path: '/notifications', element: <Notifications /> },
       {
         path: '/records',
         element: <Records />,
