@@ -119,6 +119,18 @@ body { margin: 0; background: #efe9df; }
 .tabs button, .tabs a { min-height:48px; padding:0 2px; border:0; border-bottom:2px solid transparent; margin-bottom:-1px; background:transparent; color:var(--muted); font-size:14px; font-weight:650; white-space:nowrap; }
 .tabs button[aria-pressed='true'], .tabs button[aria-selected='true'], .tabs a[aria-current='true'] { border-color:var(--red) !important; color:var(--ink) !important; }
 .xop { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 8px; }
+.xop .w { grid-column:1/-1; }
+
+/* 운영: 장소 자료 */
+.adg { padding-top:24px; display:grid; grid-template-columns:340px minmax(0,1fr); gap:16px; align-items:start; }
+.adp { padding:22px; }
+.ada { margin-top:20px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.pks { max-height:640px; overflow-y:auto; }
+.pk { width:100%; min-height:64px; padding:10px 14px; border:0; border-top:1px solid var(--line); background:transparent; text-align:left; display:flex; align-items:center; gap:12px; }
+.pk:hover { background:var(--linen); }
+.pk[aria-pressed='true'] { background:#e8e1d5; }
+.rs .adp input.fld:disabled { background:var(--linen); color:var(--muted); cursor:not-allowed; }
+.adp .btn:disabled { opacity:.45; cursor:not-allowed; }
 
 /* 공유 메모 */
 .xl { margin-top:10px !important; border-top:1px solid var(--line); }
@@ -203,6 +215,9 @@ body { margin: 0; background: #efe9df; }
   .mnav { padding-inline:18px; }
   .meg { grid-template-columns:minmax(0,1fr); gap:25px; }
   .mew { grid-column:auto; }
+  .adg { grid-template-columns:minmax(0,1fr); }
+  .adp { padding:17px; }
+  .pks { max-height:300px; }
   .form { max-width:none; }
   .tpg { grid-template-columns:minmax(0,1fr); gap:10px; }
   .split { grid-template-columns:minmax(0,1fr); gap:22px; }
