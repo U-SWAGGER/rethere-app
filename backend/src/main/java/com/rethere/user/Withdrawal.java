@@ -11,7 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * 탈퇴. 되돌릴 수 없다. 사용자의 줄을 지우고, 함께 쓰던 여행에는 이름 없는 일행의 줄만 남긴다 (docs/02).
  *
- * <p>친구와 알림, 리뷰는 외래 키가 함께 지운다. 사용자를 가리키는 표를 새로 만들면 여기서 지우거나 ON DELETE CASCADE를 건다.
+ * <p>친구와 알림, 리뷰, 목록은 외래 키가 함께 지운다. 사용자를 가리키는 표를 새로 만들면 여기서 지우거나 ON DELETE CASCADE를 건다.
  * 둘 다 빠뜨리면 DB가 막아서 탈퇴가 실패한다. 사진(#36)은 아직 표가 없다.
  */
 @Component
