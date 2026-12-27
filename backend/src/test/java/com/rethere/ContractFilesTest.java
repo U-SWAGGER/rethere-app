@@ -45,13 +45,17 @@ class ContractFilesTest {
 
     /** 이 저장소의 V 파일이 처음 표 7개에 넣어야 하는 줄 수. 받은 데이터가 없으면 모두 0이다. */
     static Map<String, Long> expectedRows() {
-        // 저장소 맨 위에서 켜도, backend/에서 켜도 찾는다
+        return check(root().resolve("contracts"), root().resolve("backend/src/main/resources/db/migration"));
+    }
+
+    /** 저장소의 맨 위 폴더. 맨 위에서 켜도, backend/에서 켜도 찾는다. */
+    static Path root() {
         Path root = Path.of("").toAbsolutePath();
         while (!Files.exists(root.resolve("contracts/README.md"))) {
             root = root.getParent();
             require(root != null, "contracts 폴더를 찾지 못했다");
         }
-        return check(root.resolve("contracts"), root.resolve("backend/src/main/resources/db/migration"));
+        return root;
     }
 
     private static Map<String, Long> check(Path contracts, Path migrations) {
