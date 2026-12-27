@@ -1,0 +1,65 @@
+package com.rethere.user;
+
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * 탈퇴. 되돌릴 수 없다. 사용자의 줄을 지우고, 함께 쓰던 여행에는 이름 없는 일행의 줄만 남긴다 (docs/02).
+ *
+ * <p>친구와 알림은 외래 키가 함께 지운다. 사용자를 가리키는 표를 새로 만들면 여기서 지우거나 ON DELETE CASCADE를 건다.
+ * 둘 다 빠뜨리면 DB가 막아서 탈퇴가 실패한다. 리뷰와 사진(#34, #36)은 아직 표가 없다.
+ */
+@Component
+class Withdrawal {
+
+    private static final String MY_TRIPS = "SELECT trip_id FROM trip_members WHERE user_id = ?";
+
+    private final JdbcClient jdbc;
+
+    Withdrawal(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    /** 그사이 여행이 늘거나 줄었으면 409다. 아무것도 바뀌지 않았으니 다시 부르면 된다. */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void withdraw(int userId) {
+        // 여행을 번호 순서로, 그다음 사용자를 잠근다. 지출이나 다른 사람의 탈퇴와 순서가 다르면 서로 기다리다 멈춘다 (docs/18)
+        List<Integer> locked = jdbc.sql("SELECT id FROM trips WHERE id IN (" + MY_TRIPS
+                + ") ORDER BY id FOR NO KEY UPDATE").param(userId).query(Integer.class).list();
+        jdbc.sql("SELECT id FROM users WHERE id = ? FOR UPDATE").param(userId).query(Integer.class).optional();
+        // 사용자를 잠근 뒤에는 새 여행에 들어갈 수 없다. 그전에 들어간 여행은 잠그지 못했으므로 처음부터 다시 한다
+        if (!locked.equals(jdbc.sql(MY_TRIPS + " ORDER BY trip_id").param(userId).query(Integer.class).list())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "그사이 여행이 바뀌었다");
+        }
+
+        jdbc.sql("""
+                DELETE FROM trips t USING trip_members me
+                WHERE me.trip_id = t.id AND me.user_id = ? AND me.role = 'OWNER' AND NOT EXISTS (
+                    SELECT 1 FROM trip_members m WHERE m.trip_id = t.id AND m.id <> me.id AND m.status = 'JOINED')
+                """).param(userId).update();
+        List<Integer> handOver = jdbc.sql(MY_TRIPS + " AND role = 'OWNER'").param(userId)
+                .query(Integer.class).list();
+        // 정산에서는 계속 나눈다. 초대만 받은 사람은 나눈 적이 없으므로 넣지 않는다
+        jdbc.sql("""
+                UPDATE trip_members SET user_id = NULL, record_key = NULL, role = 'MEMBER', status = 'LEFT',
+                    in_settlement = in_settlement AND status <> 'INVITED'
+                WHERE user_id = ?
+                """).param(userId).update();
+        for (int tripId : handOver) {
+            jdbc.sql("""
+                    UPDATE trip_members SET role = 'OWNER' WHERE id = (
+                        SELECT id FROM trip_members WHERE trip_id = ? AND status = 'JOINED'
+                        ORDER BY joined_at, id LIMIT 1)
+                    """).param(tripId).update();
+        }
+
+        jdbc.sql("DELETE FROM user_consents WHERE user_id = ?").param(userId).update();
+        jdbc.sql("DELETE FROM user_logins WHERE user_id = ?").param(userId).update();
+        jdbc.sql("DELETE FROM users WHERE id = ?").param(userId).update();
+    }
+}
