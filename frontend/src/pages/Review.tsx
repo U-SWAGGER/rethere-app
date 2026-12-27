@@ -112,9 +112,14 @@ function Form({ place }: { place: PlaceDetail }) {
       <div className="empty" role="status">
         <p className="h3">기록을 남겼어요</p>
         <p className="sub">{place.name}의 지금 모습을 알려 주셔서 고마워요.</p>
-        <Link className="btn sec2" to={`/places/${place.id}`} replace>
-          장소로 돌아가기
-        </Link>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
+          <Link className="btn pri" to="/records" replace>
+            내 기록 보기
+          </Link>
+          <Link className="btn sec2" to={`/places/${place.id}`} replace>
+            장소로 돌아가기
+          </Link>
+        </div>
       </div>
     );
 

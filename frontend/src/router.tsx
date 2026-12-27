@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import Layout from './components/Layout';
 import AdminPlaces from './pages/AdminPlaces';
+import Been from './pages/Been';
 import Friends from './pages/Friends';
 import Home from './pages/Home';
 import Invite from './pages/Invite';
@@ -41,8 +42,8 @@ export const router = createBrowserRouter([
         path: '/records',
         element: <Records />,
         children: [
-          // 다녀온 곳(#38)과 저장한 곳(#39)은 아직 만들지 않았다
-          { index: true, element: <NotReady /> },
+          { index: true, element: <Been /> },
+          // 저장한 곳(#39)은 아직 만들지 않았다
           { path: 'saved', element: <NotReady /> },
           { path: 'trips', element: <Trips /> },
         ],
