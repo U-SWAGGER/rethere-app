@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api, ApiError } from '../api';
 import { useAuth } from '../auth';
+import CopyLink from './CopyLink';
 
-// 만든 사람이 보기 링크를 보내는 창. 이미지로 저장과 일행 초대는 그 기능을 만들 때 더한다
-export default function ShareTrip({ tripId, onClose }: { tripId: number; onClose: () => void }) {
+type Props = { tripId: number; onInvite: () => void; onClose: () => void };
+
+// 만든 사람이 보기 링크를 보내는 창. 이미지로 저장은 그 기능을 만들 때 더한다
+export default function ShareTrip({ tripId, onInvite, onClose }: Props) {
   const { openLogin } = useAuth();
   const ref = useRef<HTMLDialogElement>(null);
-  const input = useRef<HTMLInputElement>(null);
   const [key, setKey] = useState<string>();
-  const [message, setMessage] = useState<{ text: string; error?: boolean }>();
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
@@ -25,24 +27,13 @@ export default function ShareTrip({ tripId, onClose }: { tripId: number; onClose
         if (e instanceof ApiError && e.status === 401) {
           ref.current?.close();
           openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
-        } else setMessage({ text: '링크를 만들지 못했어요. 창을 닫고 다시 열어 주세요.', error: true });
+        } else setError('링크를 만들지 못했어요. 창을 닫고 다시 열어 주세요.');
       },
     );
     return () => {
       open = false;
     };
   }, [tripId, openLogin]);
-
-  const copy = () =>
-    Promise.resolve()
-      .then(() => navigator.clipboard.writeText(input.current!.value))
-      .then(
-        () => setMessage({ text: '보기 링크를 복사했어요.' }),
-        () => {
-          input.current?.select();
-          setMessage({ text: '복사하지 못했어요. 링크를 직접 복사해 주세요.', error: true });
-        },
-      );
 
   return (
     <dialog ref={ref} className="dlg" aria-label="여행 공유" onClose={onClose}>
@@ -76,27 +67,28 @@ export default function ShareTrip({ tripId, onClose }: { tripId: number; onClose
       <p className="cap" style={{ margin: '2px 0 12px' }}>
         링크를 받은 사람은 누구나 일정을 볼 수 있고, 보낸 뒤에는 끌 수 없어요. 숙소, 정산, 메모는 보이지 않아요.
       </p>
-      <div style={{ display: 'flex', gap: '8px' }}>
-        <input
-          ref={input}
-          className="fld"
-          readOnly
-          aria-label="보기 링크"
-          value={key ? `${location.origin}/shared/${key}` : ''}
-          placeholder="링크를 만들고 있어요"
-        />
-        <button type="button" className="btn pri" style={{ flex: 'none' }} disabled={!key} onClick={copy}>
-          복사
-        </button>
-      </div>
-      <p role={message?.error ? 'alert' : 'status'} className={message?.error ? 'bad' : 'cap'} style={{ marginTop: '8px' }}>
-        {message?.text}
-      </p>
+      <CopyLink label="보기 링크" path={key && `/shared/${key}`} />
+      {error && (
+        <p role="alert" className="bad">
+          {error}
+        </p>
+      )}
       {key && (
         <Link to={`/shared/${key}`} className="txt" style={{ marginTop: '6px', fontSize: '15px' }}>
           받은 사람에게 보이는 화면
         </Link>
       )}
+      <div className="lrow" style={{ marginTop: '10px', borderTop: '1px solid var(--line)', borderBottom: '0' }}>
+        <span style={{ flex: '1' }}>함께 수정할 사람 부르기</span>
+        <button
+          type="button"
+          className="btn sec2"
+          style={{ minHeight: '44px', padding: '0 16px', fontSize: '15px' }}
+          onClick={onInvite}
+        >
+          일행 초대
+        </button>
+      </div>
     </dialog>
   );
 }
