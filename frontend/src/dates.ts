@@ -19,3 +19,12 @@ export const weekday = (d: string) => `${'일월화수목금토'[new Date(d).get
 // 서버가 준 시각을 이 기기의 시간으로 적는다. 예: 1월 3일 오후 7:06
 export const until = (instant: string) =>
   new Date(instant).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+// 예: 방금, 10분 전, 3시간 전, 2일 전
+export function ago(instant: string, now = Date.now()) {
+  const minutes = Math.floor((now - Date.parse(instant)) / 60_000);
+  if (minutes < 1) return '방금';
+  if (minutes < 60) return `${minutes}분 전`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? `${hours}시간 전` : `${Math.floor(hours / 24)}일 전`;
+}

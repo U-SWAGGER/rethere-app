@@ -6,12 +6,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,9 +34,17 @@ class AdminPlaceController {
             SELECT p.id, p.name, p.address,
                    CASE WHEN p.visibility = '없어진 촬영지' OR s.existence = '없어짐' THEN '없어진 촬영지'
                         ELSE COALESCE(s.access, '모름') END AS state,
-                   s.last_checked_on, p.location_visibility = 'EXACT' AS location_open, p.visibility = '숨김' AS hidden
+                   s.last_checked_on, p.location_visibility, p.notice, p.visibility = '숨김' AS hidden
             FROM places p LEFT JOIN place_status s ON s.place_id = p.id
             """;
+
+    private static final String EXACT = "EXACT";
+    private static final String AREA_ONLY = "AREA_ONLY";
+    // 마지막만 동, 가, 읍, 면, 리다. "종로3가"처럼 가 앞에는 숫자가 있어야 한다. 없으면 "상가"도 통과한다
+    private static final Pattern AREA = Pattern.compile(
+            "([가-힣]{1,10}(도|시|군|구|읍|면) )*[가-힣]{1,10}(\\d{0,2}동|\\d{1,2}가|읍|면|리)");
+    /** 위치를 숨길 때 이력에 값 대신 적는다 (docs/15 3장). */
+    private static final String MASKED = "가림";
 
     private final JdbcClient jdbc;
     private final CurrentUser currentUser;
@@ -47,10 +57,15 @@ class AdminPlaceController {
     /**
      * @param state 자유, 유료·예약, 사유지, 통제, 불가, 모름, 없어진 촬영지 가운데 하나
      * @param lastCheckedOn null이면 갈 수 있는 곳이어도 화면에는 "확인 중"으로 나온다
-     * @param locationOpen 거짓이면 주소를 고칠 수 없다
+     * @param locationVisibility EXACT, AREA_ONLY, HIDDEN 가운데 하나. EXACT일 때만 PATCH로 주소를 고친다
+     * @param notice 안내. EXACT가 아닌데 비어 있으면 장소가 화면에 나오지 않는다
      */
     record AdminPlace(Integer id, String name, String address, String state, LocalDate lastCheckedOn,
-            boolean locationOpen, boolean hidden) {
+            String locationVisibility, String notice, boolean hidden) {
+    }
+
+    /** address는 AREA_ONLY일 때만, notice는 EXACT가 아닐 때만 쓴다. */
+    record Location(String visibility, String address, String notice) {
     }
 
     /** 이름 순서로 모두 준다. */
@@ -67,9 +82,7 @@ class AdminPlaceController {
     @PatchMapping("/{id}")
     @Transactional
     public AdminPlace update(@PathVariable int id, @RequestBody Map<String, Object> body) {
-        // 두 관리자가 함께 고쳐도 이전 값이 맞게 적히도록 잠그고 다음 문장에서 읽는다
-        jdbc.sql("SELECT id FROM places WHERE id = ? FOR UPDATE").param(id).query(Integer.class).optional()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        lock(id);
         if (!Set.of("name", "address", "state").containsAll(body.keySet()) || body.isEmpty()) {
             throw bad("이름, 주소, 상태만 고칠 수 있다");
         }
@@ -85,7 +98,7 @@ class AdminPlaceController {
             String address = clean(body.get("address"), 300);
             if (!Objects.equals(address, now.address())) {
                 // 자세한 주소를 넣으면 바로 공개된다. 승인한 동 이름까지만 있어야 한다 (docs/11)
-                if (!now.locationOpen()) {
+                if (!now.locationVisibility().equals(EXACT)) {
                     throw bad("위치를 공개하지 않는 장소의 주소는 고칠 수 없다");
                 }
                 set("places", "address", id, address);
@@ -97,6 +110,63 @@ class AdminPlaceController {
             changeState(id, now, body.get("state"));
         }
         return find(id);
+    }
+
+    /**
+     * 위치 공개를 바꾼다. EXACT가 아니게 하면 장소와 장면의 좌표, 자세한 주소를 지우고 이력에도 남기지 않는다. 되돌릴 수 없다.
+     * EXACT로 바꿔도 지운 주소와 좌표는 돌아오지 않는다. 별칭, 장면 설명, 출처는 지우지 않는다. 다른 API가 내보내지 않는다.
+     */
+    @PutMapping("/{id}/location")
+    @Transactional
+    public AdminPlace changeLocation(@PathVariable int id, @RequestBody Location request) {
+        lock(id);
+        String next = request.visibility();
+        if (next == null || !Set.of(EXACT, AREA_ONLY, "HIDDEN").contains(next)) {
+            throw bad("없는 위치 공개 값이다");
+        }
+        if (next.equals(EXACT)) {
+            set("places", "location_visibility", id, EXACT);
+            return find(id);
+        }
+        String address = next.equals(AREA_ONLY) ? cleanArea(request.address()) : null;
+        String notice = clean(request.notice(), 300);
+
+        // 장소의 좌표가 남아 있으면 DB가 거절한다. 장면의 좌표는 DB가 막지 못하므로 빠뜨리지 않는다
+        String myScenes = "appearance_id IN (SELECT id FROM appearances WHERE place_id = :place)";
+        for (String column : new String[] {"latitude", "longitude"}) {
+            erase("places", column, "id = :place", id);
+            erase("scenes", column, myScenes, id);
+        }
+        if (!Objects.equals(address, find(id).address())) {
+            erase("places", "address", "id = :place", id);
+            jdbc.sql("UPDATE places SET address = ?, needs_new_address = false WHERE id = ?").params(address, id).update();
+        }
+        // 위치를 공개하던 때 고친 기록에도 자세한 값이 있다
+        jdbc.sql("""
+                UPDATE change_logs SET old_value = CASE WHEN old_value IS NOT NULL THEN :masked END,
+                    new_value = CASE WHEN new_value IS NOT NULL THEN :masked END
+                WHERE column_name IN ('address', 'latitude', 'longitude') AND (table_name = 'places' AND row_id = :place
+                    OR table_name = 'scenes' AND row_id IN (SELECT id FROM scenes WHERE %s))
+                """.formatted(myScenes)).param("masked", MASKED).param("place", id).update();
+        set("places", "notice", id, notice);
+        set("places", "location_visibility", id, next);
+        return find(id);
+    }
+
+    /** 위치를 알 수 있는 값을 비운다. 이력에는 값 대신 "가림"으로 적는다. 비어 있던 줄은 기록하지 않는다. */
+    private void erase(String table, String column, String where, int placeId) {
+        jdbc.sql("""
+                WITH erased AS (UPDATE %1$s SET %2$s = NULL WHERE %3$s AND %2$s IS NOT NULL RETURNING id)
+                INSERT INTO change_logs (user_id, table_name, row_id, column_name, old_value)
+                SELECT :me, '%1$s', id, '%2$s', :masked FROM erased
+                """.formatted(table, column, where))
+                .param("place", placeId).param("me", currentUser.get().getId()).param("masked", MASKED).update();
+    }
+
+    /** 두 관리자가 함께 고쳐도 이전 값이 맞게 적히도록 잠근다. 값은 다음 문장에서 읽는다. */
+    private void lock(int id) {
+        jdbc.sql("SELECT id FROM places WHERE id = ? FOR UPDATE").param(id).query(Integer.class).optional()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     private void changeState(int id, AdminPlace now, Object state) {
@@ -152,6 +222,18 @@ class AdminPlaceController {
             throw bad("한 줄에 " + max + "자까지다");
         }
         return text.matches("[\\s\\p{Z}\\p{Cf}]*") ? null : text;
+    }
+
+    /**
+     * 시·군·구와 동 이름만 있는 주소. 막을 것을 찾지 않고 받을 모양을 정해 둔다. 막을 것을 찾으면 "가짜동12-3"이나
+     * "가짜맨션 가동"처럼 빠져나간다. 동 이름처럼 생긴 건물 이름은 구분하지 못하므로 사람의 확인을 대신하지는 못한다.
+     */
+    private static String cleanArea(String input) {
+        String area = clean(input == null ? null : input.replaceAll("[\\s\\p{Z}]+", " "), 300);
+        if (area == null || !AREA.matcher(area).matches()) {
+            throw bad("주소는 동 이름까지만 적는다");
+        }
+        return area;
     }
 
     private static ResponseStatusException bad(String message) {

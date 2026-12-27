@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import EditedBy from '../components/EditedBy';
 import InviteDialog from '../components/InviteDialog';
 import ItineraryImageDialog from '../components/ItineraryImageDialog';
 import LoadTrip from '../components/LoadTrip';
@@ -46,6 +47,7 @@ export default function Trip() {
                 <p className="sub" style={{ marginTop: '6px' }}>
                   {period(trip.startDate, trip.endDate)}, {trip.placeCount}곳
                 </p>
+                <EditedBy edited={trip.edited} />
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 <Link to={`/trips/${trip.id}/edit`} className="btn sec2">

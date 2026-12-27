@@ -135,6 +135,54 @@ class MemberController {
         jdbc.sql("UPDATE trip_members SET in_settlement = false WHERE id = ?").param(id).update();
     }
 
+    /**
+     * 이름만 적은 사람(id)과 가입한 일행(memberId)을 한 사람으로 잇는다. 만든 사람만 하고, 되돌릴 수 없다.
+     * 가입한 일행의 줄을 남기고 이름만 적은 줄은 없앤다. 그래서 이미 이은 이름을 다시 이으면 404다.
+     */
+    @PostMapping("/{id}/link")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void link(@PathVariable int tripId, @PathVariable int id, @RequestBody Map<String, Object> body) {
+        lock.requireMember(tripId);
+        access.requireOwner(tripId);
+        if (!(body.get("memberId") instanceof Integer memberId)) {
+            throw bad("memberId는 일행 번호다");
+        }
+        if (!lockMember(tripId, id).status().equals("NAME_ONLY")) {
+            throw bad("이름만 적은 사람만 잇는다");
+        }
+        Target member = lockMember(tripId, memberId);
+        if (!member.status().equals("JOINED") || member.owner()) {
+            throw bad("만든 사람이 아닌, 참여한 일행과 잇는다");
+        }
+        // 이름만 적은 사람은 지출과 메모를 적을 수 없어서 낸 사람만 옮긴다
+        jdbc.sql("UPDATE expenses SET payer_id = ? WHERE payer_id = ?").params(memberId, id).update();
+        moveChecks(tripId, id, memberId);
+        // 정산 인원이 줄어 DB가 정산 버전을 올린다. 그래서 옮긴 송금 확인은 풀리고 다시 확인받는다
+        jdbc.sql("DELETE FROM trip_members WHERE id = ?").param(id).update();
+    }
+
+    /** 송금 확인을 옮긴다. 두 사람끼리의 것은 지우고, 옮기면 같은 것이 둘이 될 때는 나중에 누른 것만 남긴다. */
+    private void moveChecks(int tripId, int from, int to) {
+        jdbc.sql("DELETE FROM settlement_checks WHERE trip_id = :trip AND from_id IN (:from, :to) AND to_id IN (:from, :to)")
+                .param("trip", tripId).param("from", from).param("to", to).update();
+        jdbc.sql("""
+                WITH moved AS (
+                    SELECT from_id, to_id, type, row_number() OVER (
+                        PARTITION BY CASE from_id WHEN :from THEN :to ELSE from_id END,
+                            CASE to_id WHEN :from THEN :to ELSE to_id END, type
+                        ORDER BY checked_at DESC, from_id DESC, to_id DESC) AS place
+                    FROM settlement_checks WHERE trip_id = :trip)
+                DELETE FROM settlement_checks c USING moved m
+                WHERE c.trip_id = :trip AND (c.from_id, c.to_id, c.type) = (m.from_id, m.to_id, m.type) AND m.place > 1
+                """).param("trip", tripId).param("from", from).param("to", to).update();
+        jdbc.sql("""
+                UPDATE settlement_checks SET from_id = CASE from_id WHEN :from THEN :to ELSE from_id END,
+                    to_id = CASE to_id WHEN :from THEN :to ELSE to_id END
+                WHERE trip_id = :trip AND :from IN (from_id, to_id)
+                """).param("trip", tripId).param("from", from).param("to", to).update();
+    }
+
     private Target lockMember(int tripId, int id) {
         return jdbc.sql("""
                 SELECT status, role = 'OWNER' AS owner FROM trip_members WHERE id = ? AND trip_id = ? FOR UPDATE

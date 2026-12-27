@@ -125,6 +125,7 @@ body { margin: 0; background: #efe9df; }
 .adg { padding-top:24px; display:grid; grid-template-columns:340px minmax(0,1fr); gap:16px; align-items:start; }
 .adp { padding:22px; }
 .ada { margin-top:20px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.adl { margin-top:28px; padding-top:22px; border-top:1px solid var(--line); }
 .pks { max-height:640px; overflow-y:auto; }
 .pk { width:100%; min-height:64px; padding:10px 14px; border:0; border-top:1px solid var(--line); background:transparent; text-align:left; display:flex; align-items:center; gap:12px; }
 .pk:hover { background:var(--linen); }
@@ -211,6 +212,17 @@ body { margin: 0; background: #efe9df; }
 .stw { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
 .stw .btn[aria-disabled='true'] { opacity:.45; cursor:not-allowed; }
 .av[data-g='true'] { border-style:dashed; background:transparent; }
+
+/* 일정의 연결이 끊겼다는 안내. 일정이 밀려 잘못 누르지 않게 화면 아래에 띄운다 */
+.rs .lost { position:fixed; z-index:40; left:50%; bottom:18px; width:max-content; max-width:calc(100% - 36px); transform:translateX(-50%); padding:11px 16px; border-radius:5px; background:var(--ink); color:#fff; font-size:14px; }
+
+/* 이름만 적은 사람과 가입한 사람 잇기 */
+.lkr { cursor:pointer; border-bottom:1px solid var(--line); }
+.lkr input { width:20px; height:20px; margin:0 4px 0 0; accent-color:var(--red); }
+.lkd { margin-top:16px !important; border-top:1px solid var(--line); display:grid; grid-template-columns:56px minmax(0,1fr); }
+.lkd > * { padding:12px 0 !important; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.lkd dt { color:var(--muted); }
+.lkd .cap { display:block; }
 
 /* 꼬리말 */
 .ftr { margin-top:90px; border-top:1px solid var(--line); background:var(--paper); color:var(--muted); }

@@ -5,6 +5,7 @@ import { api, ApiError } from '../api';
 import type { TripMember } from '../api';
 import { useAuth } from '../auth';
 import ConfirmDialog from './ConfirmDialog';
+import LinkMemberDialog from './LinkMemberDialog';
 
 const MAX = 12;
 
@@ -21,13 +22,14 @@ const label = (m: TripMember) =>
 // 정산에서도 뺀 사람은 보이지 않는다. 서버에는 줄이 남아 있다
 const visible = (m: TripMember) => m.inSettlement || m.status === 'JOINED' || m.status === 'INVITED';
 
-// 여행 화면의 "함께 가는 사람". 가입한 사람과 잇기는 #33에서 더한다. 여행이 바뀌면 섞이지 않게 key에 여행 번호를 준다
+// 여행 화면의 "함께 가는 사람". 여행이 바뀌면 섞이지 않게 key에 여행 번호를 준다
 export default function TripMembers({ tripId, owner, onInvite }: { tripId: number; owner: boolean; onInvite: () => void }) {
   const { openLogin } = useAuth();
   const navigate = useNavigate();
   const [members, setMembers] = useState<TripMember[]>();
   const [name, setName] = useState('');
   const [asking, setAsking] = useState<TripMember>();
+  const [linking, setLinking] = useState<TripMember>();
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
   const busy = useRef(false);
   const title = useRef<HTMLHeadingElement>(null);
@@ -104,6 +106,16 @@ export default function TripMembers({ tripId, owner, onInvite }: { tripId: numbe
       `${m.name} 님이 낸 지출이 있어요. 낸 사람을 먼저 바꿔 주세요.`,
     );
 
+  // 이름만 적은 사람과 이을 수 있는 일행
+  const joined = members?.filter((m) => m.status === 'JOINED' && !m.owner) ?? [];
+  const link = (m: TripMember, to: TripMember) =>
+    save(async () => {
+      await api(`${url}/${m.id}/link`, 'POST', { memberId: to.id });
+      await load().catch(() => setMembers((old) => old?.filter((x) => x.id !== m.id)));
+      setMessage({ text: `${m.name}, ${to.name} 님을 이었어요.` });
+      title.current?.focus();
+    }, '');
+
   const ask = (m: TripMember) =>
     m.me
       ? {
@@ -169,6 +181,17 @@ export default function TripMembers({ tripId, owner, onInvite }: { tripId: numbe
                     나가기
                   </button>
                 )}
+                {owner && m.status === 'NAME_ONLY' && joined.length > 0 && (
+                  <button
+                    type="button"
+                    className="txt"
+                    style={{ fontSize: '15px' }}
+                    aria-label={`${m.name}, 가입한 사람과 잇기`}
+                    onClick={() => setLinking(m)}
+                  >
+                    가입한 사람과 잇기
+                  </button>
+                )}
                 {owner && !m.me && (
                   <button
                     type="button"
@@ -194,6 +217,11 @@ export default function TripMembers({ tripId, owner, onInvite }: { tripId: numbe
               </li>
             ))}
           </ul>
+          {!owner && members.some((m) => m.status === 'NAME_ONLY') && (
+            <p className="cap" style={{ marginTop: '10px' }}>
+              이름만 적은 사람이 가입해서 들어오면, 여행을 만든 사람이 두 이름을 이어 줄 수 있어요.
+            </p>
+          )}
           <form style={{ marginTop: '16px' }} onSubmit={add}>
             <label className="lab" htmlFor="member-name">
               가입하지 않은 사람
@@ -219,6 +247,16 @@ export default function TripMembers({ tripId, owner, onInvite }: { tripId: numbe
         </>
       )}
       {asking && <ConfirmDialog {...ask(asking)} onConfirm={() => remove(asking)} onClose={() => setAsking(undefined)} />}
+      {linking && (
+        <LinkMemberDialog
+          tripId={tripId}
+          target={linking}
+          joined={joined}
+          load={load}
+          onLink={(to) => link(linking, to)}
+          onClose={() => setLinking(undefined)}
+        />
+      )}
     </section>
   );
 }

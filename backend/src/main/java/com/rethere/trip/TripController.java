@@ -3,6 +3,7 @@ package com.rethere.trip;
 import com.rethere.trash.TrashCleaner;
 import com.rethere.user.CurrentUser;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -60,9 +61,13 @@ class TripController {
     record Trip(Integer id, String title, LocalDate startDate, LocalDate endDate, boolean owner, int placeCount) {
     }
 
-    /** 여행 하나와 담은 것. */
+    /** 일정을 마지막으로 고친 때와 사람. 탈퇴했으면 name이 null이다. me는 내가 고쳤는지다. */
+    record Edit(OffsetDateTime at, String name, boolean me) {
+    }
+
+    /** 여행 하나와 담은 것. 만든 뒤에 아무도 고치지 않았으면 edited가 null이다. */
     record TripDetail(Integer id, String title, LocalDate startDate, LocalDate endDate, boolean owner,
-            int placeCount, List<TripPlaces.Item> places) {
+            int placeCount, Edit edited, List<TripPlaces.Item> places) {
     }
 
     /** 만들 때와 고칠 때 모두 이 값을 전부 보낸다. endDate를 비우면 하루 여행이다. */
@@ -88,9 +93,15 @@ class TripController {
 
     @GetMapping("/{id}")
     TripDetail get(@PathVariable int id) {
-        access.requireMember(id);
+        int me = access.requireMember(id);
         Trip t = find(id);
-        return new TripDetail(t.id(), t.title(), t.startDate(), t.endDate(), t.owner(), t.placeCount(), places.of(id));
+        Edit edited = jdbc.sql("""
+                SELECT t.updated_at AS at, u.nickname AS name, m.id = ? AS me
+                FROM trips t JOIN trip_members m ON m.id = t.updated_by LEFT JOIN users u ON u.id = m.user_id
+                WHERE t.id = ?
+                """).params(me, id).query(Edit.class).optional().orElse(null);
+        return new TripDetail(t.id(), t.title(), t.startDate(), t.endDate(), t.owner(), t.placeCount(), edited,
+                places.of(id));
     }
 
     @PostMapping
@@ -105,7 +116,7 @@ class TripController {
     @PatchMapping("/{id}")
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Trip update(@PathVariable int id, @RequestBody TripInput request) {
-        lock.requireMember(id);
+        int me = lock.requireMember(id);
         String title = cleanTitle(request.title());
         int days = countDays(request.startDate(), request.endDate());
         // 가는 날이 바뀌면 요일이 달라져 경고를 다시 확인해야 한다
@@ -121,7 +132,7 @@ class TripController {
                       FROM trip_places WHERE trip_id = ? AND (day IS NULL OR day > ?)) r
                 WHERE p.id = r.id
                 """).params(id, days).update();
-        events.changed(id);
+        events.edited(id, me);
         return find(id);
     }
 
