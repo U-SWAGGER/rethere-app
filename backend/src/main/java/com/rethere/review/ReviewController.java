@@ -40,12 +40,15 @@ class ReviewController {
     private final PlaceRepository places;
     private final TripAccess trips;
     private final CurrentUser currentUser;
+    private final LastChecked lastChecked;
 
-    ReviewController(JdbcClient jdbc, PlaceRepository places, TripAccess trips, CurrentUser currentUser) {
+    ReviewController(JdbcClient jdbc, PlaceRepository places, TripAccess trips, CurrentUser currentUser,
+            LastChecked lastChecked) {
         this.jdbc = jdbc;
         this.places = places;
         this.trips = trips;
         this.currentUser = currentUser;
+        this.lastChecked = lastChecked;
     }
 
     record Created(int id) {
@@ -110,10 +113,15 @@ class ReviewController {
         for (String tag : tags) {
             jdbc.sql("INSERT INTO review_tags (review_id, tag) VALUES (?, ?)").params(id, tag).update();
         }
+        // "그대로예요"만 바로 반영한다. 나머지는 관리자가 확인한다 (#55)
+        boolean applied = status.equals("SAME");
         jdbc.sql("""
-                INSERT INTO status_checks (place_id, checked_on, answer, note, source, review_id)
-                VALUES (?, ?, ?, ?, 'REVIEW', ?)
-                """).params(placeId, visitedOn, status, note, id).update();
+                INSERT INTO status_checks (place_id, checked_on, answer, note, source, review_id, applied)
+                VALUES (?, ?, ?, ?, 'REVIEW', ?, ?)
+                """).params(placeId, visitedOn, status, note, id, applied).update();
+        if (applied) {
+            lastChecked.refresh(placeId);
+        }
         return new Created(id);
     }
 

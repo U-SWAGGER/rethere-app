@@ -11,7 +11,7 @@ export default function WriteReview({ placeId }: { placeId: number }) {
     else openLogin();
   };
   return (
-    <button type="button" className="btn sec2" style={{ marginTop: '14px' }} onClick={start}>
+    <button type="button" onClick={start}>
       방문 기록 남기기
     </button>
   );

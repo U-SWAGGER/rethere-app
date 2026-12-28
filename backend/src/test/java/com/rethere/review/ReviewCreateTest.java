@@ -73,7 +73,7 @@ class ReviewCreateTest {
         assertThat(jdbc.queryForMap("SELECT * FROM status_checks WHERE review_id = ?", id))
                 .containsEntry("place_id", place).containsEntry("checked_on", Date.valueOf("2026-05-01"))
                 .containsEntry("answer", "SAME").containsEntry("note", null).containsEntry("source", "REVIEW")
-                .containsEntry("applied", false);
+                .containsEntry("applied", true);
     }
 
     @ParameterizedTest

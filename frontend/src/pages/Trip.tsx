@@ -24,6 +24,8 @@ export default function Trip() {
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'plan';
   const [dialog, setDialog] = useState<'share' | 'image' | 'invite'>();
+  // 친구를 부르면 뒤에 있는 일행 목록을 새로 불러온다
+  const [invited, setInvited] = useState(0);
 
   return (
     <LoadTrip>
@@ -82,7 +84,13 @@ export default function Trip() {
               />
             )}
             {dialog === 'image' && <ItineraryImageDialog trip={trip} onClose={() => setDialog(undefined)} />}
-            {dialog === 'invite' && <InviteDialog tripId={trip.id} onClose={() => setDialog(undefined)} />}
+            {dialog === 'invite' && (
+              <InviteDialog
+                tripId={trip.id}
+                onInvited={() => setInvited((n) => n + 1)}
+                onClose={() => setDialog(undefined)}
+              />
+            )}
             <div className="tabs">
               {TABS.map((t) => (
                 <button
@@ -99,7 +107,13 @@ export default function Trip() {
             {tab === 'cost' && <TripCosts trip={trip} />}
             {tab === 'mem' && (
               <div className="tpg">
-                <TripMembers key={`members-${trip.id}`} tripId={trip.id} owner={trip.owner} onInvite={() => setDialog('invite')} />
+                <TripMembers
+                  key={`members-${trip.id}`}
+                  tripId={trip.id}
+                  owner={trip.owner}
+                  invited={invited}
+                  onInvite={() => setDialog('invite')}
+                />
                 <TripMemos key={trip.id} tripId={trip.id} />
               </div>
             )}

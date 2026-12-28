@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { koreaToday } from '../src/dates.ts';
-import { missing, worksToShow } from '../src/review.ts';
+import { checkedNote, missing, worksToShow } from '../src/review.ts';
 
 const works = ['하나', '둘', '셋', '넷', '다섯', '여섯 번째', '일곱'].map((title, i) => ({ id: i + 1, title }));
 const ids = (picked: number[], q: string) => worksToShow(works, picked, q).map((w) => w.id);
@@ -28,4 +28,14 @@ test('리뷰: 꼭 고르는 것이 빠지면 이름을 알려준다', () => {
 test('오늘은 한국 날짜다', () => {
   assert.equal(koreaToday(new Date('2027-01-13T14:59:00Z')), '2027-01-13');
   assert.equal(koreaToday(new Date('2027-01-13T15:00:00Z')), '2027-01-14');
+});
+
+test('리뷰: 그대로예요만 확인일을 바꾸고, 더 예전에 방문했으면 그대로 둔다', () => {
+  const note = (status: 'SAME' | 'GONE', visitedOn: string, last: string | null) =>
+    checkedNote(status, visitedOn, last, '2027-01-14');
+  assert.match(note('SAME', '2027-01-14', null), /바뀌어요\. 2027\.01\.14$/);
+  assert.match(note('SAME', '2027-01-14', '2026-12-01'), /2026\.12\.01 → 2027\.01\.14$/);
+  assert.match(note('SAME', '2026-12-01', '2026-12-01'), /그대로 둬요/);
+  assert.match(note('SAME', '2027-01-15', null), /날짜를 고르면/);
+  assert.match(note('GONE', '2027-01-14', null), /운영자가 확인한 뒤/);
 });

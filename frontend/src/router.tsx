@@ -1,9 +1,10 @@
 import { createBrowserRouter } from 'react-router';
 import Layout from './components/Layout';
 import AdminPlaces from './pages/AdminPlaces';
+import Been from './pages/Been';
 import Friends from './pages/Friends';
 import Home from './pages/Home';
-import Invite from './pages/Invite';
+import Invite, { FriendInvite } from './pages/Invite';
 import Join from './pages/Join';
 import LoginDone from './pages/LoginDone';
 import MapView from './pages/MapView';
@@ -41,8 +42,8 @@ export const router = createBrowserRouter([
         path: '/records',
         element: <Records />,
         children: [
-          // 다녀온 곳(#38)과 저장한 곳(#39)은 아직 만들지 않았다
-          { index: true, element: <NotReady /> },
+          { index: true, element: <Been /> },
+          // 저장한 곳(#39)은 아직 만들지 않았다
           { path: 'saved', element: <NotReady /> },
           { path: 'trips', element: <Trips /> },
         ],
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
       { path: '/trips/:tripId', element: <Trip /> },
       { path: '/trips/:tripId/edit', element: <TripEdit /> },
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
+      { path: '/trips/:tripId/invite', element: <FriendInvite /> },
       { path: '/shared/:key', element: <SharedTrip /> },
       { path: '/invites/:key', element: <Invite /> },
 
