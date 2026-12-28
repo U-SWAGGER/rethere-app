@@ -2,12 +2,28 @@
 {$SITE_ADDRESS} {
 	encode zstd gzip
 
+	# 검색엔진에 나오면 안 되는 것. 링크를 아는 사람만 보는 화면도 있어서 화면이 켜지기 전에 막는다.
+	# robots.txt로 막으면 이 머리말을 읽지 못해서 주소만 검색에 나올 수 있다
+	@private path /api /api/* /me /friends /notifications /records /records/* /trips/* /shared/* /invites/* /logs/* /places/*/review /reviews/* /join /login/* /admin /admin/*
+	header @private X-Robots-Tag noindex
+
 	# 주소를 바꾸지 않고 그대로 넘긴다. /api를 떼지 않는다
-	@backend path /api /api/* /actuator/health
+	@backend path /api /api/* /actuator/health /sitemap.xml
 	handle @backend {
 		reverse_proxy backend:8080 {
 			# 80과 443이 아닌 포트로 열었을 때도 백엔드가 원래 주소를 안다. 로그인하고 돌아올 때 쓴다
 			header_up X-Forwarded-Port {http.request.port}
+		}
+	}
+
+	# 작품과 장소는 백엔드가 이름과 목록을 넣은 화면을 준다. 없는 번호는 404다 (#18)
+	@pages path_regexp ^/(works(/[^/]+)?|places/[^/]+)$
+	handle @pages {
+		reverse_proxy backend:8080 {
+			@broken status 5xx
+			handle_response @broken {
+				error 503
+			}
 		}
 	}
 
@@ -22,12 +38,50 @@
 		file_server
 	}
 
-	# /works 같은 화면 주소는 index.html을 주고 화면이 길을 찾는다
-	handle {
+	handle /robots.txt {
+		header Content-Type "text/plain; charset=utf-8"
+		respond <<TXT
+			User-agent: *
+			Allow: /
+			Sitemap: {scheme}://{hostport}/sitemap.xml
+			TXT 200
+	}
+
+	# 화면 주소는 index.html을 주고 화면이 길을 찾는다. src/router.tsx에 주소를 더하면 여기에도 더한다.
+	# 빠뜨리면 test/caddy.test.ts가 실패한다
+	@screens path / /map /search /rule /join /login/done /me /friends /notifications /records /records/saved /records/trips /trips/* /shared/* /invites/* /logs/* /places/*/review /reviews/*/edit /admin /admin/checks /admin/places /request /terms /privacy /help
+	handle @screens {
 		root * /srv
-		try_files {path} /index.html
+		rewrite * /index.html
 		# 저장해 둔 화면을 쓰기 전에 새것이 있는지 묻는다. 배포가 바로 보인다
 		header Cache-Control no-cache
 		file_server
 	}
+
+	# 없는 주소. "찾는 화면이 없어요"를 그리지만 상태는 404다
+	handle {
+		root * /srv
+		rewrite * /index.html
+		header Cache-Control no-cache
+		file_server {
+			status 404
+		}
+	}
+
+	# 백엔드가 꺼져 있어도 작품과 장소 화면은 켜져서 "다시 불러오기"를 보여준다
+	handle_errors {
+		@lost expression `{err.status_code} in [502, 503, 504] && !path('/api', '/api/*', '/actuator/*', '/sitemap.xml')`
+		handle @lost {
+			root * /srv
+			rewrite * /index.html
+			header Cache-Control no-cache
+			file_server
+		}
+	}
+}
+
+# 백엔드가 화면을 읽어 가는 곳. 컨테이너끼리만 통한다. compose에서 이 포트를 열지 않는다
+http://:8081 {
+	root * /srv
+	file_server
 }

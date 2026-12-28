@@ -40,11 +40,14 @@ bash infra/smoke.sh
 ## 구성
 
 ```text
-브라우저 → web (Caddy) ─ /api, /api/*, /actuator/health → backend → DB, 사진 볼륨
+브라우저 → web (Caddy) ─ /api, /api/*, /actuator/health, /sitemap.xml → backend → DB, 사진 볼륨
+                       ├ /works, /works/번호, /places/번호 → backend가 이름과 목록을 넣은 화면. 없는 번호는 404
                        ├ 나머지 /actuator*             → 404
-                       └ 나머지                        → 화면 (없는 주소는 index.html)
+                       └ 나머지                        → 화면. 없는 주소는 같은 화면에 상태만 404
 ```
 
+- 백엔드는 web의 8081에서 화면 파일을 읽어 간다. 이 포트는 컨테이너끼리만 쓰고 밖으로 열지 않는다.
+- 새 화면 주소를 `router.tsx`에 더하면 `Caddyfile`에도 더한다. 빠뜨리면 프론트엔드 시험이 실패한다.
 - 밖으로 여는 포트는 web의 80과 443뿐이다. PC에서는 그 PC에서만 열린다.
 - **백엔드의 포트를 밖으로 열지 않는다.** 백엔드는 Caddy가 알려 준 원래 주소를 믿는다. 바로 열면 다른 사람이 이 값을 속일 수 있다.
 - 올린 사진은 `photos` 볼륨에 있고 백엔드에만 연결한다. web에서는 보이지 않는다. 백엔드는 root가 아닌 사용자(번호 10001)로 켜지고, 이 폴더의 주인이다. **번호를 바꾸면 전에 만든 볼륨에 쓸 수 없다.**
