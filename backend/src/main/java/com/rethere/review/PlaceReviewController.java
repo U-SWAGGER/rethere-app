@@ -2,6 +2,8 @@ package com.rethere.review;
 
 import com.rethere.place.Place;
 import com.rethere.place.PlaceRepository;
+import com.rethere.user.CurrentUser;
+import com.rethere.user.User;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -25,19 +27,21 @@ class PlaceReviewController {
 
     private final JdbcClient jdbc;
     private final PlaceRepository places;
+    private final CurrentUser currentUser;
 
-    PlaceReviewController(JdbcClient jdbc, PlaceRepository places) {
+    PlaceReviewController(JdbcClient jdbc, PlaceRepository places, CurrentUser currentUser) {
         this.jdbc = jdbc;
         this.places = places;
+        this.currentUser = currentUser;
     }
 
     /** answers는 현장 상태마다 고른 사람 수다. 아무도 고르지 않은 것은 없다. total은 리뷰 수, average는 별점의 평균이다. 리뷰가 없으면 null이다. */
     record Reviews(int total, BigDecimal average, Map<String, Integer> answers, List<Review> items) {
     }
 
-    /** status와 tags의 값은 V22에 있다. "기타"에 적은 글은 관리자만 보므로 주지 않는다. works가 비어 있을 수 있다. edited는 쓴 뒤에 고쳤는지다. */
+    /** status와 tags의 값은 V22에 있다. "기타"에 적은 글은 관리자만 보므로 주지 않는다. works가 비어 있을 수 있다. edited는 쓴 뒤에 고쳤는지, mine은 내가 쓴 것인지다. */
     record Review(int id, String nickname, LocalDate visitedOn, int rating, String status, List<String> works,
-            List<String> tags, String content, boolean edited) {
+            List<String> tags, String content, boolean edited, boolean mine) {
     }
 
     private record Total(int total, BigDecimal average) {
@@ -67,7 +71,7 @@ class PlaceReviewController {
                 .collect(Collectors.toMap(Count::answer, Count::people));
         // 쓴 뒤에 숨긴 촬영 사실의 작품은 뺀다
         List<Review> items = jdbc.sql("""
-                SELECT r.id, u.nickname, r.visited_on, r.rating, c.answer, r.content, r.updated_at,
+                SELECT r.id, u.nickname, r.visited_on, r.rating, c.answer, r.content, r.updated_at, r.user_id = ?::integer AS mine,
                        ARRAY(SELECT w.title FROM review_works rw JOIN works w ON w.id = rw.work_id
                              JOIN appearances a ON a.work_id = w.id AND a.place_id = r.place_id
                              WHERE rw.review_id = r.id AND a.visibility <> '숨김' ORDER BY w.id) AS works,
@@ -75,11 +79,11 @@ class PlaceReviewController {
                 FROM reviews r JOIN users u ON u.id = r.user_id LEFT JOIN status_checks c ON c.review_id = r.id
                 WHERE r.place_id = ? AND r.deleted_at IS NULL
                 ORDER BY r.visited_on DESC, r.id DESC LIMIT ? OFFSET ?
-                """).params(id, PAGE_SIZE, (page - 1) * PAGE_SIZE)
+                """).params(currentUser.find().map(User::getId).orElse(null), id, PAGE_SIZE, (page - 1) * PAGE_SIZE)
                 .query((rs, n) -> new Review(rs.getInt("id"), rs.getString("nickname"),
                         rs.getObject("visited_on", LocalDate.class), rs.getInt("rating"), rs.getString("answer"),
                         texts(rs, "works"), texts(rs, "tags"), rs.getString("content"),
-                        rs.getObject("updated_at") != null))
+                        rs.getObject("updated_at") != null, rs.getBoolean("mine")))
                 .list();
         return new Reviews(total.total(), total.average(), answers, items);
     }
