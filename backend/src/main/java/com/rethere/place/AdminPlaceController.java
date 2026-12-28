@@ -26,16 +26,11 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/admin/places")
 class AdminPlaceController {
 
-    private static final String GONE = "없어진 촬영지";
-    private static final Set<String> ACCESS = Set.of("자유", "유료·예약", "사유지", "통제", "불가", "모름");
-
     private static final String SELECT = """
-            SELECT p.id, p.name, p.address,
-                   CASE WHEN p.visibility = '없어진 촬영지' OR s.existence = '없어짐' THEN '없어진 촬영지'
-                        ELSE COALESCE(s.access, '모름') END AS state,
+            SELECT p.id, p.name, p.address, %s AS state,
                    s.last_checked_on, p.location_visibility, p.notice, p.visibility = '숨김' AS hidden
             FROM places p LEFT JOIN place_status s ON s.place_id = p.id
-            """;
+            """.formatted(PlaceEdits.STATE);
 
     private static final String EXACT = "EXACT";
     private static final String AREA_ONLY = "AREA_ONLY";
@@ -103,8 +98,8 @@ class AdminPlaceController {
                 edits.set("places", "needs_new_address", id, false);
             }
         }
-        if (body.containsKey("state") && !now.state().equals(body.get("state"))) {
-            changeState(id, now, body.get("state"));
+        if (body.containsKey("state")) {
+            edits.changeState(id, body.get("state"));
         }
         return find(id);
     }
@@ -148,29 +143,6 @@ class AdminPlaceController {
         edits.set("places", "notice", id, notice);
         edits.set("places", "location_visibility", id, next);
         return find(id);
-    }
-
-    private void changeState(int id, AdminPlace now, Object state) {
-        boolean gone = GONE.equals(state);
-        if (!gone && !(state instanceof String access && ACCESS.contains(access))) {
-            throw bad("없는 상태다");
-        }
-        jdbc.sql("""
-                INSERT INTO place_status (place_id, existence, access, business) VALUES (?, '모름', '모름', '모름')
-                ON CONFLICT DO NOTHING
-                """).param(id).update();
-        // 숨긴 장소는 상태를 고쳐도 숨긴 채로 둔다
-        if (!now.hidden()) {
-            edits.set("places", "visibility", id, gone ? GONE : "보임");
-        }
-        if (gone) {
-            edits.set("place_status", "existence", id, "없어짐");
-            return;
-        }
-        if (now.state().equals(GONE)) {
-            edits.set("place_status", "existence", id, "있음");
-        }
-        edits.set("place_status", "access", id, state);
     }
 
     private AdminPlace find(int id) {
