@@ -51,7 +51,7 @@ cd frontend && npm test && npm run build
 ```
 
 - 이슈가 끝나면 PR에 `Closes #34`, 일부만 했으면 `Refs #34`를 적는다.
-- 표를 바꾸면 합치기 직전에 `V` 번호를 다시 본다 ([docs/16](docs/16-Git협업규칙.md) 5장).
+- 표를 바꾸면 `bash backend/next-v.sh`로 `V` 번호를 맞춘다. `backend/latest-migration.txt`가 충돌하면 한 번 더 실행한다 ([docs/16](docs/16-Git협업규칙.md) 5장).
 - `.env`, 키, 개인정보, 공개하지 않는 장소의 위치를 올리지 않는다.
 
 ## 전에 받아 둔 저장소가 있으면
