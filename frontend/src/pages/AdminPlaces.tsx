@@ -6,18 +6,11 @@ import { useAuth } from '../auth';
 import LocationForm from '../components/LocationForm';
 import PlaceChanges from '../components/PlaceChanges';
 import { STATES } from '../placeLabels';
-import NotFound from './NotFound';
 
 const noSpace = (text: string) => text.replace(/\s/g, '').toLowerCase();
 
-// 운영: 장소 자료 고치기. 권한은 서버가 확인하고, 여기서는 관리자가 아니면 없는 화면으로 보인다
+// 운영: 장소 자료 고치기. 관리자인지는 틀(Admin)에서 본다
 export default function AdminPlaces() {
-  const { me } = useAuth();
-  if (me === undefined) return null;
-  return me?.admin ? <Places /> : <NotFound />;
-}
-
-function Places() {
   const [places, setPlaces] = useState<AdminPlace[]>();
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
@@ -37,10 +30,8 @@ function Places() {
   const place = places?.find((p) => p.id === picked) ?? places?.[0];
 
   return (
-    <section className="wrap" style={{ paddingTop: '40px' }}>
+    <>
       <title>장소 자료 | Re:There</title>
-      <meta name="robots" content="noindex" />
-      <h1 className="h1">장소 자료</h1>
       {failed && (
         <div className="empty" role="alert">
           <p className="h3">장소를 불러오지 못했어요</p>
@@ -96,7 +87,7 @@ function Places() {
           )}
         </div>
       )}
-    </section>
+    </>
   );
 }
 

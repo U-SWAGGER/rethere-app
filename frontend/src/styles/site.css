@@ -137,6 +137,11 @@ body { margin: 0; background: #efe9df; }
 .adg { padding-top:24px; display:grid; grid-template-columns:340px minmax(0,1fr); gap:16px; align-items:start; }
 .adp { padding:22px; }
 .ada { margin-top:20px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.dl { display:grid; grid-template-columns:96px minmax(0,1fr); }
+.dl dt, .dl dd { min-height:42px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.dl dt { color:var(--muted); }
+.dl dd { font-weight:550; }
+.dl :nth-last-child(-n+2) { border-bottom:0; }
 .adl { margin-top:28px; padding-top:22px; border-top:1px solid var(--line); }
 .chg { margin-top:12px !important; }
 .chg strong { display:block; font-weight:600; overflow-wrap:anywhere; }
