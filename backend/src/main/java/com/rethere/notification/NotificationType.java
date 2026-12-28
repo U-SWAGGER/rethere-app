@@ -6,7 +6,7 @@ public enum NotificationType {
     REVIEW_REQUEST,
     /** 대상은 요청한 사용자 */
     FRIEND_REQUEST,
-    /** 대상은 여행 */
+    /** 대상은 여행. 받은 사람이 수락하는 화면은 /trips/{여행 번호}/invite이다 */
     TRIP_INVITE,
     /** 대상은 여행 */
     TRIP_JOINED,

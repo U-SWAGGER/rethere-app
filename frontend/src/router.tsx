@@ -4,7 +4,7 @@ import AdminPlaces from './pages/AdminPlaces';
 import Been from './pages/Been';
 import Friends from './pages/Friends';
 import Home from './pages/Home';
-import Invite from './pages/Invite';
+import Invite, { FriendInvite } from './pages/Invite';
 import Join from './pages/Join';
 import LoginDone from './pages/LoginDone';
 import MapView from './pages/MapView';
@@ -52,6 +52,7 @@ export const router = createBrowserRouter([
       { path: '/trips/:tripId', element: <Trip /> },
       { path: '/trips/:tripId/edit', element: <TripEdit /> },
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
+      { path: '/trips/:tripId/invite', element: <FriendInvite /> },
       { path: '/shared/:key', element: <SharedTrip /> },
       { path: '/invites/:key', element: <Invite /> },
 
