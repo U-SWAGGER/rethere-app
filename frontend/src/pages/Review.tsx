@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, ApiError } from '../api';
 import type { PlaceDetail } from '../api';
 import { useAuth, useMember } from '../auth';
@@ -82,6 +82,8 @@ function Form({ place, review }: { place: PlaceDetail; review?: MyReview }) {
   const navigate = useNavigate();
   const { openLogin } = useAuth();
   const today = koreaToday();
+  // 여행 기록에서 왔으면 그 여행의 리뷰로 남긴다. 여행 기간이 아닌 날에 다녀왔어도 기록에 들어간다
+  const tripId = Number(useSearchParams()[0].get('trip')) || null;
   const [visitedOn, setVisitedOn] = useState(review?.visitedOn ?? '');
   // 작품이 하나뿐이면 골라 둔다
   const [workIds, setWorkIds] = useState(
@@ -125,7 +127,7 @@ function Form({ place, review }: { place: PlaceDetail; review?: MyReview }) {
         await api(`/api/reviews/${review.id}`, 'PATCH', body);
         navigate('/records', { replace: true });
       } else {
-        await api('/api/reviews', 'POST', { placeId: place.id, ...body });
+        await api('/api/reviews', 'POST', { placeId: place.id, tripId, ...body });
         setDone(true);
       }
     } catch (e) {
@@ -145,8 +147,8 @@ function Form({ place, review }: { place: PlaceDetail; review?: MyReview }) {
         <p className="h3">기록을 남겼어요</p>
         <p className="sub">{place.name}의 지금 모습을 알려 주셔서 고마워요.</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
-          <Link className="btn pri" to="/records" replace>
-            내 기록 보기
+          <Link className="btn pri" to={tripId ? `/trips/${tripId}` : '/records'} replace>
+            {tripId ? '여행으로 돌아가기' : '내 기록 보기'}
           </Link>
           <Link className="btn sec2" to={`/places/${place.id}`} replace>
             장소로 돌아가기

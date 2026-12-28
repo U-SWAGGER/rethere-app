@@ -34,6 +34,11 @@ class TripPlaces {
     record Item(Integer id, Integer day, LocalDate date, String time, String kind, boolean hidden, Integer placeId,
             String name, Place.VisitState visitState, String access, BigDecimal latitude, BigDecimal longitude,
             String memo, ClosedDays closedDays, List<Warning> warnings, boolean warningChecked) {
+
+        /** 다른 여행으로 담아갈 수 있는 촬영지인가. 볼 수 없거나 없어진 곳은 뺀다. */
+        boolean isCopyable() {
+            return kind.equals("PLACE") && !hidden && visitState != Place.VisitState.GONE;
+        }
     }
 
     /** checked는 확인한 때다. 화면에 함께 보여준다. */

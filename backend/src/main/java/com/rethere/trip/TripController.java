@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Isolation;
@@ -65,9 +66,9 @@ class TripController {
     record Edit(OffsetDateTime at, String name, boolean me) {
     }
 
-    /** 여행 하나와 담은 것. 만든 뒤에 아무도 고치지 않았으면 edited가 null이다. */
+    /** 여행 하나와 담은 것. 만든 뒤에 아무도 고치지 않았으면 edited가 null이다. logKey는 내 여행 기록의 키라서 나에게만 준다. */
     record TripDetail(Integer id, String title, LocalDate startDate, LocalDate endDate, boolean owner,
-            int placeCount, Edit edited, List<TripPlaces.Item> places) {
+            int placeCount, Edit edited, UUID logKey, List<TripPlaces.Item> places) {
     }
 
     /** 만들 때와 고칠 때 모두 이 값을 전부 보낸다. endDate를 비우면 하루 여행이다. */
@@ -101,6 +102,7 @@ class TripController {
                 WHERE t.id = ?
                 """).params(me, id).query(Edit.class).optional().orElse(null);
         return new TripDetail(t.id(), t.title(), t.startDate(), t.endDate(), t.owner(), t.placeCount(), edited,
+                jdbc.sql("SELECT record_key FROM trip_members WHERE id = ?").param(me).query(UUID.class).single(),
                 places.of(id));
     }
 

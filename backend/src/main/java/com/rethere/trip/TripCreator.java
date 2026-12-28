@@ -2,6 +2,7 @@ package com.rethere.trip;
 
 import com.rethere.user.CurrentUser;
 import java.time.LocalDate;
+import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
@@ -27,5 +28,17 @@ class TripCreator {
                 SELECT id, :me, 'OWNER', 'JOINED', now(), gen_random_uuid() FROM created RETURNING trip_id
                 """).param("title", title).param("start", startDate).param("days", days).param("source", sourceId)
                 .param("me", currentUser.get().getId()).query(Integer.class).single();
+    }
+
+    /** 다른 여행을 담아온다. items는 원본에서 가져올 것의 번호다. 순서와 며칠째인지는 그대로 둔다. */
+    int copy(String title, LocalDate startDate, int days, int sourceId, List<Integer> items) {
+        int id = create(title, startDate, days, sourceId);
+        if (!items.isEmpty()) {
+            jdbc.sql("""
+                    INSERT INTO trip_places (trip_id, day, position, place_id)
+                    SELECT :id, day, position, place_id FROM trip_places WHERE id IN (:items) ORDER BY day, position, id
+                    """).param("id", id).param("items", items).update();
+        }
+        return id;
     }
 }

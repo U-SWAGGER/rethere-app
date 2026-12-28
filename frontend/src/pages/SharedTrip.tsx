@@ -65,7 +65,7 @@ export default function SharedTrip() {
           </p>
         </div>
         {/* 가져갈 촬영지가 없으면 빈 여행이 되므로 단추를 두지 않는다 */}
-        {trip.places.some((p) => p.kind === 'PLACE' && p.visitState !== 'GONE') && <CopyTrip shareKey={key!} />}
+        {trip.places.some((p) => p.kind === 'PLACE' && p.visitState !== 'GONE') && <CopyTrip path={`/api/shared/${encodeURIComponent(key!)}`} />}
       </div>
       <div className={map ? 'split plg' : 'plg'} style={{ paddingTop: '36px' }}>
         <div>

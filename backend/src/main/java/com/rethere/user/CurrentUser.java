@@ -1,5 +1,6 @@
 package com.rethere.user;
 
+import java.util.Optional;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
@@ -22,11 +23,15 @@ public class CurrentUser {
 
     /** 로그인하지 않았거나 탈퇴한 사람이면 예외를 던지고, 응답은 401이 된다. */
     public User get() {
+        return find().orElseThrow(() -> new AuthenticationCredentialsNotFoundException("로그인하지 않았거나 없는 사용자다"));
+    }
+
+    /** 누구나 부르는 API에서 본인에게만 더 보여줄 때 쓴다. 로그인하지 않았거나 탈퇴한 사람이면 비어 있다. */
+    public Optional<User> find() {
         Authentication login = SecurityContextHolder.getContext().getAuthentication();
         if (login == null || login instanceof AnonymousAuthenticationToken) {
-            throw new AuthenticationCredentialsNotFoundException("로그인하지 않았다");
+            return Optional.empty();
         }
-        return users.findById(Integer.valueOf(login.getName()))
-                .orElseThrow(() -> new AuthenticationCredentialsNotFoundException("없는 사용자다"));
+        return users.findById(Integer.valueOf(login.getName()));
     }
 }

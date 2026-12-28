@@ -90,16 +90,9 @@ class SharedTripController {
         Found trip = find(key);
         TripController.countDays(request.startDate(), null);
         List<Integer> items = places.of(trip.id()).stream()
-                .filter(i -> i.kind().equals("PLACE") && !i.hidden() && i.visitState() != Place.VisitState.GONE)
+                .filter(TripPlaces.Item::isCopyable)
                 .map(TripPlaces.Item::id).toList();
-        int id = creator.create(trip.title(), request.startDate(), trip.days(), trip.id());
-        if (!items.isEmpty()) {
-            jdbc.sql("""
-                    INSERT INTO trip_places (trip_id, day, position, place_id)
-                    SELECT :id, day, position, place_id FROM trip_places WHERE id IN (:items) ORDER BY day, position, id
-                    """).param("id", id).param("items", items).update();
-        }
-        return new Copied(id);
+        return new Copied(creator.copy(trip.title(), request.startDate(), trip.days(), trip.id(), items));
     }
 
     private Found find(String key) {
