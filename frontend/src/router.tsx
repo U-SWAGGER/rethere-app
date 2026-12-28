@@ -13,9 +13,10 @@ import NotFound from './pages/NotFound';
 import Notifications from './pages/Notifications';
 import Place from './pages/Place';
 import Preparing from './pages/Preparing';
-import Records, { NotReady } from './pages/Records';
+import Records from './pages/Records';
 import Review, { ReviewEdit } from './pages/Review';
 import Rule from './pages/Rule';
+import Saved from './pages/Saved';
 import Search from './pages/Search';
 import Settlement from './pages/Settlement';
 import SharedTrip from './pages/SharedTrip';
@@ -46,8 +47,7 @@ export const router = createBrowserRouter([
         element: <Records />,
         children: [
           { index: true, element: <Been /> },
-          // 저장한 곳(#39)은 아직 만들지 않았다
-          { path: 'saved', element: <NotReady /> },
+          { path: 'saved', element: <Saved /> },
           { path: 'trips', element: <Trips /> },
         ],
       },

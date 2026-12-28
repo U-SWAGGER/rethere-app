@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { takeReturnTo, useAuth } from '../auth';
+import { takeReturnTo, takeSavePlace, useAuth } from '../auth';
 
 // 로그인 회사에서 돌아오면 서버가 늘 여기로 보낸다. 가입을 끝냈으면 보던 화면으로, 아니면 가입으로 간다
 export default function LoginDone() {
@@ -14,7 +14,11 @@ export default function LoginDone() {
     done.current = true;
     const fail = () => {
       navigate(takeReturnTo(), { replace: true });
-      openLogin(failed === 'cancelled' ? '로그인을 취소했어요.' : '로그인하지 못했어요. 다시 눌러 주세요.');
+      // 다시 로그인하면 저장하려던 장소를 이어서 저장한다
+      openLogin(
+        failed === 'cancelled' ? '로그인을 취소했어요.' : '로그인하지 못했어요. 다시 눌러 주세요.',
+        takeSavePlace(),
+      );
     };
     if (failed !== null) return fail();
     reload().then((me) => {

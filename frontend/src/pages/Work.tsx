@@ -7,6 +7,9 @@ import CheckMark from '../components/CheckMark';
 import Crumb from '../components/Crumb';
 import GroupedPins from '../components/GroupedPins';
 import MapBox from '../components/MapBox';
+import SaveButton from '../components/SaveButton';
+import { useSaved } from '../useSaved';
+import type { Saved } from '../useSaved';
 import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
 
@@ -17,7 +20,7 @@ const GROUPS: { label: string; states: VisitState[] }[] = [
   { label: '갈 수 없는 곳', states: ['BLOCKED', 'GONE'] },
 ];
 
-// 작품 상세. 검색엔진에 나와야 하는 화면이다. 담기 버튼은 #39에서 붙인다
+// 작품 상세. 검색엔진에 나와야 하는 화면이다
 export default function Work() {
   const { workId } = useParams();
   // 다른 작품으로 옮기면 거르기와 앞의 내용을 비우고 새로 시작한다
@@ -29,6 +32,7 @@ function Detail({ workId }: { workId: string }) {
   const [failure, setFailure] = useState<'missing' | 'error'>();
   const [picked, setPicked] = useState<string>();
   const navigate = useNavigate();
+  const saved = useSaved();
 
   const load = () => {
     setFailure(undefined);
@@ -123,7 +127,7 @@ function Detail({ workId }: { workId: string }) {
               </div>
             </div>
             {shown.map((p) => (
-              <Scene key={p.id} place={p} />
+              <Scene key={p.id} place={p} saved={saved} />
             ))}
             {shown.length === 0 && <p className="wk-few">여기에 맞는 촬영지가 아직 없어요.</p>}
           </section>
@@ -155,29 +159,32 @@ function Detail({ workId }: { workId: string }) {
   );
 }
 
-function Scene({ place: p }: { place: WorkPlace }) {
+function Scene({ place: p, saved }: { place: WorkPlace; saved: Saved }) {
   return (
-    <article className="wk-scn">
-      <div className="wk-nm">
-        <h3>
-          <Link to={`/places/${p.id}`}>{p.name}</Link>
-        </h3>
-        {p.checked && <CheckMark />}
+    <article className="wk-scn wk-scs">
+      <div>
+        <div className="wk-nm">
+          <h3>
+            <Link to={`/places/${p.id}`}>{p.name}</Link>
+          </h3>
+          {p.checked && <CheckMark />}
+        </div>
+        {p.scenes.map((s, i) => (
+          <p key={i}>{s}</p>
+        ))}
+        {!p.locationOpen && <p>정확한 위치를 공개하지 않는 곳이에요.</p>}
+        <p className="pl-stat">
+          <strong data-s={STATE_TONE[p.visitState]}>{stateText(p)}</strong>
+          {p.lastCheckedOn ? (
+            <span title={p.lastCheckedOn}>{checkedAgo(p.lastCheckedOn)}</span>
+          ) : (
+            // 위치를 공개하지 않는 곳은 확인일을 주지 않으므로 아무 말도 붙이지 않는다
+            p.locationOpen && p.visitState !== 'WAITING' && <span>마지막 확인일 확인 중</span>
+          )}
+          {p.address && <span>{p.address}</span>}
+        </p>
       </div>
-      {p.scenes.map((s, i) => (
-        <p key={i}>{s}</p>
-      ))}
-      {!p.locationOpen && <p>정확한 위치를 공개하지 않는 곳이에요.</p>}
-      <p className="pl-stat">
-        <strong data-s={STATE_TONE[p.visitState]}>{stateText(p)}</strong>
-        {p.lastCheckedOn ? (
-          <span title={p.lastCheckedOn}>{checkedAgo(p.lastCheckedOn)}</span>
-        ) : (
-          // 위치를 공개하지 않는 곳은 확인일을 주지 않으므로 아무 말도 붙이지 않는다
-          p.locationOpen && p.visitState !== 'WAITING' && <span>마지막 확인일 확인 중</span>
-        )}
-        {p.address && <span>{p.address}</span>}
-      </p>
+      <SaveButton place={p} saved={saved} icon />
     </article>
   );
 }

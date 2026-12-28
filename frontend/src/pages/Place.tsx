@@ -12,11 +12,13 @@ import MapBox from '../components/MapBox';
 import Nearby from '../components/Nearby';
 import PinLayer from '../components/PinLayer';
 import PlaceReviews from '../components/PlaceReviews';
+import SaveButton from '../components/SaveButton';
 import { mapLinks } from '../mapLinks';
+import { useSaved } from '../useSaved';
 import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
 
-// 장소 상세. 사진(#36), 저장(#39), 주차장(#58)은
+// 장소 상세. 사진(#36), 주차장(#58)은
 // 각 이슈에서 컴포넌트로 만들어 여기에 붙인다
 export default function Place() {
   const { placeId } = useParams();
@@ -27,6 +29,7 @@ export default function Place() {
 function Detail({ placeId }: { placeId: string }) {
   const [place, setPlace] = useState<PlaceDetail>();
   const [failure, setFailure] = useState<'missing' | 'error'>();
+  const saved = useSaved();
 
   const load = () => {
     setFailure(undefined);
@@ -65,26 +68,33 @@ function Detail({ placeId }: { placeId: string }) {
     <div className="wk wrap">
       <title>{`${place.name} | Re:There`}</title>
       <Crumb here={place.name} />
-      <p className="pl-kick">SCENE → PLACE</p>
-      <h1>{place.name}</h1>
-      {works.length > 0 && (
-        <p className="pl-lead">
-          {works[0].title}
-          {works.length > 1 && ` 외 ${works.length - 1}편`} → 이곳의 오늘
-        </p>
-      )}
-      <p className="pl-stat">
-        <strong data-s={STATE_TONE[place.visitState]}>
-          {stateText({ visitState: place.visitState, access: status.access })}
-        </strong>
-        {status.lastCheckedOn ? (
-          <span title={status.lastCheckedOn}>{checkedAgo(status.lastCheckedOn)}</span>
-        ) : (
-          // 위치를 공개하지 않는 곳은 확인일을 주지 않으므로 아무 말도 붙이지 않는다
-          locationOpen && place.visitState !== 'WAITING' && <span>마지막 확인일 확인 중</span>
-        )}
-        {locationOpen && <Link to="#pl-src">근거 보기 ↓</Link>}
-      </p>
+      <div className="pl-top">
+        <div>
+          <p className="pl-kick">SCENE → PLACE</p>
+          <h1>{place.name}</h1>
+          {works.length > 0 && (
+            <p className="pl-lead">
+              {works[0].title}
+              {works.length > 1 && ` 외 ${works.length - 1}편`} → 이곳의 오늘
+            </p>
+          )}
+          <p className="pl-stat">
+            <strong data-s={STATE_TONE[place.visitState]}>
+              {stateText({ visitState: place.visitState, access: status.access })}
+            </strong>
+            {status.lastCheckedOn ? (
+              <span title={status.lastCheckedOn}>{checkedAgo(status.lastCheckedOn)}</span>
+            ) : (
+              // 위치를 공개하지 않는 곳은 확인일을 주지 않으므로 아무 말도 붙이지 않는다
+              locationOpen && place.visitState !== 'WAITING' && <span>마지막 확인일 확인 중</span>
+            )}
+            {locationOpen && <Link to="#pl-src">근거 보기 ↓</Link>}
+          </p>
+        </div>
+        <div className="pl-act">
+          <SaveButton place={place} saved={saved} />
+        </div>
+      </div>
 
       <div className="pl-grid">
         <div className="pl-main">
