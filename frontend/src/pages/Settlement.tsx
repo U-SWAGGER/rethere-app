@@ -3,13 +3,15 @@ import { Link, useParams } from 'react-router';
 import { api, ApiError } from '../api';
 import type { Trip } from '../api';
 import { useMember } from '../auth';
-import { cards, notice } from '../settlement';
+import { canShareKakao, openKakao } from '../kakaoShare';
+import { settlementToKakao } from '../message';
+import { cards, notice, withNames } from '../settlement';
 import type { Settlement as SettlementData } from '../settlement';
 import NotFound from './NotFound';
 
 const SMALL = { minHeight: '44px', padding: '0 16px', fontSize: '15px' };
 
-// 정산 상세: 누가 누구에게 얼마를 보내는지. 카카오톡 공유는 #47에서 더한다
+// 정산 상세: 누가 누구에게 얼마를 보내는지
 export default function Settlement() {
   const { tripId } = useParams();
   const memberId = useMember()?.id;
@@ -17,6 +19,7 @@ export default function Settlement() {
   const [data, setData] = useState<SettlementData>();
   const [error, setError] = useState<number>();
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
+  const [shareProblem, setShareProblem] = useState<string>();
   const base = `/api/trips/${tripId}`;
 
   useEffect(() => {
@@ -26,6 +29,7 @@ export default function Settlement() {
     setData(undefined);
     setError(undefined);
     setMessage(undefined);
+    setShareProblem(undefined);
     Promise.all([api<Trip>(base), api<SettlementData>(`${base}/settlement`)]).then(
       ([t, s]) => {
         if (!open) return;
@@ -58,6 +62,15 @@ export default function Settlement() {
         () => setMessage({ text: '금액을 복사했어요.' }),
         () => setMessage({ text: '복사하지 못했어요. 금액을 직접 적어 주세요.', error: true }),
       );
+
+  const sendKakao = async () => {
+    setShareProblem(undefined);
+    const problem = await openKakao(
+      settlementToKakao({ ...trip, settlement: withNames(data) }),
+      '여행의 메시지 작성에서 복사해 보내 주세요.',
+    );
+    setShareProblem(problem);
+  };
 
   const news = notice(data);
   const sums = [
@@ -156,6 +169,21 @@ export default function Settlement() {
               </section>
             ))}
         </div>
+        {canShareKakao && data.total > 0 && (
+          <>
+            <button type="button" className="btn pri" style={{ width: '100%', marginTop: '24px' }} onClick={sendKakao}>
+              카카오톡으로 정산 내역 공유
+            </button>
+            {shareProblem && (
+              <p role="alert" className="bad" style={{ marginTop: '10px' }}>
+                {shareProblem}
+              </p>
+            )}
+            <p className="cap" style={{ marginTop: '10px' }}>
+              보내기 전에 일행이 아닌 사람이 있는 방인지 확인하세요.
+            </p>
+          </>
+        )}
         <p className="cap" style={{ marginTop: '16px' }}>
           일행만 이 화면을 볼 수 있어요. 실제로 돈이 오갔는지는 확인하지 않아요.
         </p>

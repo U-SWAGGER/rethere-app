@@ -4,9 +4,10 @@ import type { Expense, TripDetail } from '../api';
 import { countDays } from '../dates';
 import type { MessageTrip } from '../message';
 import { namesToShare } from '../route';
+import { withNames } from '../settlement';
 import type { Settlement } from '../settlement';
 import MessageComposer from './MessageComposer';
-import type { CostState } from './MessageComposer';
+import type { CostState, Writing } from './MessageComposer';
 import TripExpenses from './TripExpenses';
 
 const NOTHING: Pick<MessageTrip, 'expenses' | 'settlement'> = {
@@ -28,24 +29,15 @@ async function loadCost(tripId: number): Promise<Cost> {
       api<Settlement>(`/api/trips/${tripId}/settlement`),
     ]);
     if (list.revision !== settlement.revision) continue;
-    const name = new Map(settlement.members.map((m) => [m.id, m.name]));
-    return {
-      items: list.items,
-      settlement: {
-        ...settlement,
-        transfers: settlement.transfers.map((t) => ({
-          from: name.get(t.fromId)!,
-          to: name.get(t.toId)!,
-          amount: t.amount,
-        })),
-      },
-    };
+    return { items: list.items, settlement: withNames(settlement) };
   }
   throw new Error('받는 동안 지출이 계속 바뀐다');
 }
 
+type Props = { trip: TripDetail; writing: Writing; onWrite: (next: Writing) => void };
+
 // 여행 화면의 "정산과 메시지"
-export default function TripCosts({ trip }: { trip: TripDetail }) {
+export default function TripCosts({ trip, writing, onWrite }: Props) {
   const [cost, setCost] = useState<Cost>();
   const [state, setState] = useState<CostState>('loading');
   const latest = useRef(0);
@@ -71,6 +63,23 @@ export default function TripCosts({ trip }: { trip: TripDetail }) {
     void refresh();
   }, [refresh]);
 
+  // 보기 링크는 끌 수 없어서, 만든 사람이 "여행 일정 공유"를 골랐을 때만 만든다. 이미 만들었으면 같은 것이 온다
+  const [planKey, setPlanKey] = useState<string>();
+  const [planFailed, setPlanFailed] = useState(false);
+  const needsPlan = trip.owner && writing.kind === 'plan' && !planKey && !planFailed;
+  useEffect(() => {
+    if (!needsPlan) return;
+    let open = true;
+    api<{ key: string }>(`/api/trips/${trip.id}/share`, 'POST').then(
+      (link) => open && setPlanKey(link.key),
+      () => open && setPlanFailed(true),
+    );
+    return () => {
+      open = false;
+    };
+  }, [needsPlan, trip.id]);
+  const plan = !trip.owner ? 'none' : planKey ? 'ready' : planFailed ? 'failed' : 'loading';
+
   const days = Array.from({ length: countDays(trip.startDate, trip.endDate) }, (_, i) => namesToShare(trip.places, i + 1));
 
   // 메시지는 먼저 적은 것부터다
@@ -87,10 +96,19 @@ export default function TripCosts({ trip }: { trip: TripDetail }) {
       />
       <MessageComposer
         key={`message-${trip.id}`}
-        // 보기 링크(planUrl)는 #28에서 더한다
-        trip={{ ...trip, ...message, days, settleUrl: `${location.origin}/trips/${trip.id}/settlement` }}
+        trip={{
+          ...trip,
+          ...message,
+          days,
+          planUrl: planKey && `${location.origin}/shared/${planKey}`,
+          settleUrl: `${location.origin}/trips/${trip.id}/settlement`,
+        }}
         cost={state}
+        plan={plan}
+        writing={writing}
+        onWrite={onWrite}
         onRetry={refresh}
+        onRetryPlan={() => setPlanFailed(false)}
       />
     </div>
   );

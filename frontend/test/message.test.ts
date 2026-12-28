@@ -1,11 +1,12 @@
 // npm test로 돌린다. Node가 TypeScript를 바로 읽어서 시험 도구를 따로 설치하지 않는다
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { basicMessage, blanks, KAKAO_LIMIT, KINDS } from '../src/message.ts';
+import { basicMessage, blanks, KAKAO_LIMIT, KINDS, settlementToKakao, toKakao } from '../src/message.ts';
 import type { MessageTrip } from '../src/message.ts';
 
 // 총액, 인원, 보낼 돈은 docs/02의 계산 예와 같다. 지출 이름은 지어냈다
 const trip: MessageTrip = {
+  id: 7,
   title: '강릉 여행',
   startDate: '2026-12-20',
   endDate: '2026-12-22',
@@ -89,4 +90,38 @@ test('채우지 않은 줄을 찾는다', () => {
   assert.deepEqual(blanks(basicMessage('meet', trip)), ['시간', '장소']);
   assert.deepEqual(blanks(basicMessage('change', trip)), ['바뀌기 전', '바뀐 뒤', '이유']);
   assert.deepEqual(blanks('시간: 10시\n:\n끝'), []);
+});
+
+test('카카오톡: 링크 줄은 글에서 빼고 단추로 붙인다', () => {
+  const cost = toKakao(basicMessage('cost', trip), trip);
+  assert.doesNotMatch(cost.text, /https?:|정산 내역/);
+  assert.match(cost.text, /보낼 계좌:$/);
+  assert.deepEqual([cost.path, cost.button], ['/s/a', '정산 내역 보기']);
+  const plan = toKakao(`${basicMessage('plan', trip)}\n\n늦지 마세요`, trip);
+  assert.match(plan.text, /2일: 자유 시간\n\n늦지 마세요$/);
+  assert.deepEqual([plan.path, plan.button], ['/t/a', '일정 보기']);
+});
+
+test('카카오톡: 링크 줄이 없거나 지웠으면 일행만 보는 여행 화면을 연다', () => {
+  const trips = { path: '/trips/7', button: '여행 보기' };
+  assert.deepEqual(toKakao('내일 만나요', trip), { text: '내일 만나요', ...trips });
+  const noLink = basicMessage('plan', trip).replace(/\n\n일정 보기.*/, '');
+  assert.deepEqual(toKakao(noLink, trip), { text: noLink, ...trips });
+  assert.deepEqual(toKakao('안녕', { ...trip, planUrl: undefined, settleUrl: undefined }), { text: '안녕', ...trips });
+});
+
+test('카카오톡: 링크 줄만 남은 글은 비우지 않는다', () => {
+  assert.equal(toKakao('일정 보기 https://rethere.example/t/a', trip).text, '일정 보기 https://rethere.example/t/a');
+});
+
+test('정산 상세: 계좌 칸 없이 보내고, 200자가 넘으면 한 사람당 금액만 적는다', () => {
+  assert.deepEqual(settlementToKakao(trip), {
+    text: '강릉 여행 경비 정산이에요.\n12월 20일 – 22일\n\n총 지출 240,000원\n\n현우 → 주희 24,000원\n수빈 → 주희 60,000원',
+    path: '/trips/7/settlement',
+    button: '정산 내역 보기',
+  });
+  const many = Array.from({ length: 9 }, () => ({ from: '가'.repeat(12), to: '나'.repeat(12), amount: 1000 }));
+  const { text } = settlementToKakao({ ...trip, settlement: { ...trip.settlement, transfers: many } });
+  assert.match(text, /총 지출 240,000원\n한 사람당 60,000원$/);
+  assert.ok(text.length <= KAKAO_LIMIT);
 });

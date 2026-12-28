@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import type { TripDetail } from '../api';
 import EditedBy from '../components/EditedBy';
 import InviteDialog from '../components/InviteDialog';
 import ItineraryImageDialog from '../components/ItineraryImageDialog';
 import JustJoined from '../components/JustJoined';
 import LoadTrip from '../components/LoadTrip';
+import { NEW_WRITING } from '../components/MessageComposer';
 import ShareTrip from '../components/ShareTrip';
 import TripCosts from '../components/TripCosts';
 import TripCrumb from '../components/TripCrumb';
@@ -111,7 +113,7 @@ export default function Trip() {
               </Link>
             </div>
             {tab === 'plan' && <TripPlan key={trip.id} trip={trip} reload={reload} />}
-            {tab === 'cost' && <TripCosts trip={trip} />}
+            <CostTab key={`cost-${trip.id}`} trip={trip} open={tab === 'cost'} />
             {tab === 'mem' && (
               <div className="tpg">
                 <TripMembers
@@ -129,4 +131,10 @@ export default function Trip() {
       )}
     </LoadTrip>
   );
+}
+
+// 다른 탭에 다녀와도 고치던 메시지가 남게 탭 밖에서 들고 있다. 여행이나 로그인한 사람이 바뀌면 지워진다
+function CostTab({ trip, open }: { trip: TripDetail; open: boolean }) {
+  const [writing, setWriting] = useState(NEW_WRITING);
+  return open && <TripCosts trip={trip} writing={writing} onWrite={setWriting} />;
 }
