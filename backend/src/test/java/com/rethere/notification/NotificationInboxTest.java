@@ -93,8 +93,13 @@ class NotificationInboxTest {
     void 초대_알림은_초대받은_동안만_보이고_나가면_여행_이름을_알_수_없다() throws Exception {
         insert("TRIP_INVITE", trip, friend, 1);
         insert("REVIEW_REQUEST", trip, null, 1);
-        jdbc.update("UPDATE trip_members SET status = 'INVITED', joined_at = NULL WHERE user_id = ?", me);
+        jdbc.update("UPDATE trip_members SET status = 'INVITED', joined_at = NULL,"
+                + " invited_until = now() + interval '1 day' WHERE user_id = ?", me);
         list().andExpect(jsonPath("$[*].type", contains("TRIP_INVITE")));
+
+        // 기간이 지나도 status는 INVITED로 남는다
+        jdbc.update("UPDATE trip_members SET invited_until = now() WHERE user_id = ?", me);
+        list().andExpect(jsonPath("$", hasSize(0)));
 
         jdbc.update("UPDATE trip_members SET status = 'LEFT' WHERE user_id = ?", me);
         list().andExpect(jsonPath("$", hasSize(0)));
