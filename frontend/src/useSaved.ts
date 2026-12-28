@@ -5,6 +5,8 @@ import { rememberPage, takeSavePlace, useAuth } from './auth';
 import type { Lists } from './lists';
 
 export type Saved = {
+  /** 로그인했는지 아직 모르면 거짓이다. 그동안 누르면 로그인한 사람에게도 로그인 창이 뜨므로 단추를 막는다 */
+  ready: boolean;
   has: (placeId: number) => boolean;
   /** 마지막에 누른 장소와 그 결과 */
   note: { placeId: number; text: string; error?: boolean } | undefined;
@@ -56,6 +58,7 @@ export function useSaved(): Saved {
   }, [me?.id, me?.joined]);
 
   return {
+    ready: me !== undefined,
     has: (placeId) => ids?.has(placeId) ?? false,
     note,
     save: (placeId, on) => {
