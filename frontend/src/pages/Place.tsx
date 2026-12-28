@@ -12,6 +12,7 @@ import MapBox from '../components/MapBox';
 import Nearby from '../components/Nearby';
 import PinLayer from '../components/PinLayer';
 import PlaceReviews from '../components/PlaceReviews';
+import { useReport } from '../components/ReportDialog';
 import SaveButton from '../components/SaveButton';
 import { mapLinks } from '../mapLinks';
 import { useSaved } from '../useSaved';
@@ -30,6 +31,7 @@ function Detail({ placeId }: { placeId: string }) {
   const [place, setPlace] = useState<PlaceDetail>();
   const [failure, setFailure] = useState<'missing' | 'error'>();
   const saved = useSaved();
+  const [requestFix, fixDialog] = useReport();
 
   const load = () => {
     setFailure(undefined);
@@ -171,6 +173,12 @@ function Detail({ placeId }: { placeId: string }) {
               </div>
             </nav>
           )}
+          {/* 위치를 공개하지 않는 곳은 글로 위치가 드러날 수 있어서 서버가 받지 않는다 */}
+          {locationOpen && (
+            <button type="button" className="pl-fix" onClick={() => requestFix({ placeId: place.id })}>
+              정보가 달라요 · 수정 요청
+            </button>
+          )}
           {latitude !== null && longitude !== null && (
             <MapBox className="pl-map" center={{ latitude, longitude }} zoom={15} small>
               {(open) => (
@@ -194,6 +202,7 @@ function Detail({ placeId }: { placeId: string }) {
           {locationOpen && <Evidence place={place} />}
         </aside>
       </div>
+      {fixDialog}
     </div>
   );
 }
