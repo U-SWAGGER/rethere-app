@@ -26,6 +26,12 @@ export function notice(s: Omit<Settlement, 'transfers'> & { transfers: unknown[]
   return s.total ? '정산할 금액이 없습니다' : '아직 적은 지출이 없어요.';
 }
 
+/** 송금의 번호를 이름으로 바꾼다 */
+export function withNames(s: Settlement) {
+  const name = new Map(s.members.map((m) => [m.id, m.name]));
+  return { ...s, transfers: s.transfers.map((t) => ({ from: name.get(t.fromId)!, to: name.get(t.toId)!, amount: t.amount })) };
+}
+
 /** 사람마다 한 칸. 내 칸이 맨 위이고, 내가 보낼 금액만 복사할 수 있다(copyable). */
 export function cards(s: Settlement) {
   const name = new Map(s.members.map((m) => [m.id, m.name]));

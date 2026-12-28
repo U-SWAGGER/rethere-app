@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { basicMessage, blanks, KAKAO_LIMIT, KINDS } from '../message';
+import { canShareKakao, openKakao } from '../kakaoShare';
+import { basicMessage, blanks, KAKAO_LIMIT, KINDS, toKakao } from '../message';
 import type { Kind, MessageTrip } from '../message';
 
 /** 정산 메시지에 넣을 값의 상태. blocked는 서버가 정산을 계산할 수 없는 것(409)이다 */
@@ -9,21 +10,34 @@ const PROBLEM = {
   blocked: '정산을 계산할 수 없어요. 지출의 낸 사람을 확인해 주세요.',
 };
 
-// 메시지 작성. 고친 글은 이 컴포넌트에만 있고 서버나 브라우저에 저장하지 않는다. 계좌가 들어갈 수 있다
-// 여행이 바뀌면 글이 섞이지 않게 key에 여행 번호를 준다
-export default function MessageComposer(props: { trip: MessageTrip; cost: CostState; onRetry: () => void }) {
-  const { trip, cost, onRetry } = props;
-  const [kind, setKind] = useState<Kind>('cost');
-  // base는 고치기 시작할 때의 기본 문구다. 지금 것과 다르면 그사이 여행이 바뀐 것이다
-  const [drafts, setDrafts] = useState<Partial<Record<Kind, { text: string; base: string }>>>({});
+/** 일정 보기 링크의 상태. 만든 사람만 만들 수 있어서 다른 일행은 none이다 */
+export type PlanState = 'none' | 'ready' | 'loading' | 'failed';
+
+/** 고른 상황과 고친 글. base는 고치기 시작할 때의 기본 문구다. 지금 것과 다르면 그사이 여행이 바뀐 것이다 */
+export type Writing = { kind: Kind; drafts: Partial<Record<Kind, { text: string; base: string }>> };
+export const NEW_WRITING: Writing = { kind: 'cost', drafts: {} };
+
+type Props = {
+  trip: MessageTrip;
+  cost: CostState;
+  plan: PlanState;
+  writing: Writing;
+  onWrite: (next: Writing) => void;
+  onRetry: () => void;
+  onRetryPlan: () => void;
+};
+
+// 메시지 작성. 고친 글은 탭을 옮겨도 남게 여행 화면이 들고 있다. 서버나 브라우저에는 저장하지 않는다. 계좌가 들어갈 수 있다
+export default function MessageComposer({ trip, cost, plan, writing, onWrite, onRetry, onRetryPlan }: Props) {
+  const { kind, drafts } = writing;
   const [result, setResult] = useState<{ text: string; error?: boolean }>();
   const box = useRef<HTMLTextAreaElement>(null);
 
   const base = basicMessage(kind, trip);
   const draft = drafts[kind];
-  // 새 금액을 받기 전에는 정산 메시지를 보내지 않는다. 고치던 글은 그대로 보여준다
-  const wait = kind === 'cost' && cost !== 'ready';
-  const text = draft?.text ?? (wait && !trip.expenses.length ? '' : base);
+  // 새 금액이나 보기 링크를 받기 전에는 보내지 않는다. 고치던 글은 그대로 보여준다
+  const wait = (kind === 'cost' && cost !== 'ready') || (kind === 'plan' && plan === 'loading');
+  const text = draft?.text ?? (wait && kind === 'cost' && !trip.expenses.length ? '' : base);
   const empty = wait || !text.trim();
   const missing = blanks(text);
 
@@ -39,10 +53,12 @@ export default function MessageComposer(props: { trip: MessageTrip; cost: CostSt
     notes.push(`${KAKAO_LIMIT}자가 넘어 카카오톡으로는 보낼 수 없어요. 복사하거나 다른 앱으로 보내 주세요.`);
   }
   if (kind === 'cost' && !wait && !trip.expenses.length) notes.push('여행 정산에 지출을 적으면 내역과 총액이 채워져요.');
+  if (kind === 'plan' && plan === 'none') notes.push('보기 링크는 여행을 만든 사람만 넣을 수 있어요.');
   if (missing.length) notes.push(`아직 빈칸이에요: ${missing.join(', ')}`);
 
   const edit = (next?: string) => {
-    setDrafts({ ...drafts, [kind]: next === undefined || next === base ? undefined : { text: next, base: draft?.base ?? base } });
+    const edited = next === undefined || next === base ? undefined : { text: next, base: draft?.base ?? base };
+    onWrite({ kind, drafts: { ...drafts, [kind]: edited } });
     setResult(undefined);
   };
 
@@ -70,6 +86,12 @@ export default function MessageComposer(props: { trip: MessageTrip; cost: CostSt
     }
   };
 
+  const sendKakao = async () => {
+    setResult(undefined);
+    const problem = await openKakao(toKakao(text, trip), '복사하거나 다른 앱으로 보내 주세요.');
+    if (problem) setResult({ text: problem, error: true });
+  };
+
   return (
     <section className="tpb" aria-labelledby="message-title">
       <h2 className="h2" id="message-title">
@@ -83,7 +105,7 @@ export default function MessageComposer(props: { trip: MessageTrip; cost: CostSt
             className="chip"
             aria-pressed={k.kind === kind}
             onClick={() => {
-              setKind(k.kind);
+              onWrite({ kind: k.kind, drafts });
               setResult(undefined);
             }}
           >
@@ -137,8 +159,33 @@ export default function MessageComposer(props: { trip: MessageTrip; cost: CostSt
           </button>
         </p>
       )}
-      {/* 카카오톡으로 보내기는 공유 설정을 받은 뒤에 맨 앞에 더한다 */}
+      {kind === 'plan' && plan === 'failed' && (
+        <p role="alert" className="bad" style={{ marginTop: '10px', fontSize: '15px' }}>
+          보기 링크를 만들지 못했어요. 이대로 보내면 링크가 빠져요.{' '}
+          <button type="button" className="txt" style={{ fontSize: '15px', textDecoration: 'underline' }} onClick={onRetryPlan}>
+            다시 만들기
+          </button>
+        </p>
+      )}
       <div className="mac">
+        {canShareKakao && (
+          <button type="button" className="btn pri" disabled={empty || text.length > KAKAO_LIMIT} onClick={sendKakao}>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20.5 3.5 10.5 13.5M20.5 3.5 14 20.5l-3.5-7-7-3.5Z" />
+            </svg>
+            카카오톡으로 보내기
+          </button>
+        )}
         <button type="button" className="btn sec2" disabled={empty} onClick={() => copy('복사했어요.')}>
           <svg
             width="18"
@@ -184,7 +231,7 @@ export default function MessageComposer(props: { trip: MessageTrip; cost: CostSt
       )}
       {kind === 'plan' && trip.planUrl && (
         <p className="cap" style={{ marginTop: '12px' }}>
-          링크를 받은 사람은 누구나 일정을 볼 수 있고, 보낸 뒤에는 끌 수 없어요.
+          링크를 받은 사람은 누구나 일정을 볼 수 있고, 보낸 뒤에는 끌 수 없어요. 장소에 적은 메모도 보여요.
         </p>
       )}
     </section>

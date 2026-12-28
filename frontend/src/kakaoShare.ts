@@ -1,7 +1,6 @@
 // 카카오톡으로 공유하기. 단추를 눌렀을 때만 카카오의 파일을 불러온다. 그전에는 카카오에 아무것도 전달하지 않는다
 
-/** 글은 200자까지다. path는 우리 사이트의 주소이고, 글과 단추를 누르면 열린다 */
-type Message = { text: string; path: string; button: string };
+import type { KakaoMessage } from './message';
 
 // 쓰는 것만 적은 타입
 type Kakao = {
@@ -48,10 +47,19 @@ function load(): Promise<Kakao> {
  * 받을 사람을 고르는 카카오의 창을 연다. PC는 새 창, 휴대폰은 카카오톡이다. 보냈는지는 알 수 없다.
  * 불러오는 데 오래 걸려 브라우저가 새 창을 막을 때면 열지 않고 false를 준다. 다시 누르면 바로 열린다.
  */
-export async function shareKakao({ text, path, button }: Message): Promise<boolean> {
+export async function shareKakao({ text, path, button }: KakaoMessage): Promise<boolean> {
   const kakao = await load();
   if (navigator.userActivation && !navigator.userActivation.isActive) return false;
   const url = location.origin + path;
   kakao.Share.sendDefault({ objectType: 'text', text, link: { mobileWebUrl: url, webUrl: url }, buttonTitle: button });
   return true;
+}
+
+/** 카카오톡을 연다. 열지 못했으면 화면에 보여줄 글을 준다. instead는 대신 할 수 있는 것이다 */
+export async function openKakao(message: KakaoMessage, instead: string): Promise<string | undefined> {
+  try {
+    return (await shareKakao(message)) ? undefined : '준비하는 데 시간이 걸렸어요. 한 번 더 눌러 주세요.';
+  } catch {
+    return `카카오톡을 열지 못했어요. ${instead}`;
+  }
 }
