@@ -23,7 +23,8 @@ jobs:
           java-version: 21
           cache: gradle
       # 시험이 빈 PostgreSQL 18을 스스로 띄운다 (Testcontainers). 비밀번호나 .env가 필요 없다
-      - run: ./gradlew build
+      # 시험 클래스를 4개씩 함께 돌린다. 이 서버의 코어가 4개다
+      - run: ./gradlew build -PtestForks=4
   frontend:
     name: frontend build
     runs-on: ubuntu-latest
