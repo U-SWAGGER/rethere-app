@@ -80,7 +80,7 @@ class WithdrawalTest {
         int first = join(trip, friend, "MEMBER", "JOINED", 2);
         // 더 먼저 들어왔어도 나간 사람은 만든 사람이 되지 않는다
         join(trip, TestUsers.member(jdbc), "MEMBER", "LEFT", 1);
-        fill(trip, mine, first);
+        fill(trip, mine);
         long revision = revision(trip);
 
         withdraw(204);
@@ -90,9 +90,8 @@ class WithdrawalTest {
         assertThat(jdbc.queryForMap("SELECT * FROM trip_members WHERE id = ?", mine))
                 .containsEntry("user_id", null).containsEntry("name", null).containsEntry("record_key", null)
                 .containsEntry("status", "LEFT").containsEntry("in_settlement", true);
-        // 금액이 바뀌지 않으므로 이미 누른 송금 확인도 그대로다
+        // 금액이 바뀌지 않으므로 정산 버전도 그대로다
         assertThat(revision(trip)).isEqualTo(revision);
-        assertThat(count("settlement_checks WHERE trip_id = ?", trip)).isOne();
         // 이어받은 사람에게만 알린다
         assertThat(jdbc.queryForList("SELECT user_id FROM notifications WHERE type = 'TRIP_HANDED_OVER' AND target_id = ?",
                 Integer.class, trip)).containsExactly(friend);
@@ -123,9 +122,9 @@ class WithdrawalTest {
     void 참여한_일행이_없는_여행은_지출과_메모까지_지운다() throws Exception {
         int trip = trip();
         int mine = join(trip, me, "OWNER", "JOINED", 0);
-        int left = join(trip, friend, "MEMBER", "LEFT", 1);
+        join(trip, friend, "MEMBER", "LEFT", 1);
         jdbc.update("INSERT INTO trip_members (trip_id, name, status) VALUES (?, '지어낸 이름', 'NAME_ONLY')", trip);
-        fill(trip, mine, left);
+        fill(trip, mine);
 
         withdraw(204);
 
@@ -201,14 +200,12 @@ class WithdrawalTest {
                 Integer.class, trip, user, role, status, minutes);
     }
 
-    /** 내가 낸 지출, 내가 적은 메모, 나에게 보낸 송금 확인. 모두 나의 일행 줄을 가리킨다. */
-    private void fill(int trip, int mine, int other) {
+    /** 내가 낸 지출과 내가 적은 메모. 모두 나의 일행 줄을 가리킨다. */
+    private void fill(int trip, int mine) {
         jdbc.update("INSERT INTO expenses (trip_id, name, amount, payer_id, created_by) VALUES (?, '점심', 300, ?, ?)",
                 trip, mine, mine);
         jdbc.update("INSERT INTO trip_memos (trip_id, content, created_by, updated_by) VALUES (?, '우산', ?, ?)",
                 trip, mine, mine);
-        jdbc.update("INSERT INTO settlement_checks (trip_id, from_id, to_id, type, amount, revision)"
-                + " VALUES (?, ?, ?, 'SENT', 100, 0)", trip, other, mine);
     }
 
     private long revision(int trip) {

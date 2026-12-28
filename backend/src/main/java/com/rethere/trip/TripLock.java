@@ -6,7 +6,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 여행에 딸린 것을 저장하기 전에 여행의 줄을 먼저 잠근다. 지출, 메모, 송금 확인이 함께 쓴다.
+ * 여행에 딸린 것을 저장하기 전에 여행의 줄을 먼저 잠근다. 지출, 메모, 일정, 일행 관리가 함께 쓴다.
  *
  * <p>지출, 메모, 일행의 줄보다 먼저 불러야 한다. 순서가 다르면 서로 기다리다 멈춘다(데드락). 자세한 것은 docs/18에 있다.
  */

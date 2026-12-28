@@ -140,12 +140,6 @@ export default function LinkMemberDialog({ tripId, target, joined, load, onLink,
                 </span>
               )}
             </dd>
-            {change.total > 0 && (
-              <>
-                <dt>송금</dt>
-                <dd>이미 누른 송금 확인은 풀려서 다시 눌러야 해요</dd>
-              </>
-            )}
           </dl>
           <div style={{ marginTop: '20px', display: 'flex', gap: '8px' }}>
             <button type="button" className="btn sec2" style={{ flex: '1' }} onClick={back}>

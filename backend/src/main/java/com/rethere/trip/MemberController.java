@@ -158,30 +158,8 @@ class MemberController {
         }
         // 이름만 적은 사람은 지출과 메모를 적을 수 없어서 낸 사람만 옮긴다
         jdbc.sql("UPDATE expenses SET payer_id = ? WHERE payer_id = ?").params(memberId, id).update();
-        moveChecks(tripId, id, memberId);
-        // 정산 인원이 줄어 DB가 정산 버전을 올린다. 그래서 옮긴 송금 확인은 풀리고 다시 확인받는다
+        // 정산 인원이 줄어 DB가 정산 버전을 올린다
         jdbc.sql("DELETE FROM trip_members WHERE id = ?").param(id).update();
-    }
-
-    /** 송금 확인을 옮긴다. 두 사람끼리의 것은 지우고, 옮기면 같은 것이 둘이 될 때는 나중에 누른 것만 남긴다. */
-    private void moveChecks(int tripId, int from, int to) {
-        jdbc.sql("DELETE FROM settlement_checks WHERE trip_id = :trip AND from_id IN (:from, :to) AND to_id IN (:from, :to)")
-                .param("trip", tripId).param("from", from).param("to", to).update();
-        jdbc.sql("""
-                WITH moved AS (
-                    SELECT from_id, to_id, type, row_number() OVER (
-                        PARTITION BY CASE from_id WHEN :from THEN :to ELSE from_id END,
-                            CASE to_id WHEN :from THEN :to ELSE to_id END, type
-                        ORDER BY checked_at DESC, from_id DESC, to_id DESC) AS place
-                    FROM settlement_checks WHERE trip_id = :trip)
-                DELETE FROM settlement_checks c USING moved m
-                WHERE c.trip_id = :trip AND (c.from_id, c.to_id, c.type) = (m.from_id, m.to_id, m.type) AND m.place > 1
-                """).param("trip", tripId).param("from", from).param("to", to).update();
-        jdbc.sql("""
-                UPDATE settlement_checks SET from_id = CASE from_id WHEN :from THEN :to ELSE from_id END,
-                    to_id = CASE to_id WHEN :from THEN :to ELSE to_id END
-                WHERE trip_id = :trip AND :from IN (from_id, to_id)
-                """).param("trip", tripId).param("from", from).param("to", to).update();
     }
 
     private Target lockMember(int tripId, int id) {
