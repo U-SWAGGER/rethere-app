@@ -45,3 +45,5 @@ jobs:
       - run: npm run build
       # Slack 알림(slack-notify.yml)이 무엇을 보내고 보내지 않는지
       - run: node --test ../.github/notify/notify.test.mjs
+      # 공공데이터를 주차장 SQL로 바꾸는 것 (tools/parking.mjs)
+      - run: node --test ../tools/parking.test.mjs

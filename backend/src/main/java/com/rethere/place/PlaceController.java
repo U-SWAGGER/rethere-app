@@ -92,7 +92,8 @@ class PlaceController {
                 .limit(NEARBY_COUNT).toList());
     }
 
-    private static int meters(double lat1, double lng1, double lat2, double lng2) {
+    /** 두 곳의 직선거리. 하버사인 공식이다. */
+    static int meters(double lat1, double lng1, double lat2, double lng2) {
         double dLat = Math.sin(Math.toRadians(lat2 - lat1) / 2);
         double dLng = Math.sin(Math.toRadians(lng2 - lng1) / 2);
         double h = dLat * dLat + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * dLng * dLng;
