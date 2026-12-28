@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 다른 기능이 알림을 넣을 때 쓴다. 부르는 쪽의 트랜잭션에 들어가므로, 그 일이 취소되면 알림도 가지 않는다.
+ * 받는 사람이 끈 알림은 넣지 않는다.
  */
 @Component
 public class NotificationSender {
@@ -30,10 +31,13 @@ public class NotificationSender {
     private void insert(int userId, NotificationType type, int targetId, Integer actorId, Instant sendAt) {
         jdbc.sql("""
                 INSERT INTO notifications (user_id, type, target_id, actor_id, send_at)
-                VALUES (?, ?, ?, ?, ?)
+                SELECT :user, :type, :target, CAST(:actor AS INTEGER), CAST(:sendAt AS TIMESTAMPTZ)
+                WHERE NOT EXISTS (SELECT 1 FROM notification_settings WHERE user_id = :user
+                    AND (:type = 'REVIEW_REQUEST' AND NOT review_request OR :type = 'TRIP_EDITED' AND NOT trip_edited))
                 ON CONFLICT (user_id, type, target_id, actor_id, send_at) DO NOTHING
                 """)
-                .params(userId, type.name(), targetId, actorId, sendAt.atOffset(ZoneOffset.UTC))
+                .param("user", userId).param("type", type.name()).param("target", targetId).param("actor", actorId)
+                .param("sendAt", sendAt.atOffset(ZoneOffset.UTC))
                 .update();
     }
 }

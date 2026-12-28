@@ -29,9 +29,12 @@ class NotificationController {
         this.currentUser = currentUser;
     }
 
-    /** targetId가 무엇의 번호인지는 {@link NotificationType}에 있다. title은 여행이나 작품의 이름이고, 친구 요청이면 null이다. */
-    record Notification(Integer id, NotificationType type, Integer targetId, String title, String actorName,
-            OffsetDateTime at, boolean read) {
+    /**
+     * targetId가 무엇의 번호인지는 {@link NotificationType}에 있다. title은 여행이나 작품의 이름이고, 친구 요청이면 null이다.
+     * logKey는 리뷰 요청에만 있고, 그 여행의 내 기록 주소에 쓴다.
+     */
+    record Notification(Integer id, NotificationType type, Integer targetId, String title, String logKey,
+            String actorName, OffsetDateTime at, boolean read) {
     }
 
     record ReadInput(List<Integer> ids) {
@@ -45,6 +48,8 @@ class NotificationController {
     List<Notification> list() {
         return jdbc.sql("""
                 SELECT n.id, n.type, n.target_id, COALESCE(t.title, w.title) AS title, a.nickname AS actor_name,
+                       (SELECT m.record_key::text FROM trip_members m WHERE n.type = 'REVIEW_REQUEST'
+                           AND m.trip_id = t.id AND m.user_id = n.user_id) AS log_key,
                        n.send_at AS at, n.read_at IS NOT NULL AS read
                 FROM notifications n
                 LEFT JOIN users a ON a.id = n.actor_id

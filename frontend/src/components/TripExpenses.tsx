@@ -362,7 +362,7 @@ export default function TripExpenses(props: { tripId: number; cost?: Cost; loadi
   );
 }
 
-/** 누가 누구에게 얼마를 보내는지. 확인은 정산 상세에서 누른다 */
+/** 누가 누구에게 얼마를 보내는지. 사람별로는 정산 상세에서 본다 */
 function Transfers({ settlement, loading }: { settlement: Cost['settlement']; loading: boolean }) {
   const news = notice(settlement);
   return (
