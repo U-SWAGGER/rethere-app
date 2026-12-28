@@ -1,0 +1,35 @@
+import type { Notification } from './api';
+
+/** 알림의 글과, 눌렀을 때 갈 주소. 여행 번호나 작품 번호는 targetId에 있다 */
+export function notificationText({ type, targetId, title, actorName }: Notification): {
+  title: string;
+  note: string;
+  to: string;
+} {
+  switch (type) {
+    case 'FRIEND_REQUEST':
+      return { title: `${actorName} 님이 친구 요청을 보냈어요`, note: '받은 요청에서 수락할 수 있어요', to: '/friends' };
+    case 'TRIP_INVITE':
+      return {
+        title: `${actorName} 님이 ‘${title}’에 초대했어요`,
+        note: '수락하면 일정을 함께 고칠 수 있어요',
+        to: `/trips/${targetId}/invite`,
+      };
+    case 'TRIP_JOINED':
+      return {
+        title: `${actorName} 님이 ‘${title}’의 일행이 됐어요`,
+        note: '이제 일정을 함께 고칠 수 있어요',
+        to: `/trips/${targetId}`,
+      };
+    case 'REVIEW_REQUEST':
+      return { title: `‘${title}’, 어땠나요?`, note: '다녀왔다면 지금 모습을 알려 주세요', to: `/trips/${targetId}` };
+    case 'ANNIVERSARY':
+      return { title: `‘${title}’ 기념일이에요`, note: '그 장소들은 지금 어떤 모습일까요?', to: `/works/${targetId}` };
+  }
+}
+
+/** 오늘 온 것과 지난 것으로 나눈다. 오늘은 보는 사람의 날짜다. 순서는 그대로 둔다 */
+export function byDay<N extends { at: string }>(list: N[], now = new Date()): { today: N[]; past: N[] } {
+  const isToday = (n: N) => new Date(n.at).toDateString() === now.toDateString();
+  return { today: list.filter(isToday), past: list.filter((n) => !isToday(n)) };
+}

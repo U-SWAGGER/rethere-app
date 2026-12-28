@@ -35,6 +35,17 @@ export type Friends = {
   list: { id: number; nickname: string; state: 'RECEIVED' | 'SENT' | 'FRIEND' }[];
 };
 
+// GET /api/notifications. 최근 50개다. title은 여행이나 작품의 이름, actorName은 알림을 일으킨 사람이다
+export type Notification = {
+  id: number;
+  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'ANNIVERSARY';
+  targetId: number;
+  title: string | null;
+  actorName: string | null;
+  at: string;
+  read: boolean;
+};
+
 // GET /api/me
 export type Me = {
   id: number;

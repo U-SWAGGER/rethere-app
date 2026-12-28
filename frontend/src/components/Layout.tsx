@@ -1,5 +1,6 @@
 import { Outlet, ScrollRestoration } from 'react-router';
 import { AuthProvider } from '../auth';
+import { NotificationProvider } from '../notifications';
 import Footer from './Footer';
 import Header from './Header';
 
@@ -8,11 +9,13 @@ export default function Layout() {
   return (
     <div className="rs">
       <AuthProvider>
-        <Header />
-        <main>
-          <Outlet />
-        </main>
-        <Footer />
+        <NotificationProvider>
+          <Header />
+          <main>
+            <Outlet />
+          </main>
+          <Footer />
+        </NotificationProvider>
       </AuthProvider>
       <ScrollRestoration />
     </div>

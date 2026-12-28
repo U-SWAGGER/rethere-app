@@ -56,6 +56,13 @@ body { margin: 0; background: #efe9df; }
 .nav a { min-height:42px; text-decoration:none; display:flex; align-items:center; }
 .hdr-r { display:flex; align-items:center; }
 .hs { color:var(--ink); text-decoration:none; display:flex; align-items:center; }
+/* 머리말의 종과 알림함 */
+.bel { position:relative; text-decoration:none; }
+.bel i { position:absolute; top:9px; right:9px; width:7px; height:7px; border-radius:50%; background:var(--red); box-shadow:0 0 0 2px var(--paper); }
+.ntr { min-height:68px; padding:12px 0; border-top:1px solid var(--line); color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:12px; }
+.ntr:hover strong { color:var(--red); }
+.ntd { flex:none; width:7px; height:7px; border-radius:50%; background:var(--line-dark); }
+.ntd[data-on='true'] { background:var(--red); }
 .lgn { min-height: 40px !important; padding: 0 13px !important; box-shadow: none !important; }
 .burger { display: none !important; }
 .mnav { padding: 8px 22px 22px; border-top: 1px solid var(--line); background: var(--paper); }
