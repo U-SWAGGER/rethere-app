@@ -70,7 +70,8 @@ function Accept({ path, ended: endedText }: { path: string; ended: string }) {
     setError('');
     try {
       const { tripId } = await api<{ tripId: number }>(`${path}/accept`, 'POST');
-      navigate(`/trips/${tripId}`, { replace: true });
+      // 여행 화면이 이름만 적어 둔 사람 가운데 본인이 있는지 묻는다
+      navigate(`/trips/${tripId}`, { replace: true, state: { joined: true } });
     } catch (e) {
       setBusy(false);
       const status = e instanceof ApiError ? e.status : 0;

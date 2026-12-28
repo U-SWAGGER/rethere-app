@@ -3,6 +3,7 @@ package com.rethere.trip;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -89,12 +90,95 @@ class MemberLinkTest {
     }
 
     @Test
-    void 만든_사람만_잇는다() throws Exception {
-        link(friend, nameOnly, friendRow).andExpect(status().isForbidden());
+    void 만든_사람이_아니면_남을_잇지_못한다() throws Exception {
+        int other = join(user("민지"), "MEMBER", "JOINED");
+        link(friend, nameOnly, other).andExpect(status().isForbidden());
+        link(friend, nameOnly, ownerRow).andExpect(status().isForbidden());
         link(TestUsers.member(jdbc), nameOnly, friendRow).andExpect(status().isNotFound());
         mvc.perform(post(url("/" + nameOnly + "/link")).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"memberId\":" + friendRow + "}")).andExpect(status().isUnauthorized());
         assertThat(rows()).contains(nameOnly);
+    }
+
+    @Test
+    void 낸_지출이_없으면_본인이_바로_잇는다() throws Exception {
+        spend(3000, ownerRow);
+        link(friend, nameOnly, friendRow).andExpect(status().isNoContent());
+        assertThat(rows()).containsExactly(ownerRow, friendRow);
+        settlement("{\"total\":3000,\"memberCount\":2}");
+    }
+
+    @Test
+    void 낸_지출이_있으면_만든_사람이_확인해야_이어진다() throws Exception {
+        spend(9000, nameOnly);
+        long revision = revision();
+        link(friend, nameOnly, friendRow).andExpect(status().isAccepted()).andExpect(content().json("{\"asked\":true}"));
+
+        // 확인하기 전에는 정산이 그대로다
+        assertThat(rows()).containsExactly(ownerRow, friendRow, nameOnly);
+        assertThat(payer()).isEqualTo(nameOnly);
+        assertThat(revision()).isEqualTo(revision);
+        mvc.perform(get(url("")).with(TestUsers.login(owner))).andExpect(content().json("""
+                [{"id":%d},{"id":%d,"linkToId":%d},{"id":%d}]
+                """.formatted(ownerRow, friendRow, nameOnly, nameOnly), JsonCompareMode.LENIENT));
+        // 본인이 여러 번 눌러도 이어지지 않는다
+        link(friend, nameOnly, friendRow).andExpect(status().isAccepted());
+
+        link(owner, nameOnly, friendRow).andExpect(status().isNoContent());
+        assertThat(rows()).containsExactly(ownerRow, friendRow);
+        assertThat(payer()).isEqualTo(friendRow);
+        assertThat(asked(friendRow)).isNull();
+    }
+
+    @Test
+    void 한_이름을_둘이_부탁하면_확인한_사람만_이어지고_나머지는_없어진다() throws Exception {
+        int another = user("민지");
+        int other = join(another, "MEMBER", "JOINED");
+        spend(9000, nameOnly);
+        link(friend, nameOnly, friendRow).andExpect(status().isAccepted());
+        link(another, nameOnly, other).andExpect(status().isAccepted());
+        link(owner, nameOnly, other).andExpect(status().isNoContent());
+        assertThat(rows()).containsExactly(ownerRow, friendRow, other);
+        assertThat(payer()).isEqualTo(other);
+        assertThat(asked(friendRow)).isNull();
+    }
+
+    @Test
+    void 부탁은_본인과_만든_사람만_없앤다() throws Exception {
+        int another = user("민지");
+        join(another, "MEMBER", "JOINED");
+        spend(9000, nameOnly);
+        for (int user : List.of(friend, owner)) {
+            link(friend, nameOnly, friendRow).andExpect(status().isAccepted());
+            unask(another, friendRow).andExpect(status().isForbidden());
+            unask(TestUsers.member(jdbc), friendRow).andExpect(status().isNotFound());
+            assertThat(asked(friendRow)).isEqualTo(nameOnly);
+            unask(user, friendRow).andExpect(status().isNoContent());
+            assertThat(asked(friendRow)).isNull();
+        }
+        assertThat(payer()).isEqualTo(nameOnly);
+    }
+
+    @Test
+    void 나가면_부탁도_없어진다() throws Exception {
+        spend(9000, nameOnly);
+        link(friend, nameOnly, friendRow).andExpect(status().isAccepted());
+        mvc.perform(delete(url("/" + friendRow)).with(TestUsers.login(friend)).with(csrf())).andExpect(status().isNoContent());
+        assertThat(asked(friendRow)).isNull();
+        link(friend, nameOnly, friendRow).andExpect(status().isNotFound());
+    }
+
+    /** 본인이 잇는 동안 그 이름으로 지출이 저장되면, 확인 없이 옮겨지지 않아야 한다. */
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 저장되는_중인_지출이_있으면_본인은_바로_잇지_못한다() throws Exception {
+        try {
+            during(() -> spendByApi(nameOnly).andExpect(status().isCreated()),
+                    () -> link(friend, nameOnly, friendRow).andExpect(status().isAccepted()));
+            assertThat(payer()).isEqualTo(nameOnly);
+        } finally {
+            clean();
+        }
     }
 
     @Test
@@ -261,6 +345,18 @@ class MemberLinkTest {
     private ResultActions link(int user, int row, int member) throws Exception {
         return mvc.perform(post(url("/" + row + "/link")).with(TestUsers.login(user)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"memberId\":" + member + "}"));
+    }
+
+    private ResultActions unask(int user, int row) throws Exception {
+        return mvc.perform(delete(url("/" + row + "/link-request")).with(TestUsers.login(user)).with(csrf()));
+    }
+
+    private Integer asked(int row) {
+        return jdbc.queryForObject("SELECT link_to_id FROM trip_members WHERE id = ?", Integer.class, row);
+    }
+
+    private Integer payer() {
+        return jdbc.queryForObject("SELECT payer_id FROM expenses WHERE trip_id = ?", Integer.class, trip);
     }
 
     private void settlement(String json) throws Exception {
