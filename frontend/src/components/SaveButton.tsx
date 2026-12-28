@@ -15,6 +15,7 @@ export default function SaveButton({ place: p, saved, icon }: Props) {
           className={icon ? 'wk-sv' : 'pl-line'}
           aria-pressed={on}
           aria-label={`${p.name} 저장`}
+          disabled={!saved.ready}
           onClick={() => saved.save(p.id, !on)}
         >
           <svg
