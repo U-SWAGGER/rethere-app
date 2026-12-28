@@ -90,7 +90,7 @@ class SettlementRevisionTest {
         assertThat(revision()).isEqualTo(before);
     }
 
-    /** 조건이 Java(ExpenseController.IN_SETTLEMENT)와 V11의 트리거에 따로 있다. 하나만 고치면 여기서 걸린다. */
+    /** 조건이 Java(TripMembers.IN_SETTLEMENT)와 V11의 트리거에 따로 있다. 하나만 고치면 여기서 걸린다. */
     @Test
     void 정산_인원이_달라질_때만_버전이_오른다() throws Exception {
         jdbc.update("DELETE FROM expenses");

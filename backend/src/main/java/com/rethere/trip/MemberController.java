@@ -1,8 +1,11 @@
 package com.rethere.trip;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.rethere.settlement.application.usecase.SettlementQueryUseCase;
+import com.rethere.trip.domain.event.MemberLinked;
 import java.util.List;
 import java.util.Map;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -25,19 +28,21 @@ class MemberController {
 
     static final int NAME_MAX = 12;
 
-    // 이름과 정산 조건은 정산(ExpenseController)과 같아야 한다. 다르면 MemberTest가 실패한다
-    private static final String NAME = "COALESCE(u.nickname, p.name, '탈퇴한 일행')";
-
     private final JdbcClient jdbc;
     private final TripAccess access;
     private final TripLock lock;
     private final TripEvents events;
+    private final SettlementQueryUseCase settlement;
+    private final ApplicationEventPublisher publisher;
 
-    MemberController(JdbcClient jdbc, TripAccess access, TripLock lock, TripEvents events) {
+    MemberController(JdbcClient jdbc, TripAccess access, TripLock lock, TripEvents events,
+            SettlementQueryUseCase settlement, ApplicationEventPublisher publisher) {
         this.jdbc = jdbc;
         this.access = access;
         this.lock = lock;
         this.events = events;
+        this.settlement = settlement;
+        this.publisher = publisher;
     }
 
     /**
@@ -64,12 +69,12 @@ class MemberController {
     List<Member> list(@PathVariable int tripId) {
         int me = access.requireMember(tripId);
         return jdbc.sql("""
-                SELECT p.id, %s AS name, p.status, p.status <> 'INVITED' AND p.in_settlement AS in_settlement,
+                SELECT p.id, %s AS name, p.status, %s AS in_settlement,
                        p.role = 'OWNER' AS owner, p.id = ? AS me,
                        CASE WHEN p.status = 'JOINED' AND p.role = 'MEMBER' THEN p.link_to_id END AS link_to_id
                 FROM trip_members p LEFT JOIN users u ON u.id = p.user_id
                 WHERE p.trip_id = ? ORDER BY p.id
-                """.formatted(NAME)).params(me, tripId).query(Member.class).list();
+                """.formatted(TripMembers.NAME, TripMembers.IN_SETTLEMENT)).params(me, tripId).query(Member.class).list();
     }
 
     /** 가입하지 않은 사람을 이름만 적는다. 일행이면 누구나 한다. 사용자가 없으므로 그 사람은 아무것도 볼 수 없다. */
@@ -83,7 +88,7 @@ class MemberController {
         if (!jdbc.sql("""
                 SELECT p.id FROM trip_members p LEFT JOIN users u ON u.id = p.user_id
                 WHERE p.trip_id = ? AND %s = ? AND (p.in_settlement OR p.status IN ('JOINED', 'INVITED'))
-                """.formatted(NAME)).params(tripId, name).query(Integer.class).list().isEmpty()) {
+                """.formatted(TripMembers.NAME)).params(tripId, name).query(Integer.class).list().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "같은 이름의 일행이 있다");
         }
         int id = jdbc.sql("INSERT INTO trip_members (trip_id, name, status) VALUES (?, ?, 'NAME_ONLY') RETURNING id")
@@ -116,9 +121,9 @@ class MemberController {
         jdbc.sql("""
                 UPDATE trip_members SET status = 'LEFT', link_to_id = NULL,
                     left_at = CASE WHEN status = 'JOINED' THEN now() ELSE left_at END, in_settlement = in_settlement AND status <> 'INVITED'
-                    AND EXISTS (SELECT 1 FROM expenses WHERE trip_id = ?)
+                    AND ?
                 WHERE id = ?
-                """).params(tripId, id).update();
+                """).params(settlement.hasExpenses(tripId), id).update();
         // 열어 둔 일정의 연결을 끊는다
         events.changed(tripId);
         if (id != me) {
@@ -138,7 +143,7 @@ class MemberController {
         if (!List.of("LEFT", "NAME_ONLY").contains(target.status())) {
             throw bad("나간 사람과 이름만 적은 사람만 정산에서 뺀다");
         }
-        if (hasPaid(id)) {
+        if (settlement.hasPaid(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "낸 지출이 있다. 낸 사람을 먼저 고쳐야 한다");
         }
         jdbc.sql("UPDATE trip_members SET in_settlement = false WHERE id = ?").param(id).update();
@@ -170,12 +175,12 @@ class MemberController {
             throw bad("만든 사람이 아닌, 참여한 일행과 잇는다");
         }
         // 만든 사람은 바로 위에서 걸러지므로, 여기서 자기를 고른 사람은 만든 사람이 아니다
-        if (memberId == me && hasPaid(id)) {
+        if (memberId == me && settlement.hasPaid(id)) {
             jdbc.sql("UPDATE trip_members SET link_to_id = ? WHERE id = ?").params(id, me).update();
             return ResponseEntity.accepted().body(new LinkAsked(true));
         }
-        // 이름만 적은 사람은 지출과 메모를 적을 수 없어서 낸 사람만 옮긴다
-        jdbc.sql("UPDATE expenses SET payer_id = ? WHERE payer_id = ?").params(memberId, id).update();
+        // 이름만 적은 사람은 지출과 메모를 적을 수 없어서 낸 사람만 옮긴다. 정산이 듣고 여기서 바로 옮긴다
+        publisher.publishEvent(new MemberLinked(id, memberId));
         // 정산 인원이 줄어 DB가 정산 버전을 올린다
         jdbc.sql("DELETE FROM trip_members WHERE id = ?").param(id).update();
         return ResponseEntity.noContent().build();
@@ -191,11 +196,6 @@ class MemberController {
         }
         lockMember(tripId, id);
         jdbc.sql("UPDATE trip_members SET link_to_id = NULL WHERE id = ?").param(id).update();
-    }
-
-    /** 일행의 줄을 잠근 다음 문장에서 본다. 한 문장으로 합치면 방금 저장된 지출을 놓친다. */
-    private boolean hasPaid(int id) {
-        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM expenses WHERE payer_id = ?)").param(id).query(Boolean.class).single();
     }
 
     private Target lockMember(int tripId, int id) {
