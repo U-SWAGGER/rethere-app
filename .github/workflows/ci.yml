@@ -1,4 +1,4 @@
-# main과 develop으로 보내는 PR마다, 그리고 두 브랜치에 합쳐질 때마다 백엔드 시험과 프론트엔드 빌드를 돌린다
+# main과 develop으로 보내는 PR마다, 그리고 두 브랜치에 합쳐질 때마다 백엔드 시험과 프론트엔드 시험, 빌드를 돌린다
 name: CI
 on:
   pull_request:
@@ -39,6 +39,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      # 화면 주소가 Caddyfile에 빠진 것도 여기서 잡는다. 빠지면 배포한 뒤 그 주소가 404가 된다
+      - run: npm test
       - run: npm run build
       # Slack 알림(slack-notify.yml)이 무엇을 보내고 보내지 않는지
       - run: node --test ../.github/notify/notify.test.mjs
