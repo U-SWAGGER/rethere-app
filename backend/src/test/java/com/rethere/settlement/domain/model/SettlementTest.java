@@ -1,10 +1,10 @@
-package com.rethere.settlement;
+package com.rethere.settlement.domain.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.rethere.settlement.Settlement.Expense;
-import com.rethere.settlement.Settlement.Transfer;
+import com.rethere.settlement.domain.model.Settlement.Expense;
+import com.rethere.settlement.domain.model.Settlement.Transfer;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;

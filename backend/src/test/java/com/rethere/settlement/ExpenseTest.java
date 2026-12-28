@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import com.rethere.settlement.domain.model.Settlement;
 import com.rethere.user.TestUsers;
 import java.util.List;
 import java.util.Map;

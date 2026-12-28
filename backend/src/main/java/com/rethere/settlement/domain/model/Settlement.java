@@ -1,8 +1,10 @@
-package com.rethere.settlement;
+package com.rethere.settlement.domain.model;
 
+import com.rethere.global.domain.DomainRuleViolationException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 
@@ -11,7 +13,7 @@ import java.util.TreeMap;
  *
  * <p>지출마다 나누고, 나누어떨어지지 않아 남는 원은 그 지출을 낸 사람이 낸다.
  *
- * <p>결과는 {@link #of}로만 얻는다. 생성자는 값이 맞는지 확인하지 않는다.
+ * <p>결과는 {@link #ofTrip}이나 {@link #of}로만 얻는다. 생성자는 값이 맞는지 확인하지 않는다.
  *
  * @param perPerson 총액을 인원으로 나눈 참고 금액. 남는 원 때문에 실제로 부담하는 금액과 몇 원 다를 수 있다
  * @param missingPayers 낸 사람을 적지 않은 지출의 수. 0이 아니면 보낼 돈을 계산하지 않은 것이라 transfers가 비어 있다
@@ -32,6 +34,24 @@ public record Settlement(long total, int memberCount, long perPerson, int missin
 
     public Settlement {
         transfers = List.copyOf(transfers);
+    }
+
+    /**
+     * 여행의 정산. 저장된 값이 나눌 수 없는 상태면 까닭을 알린다. 사람을 몰래 더하면 모두의 금액이 바뀌므로 계산하지 않는다.
+     *
+     * @throws DomainRuleViolationException 지출이 있는데 일행이 없거나, 낸 사람이 memberIds에 없으면
+     */
+    public static Settlement ofTrip(Set<Integer> memberIds, List<Expense> expenses) {
+        if (memberIds.isEmpty()) {
+            if (expenses.isEmpty()) {
+                return new Settlement(0, 0, 0, 0, List.of());
+            }
+            throw new DomainRuleViolationException("정산에 넣는 일행이 없어 나눌 수 없다");
+        }
+        if (!expenses.stream().map(Expense::payerId).filter(Objects::nonNull).allMatch(memberIds::contains)) {
+            throw new DomainRuleViolationException("정산에 넣지 않는 일행이 낸 지출이 있다. 낸 사람을 고쳐야 한다");
+        }
+        return of(memberIds, expenses);
     }
 
     /**
