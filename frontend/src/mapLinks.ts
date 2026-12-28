@@ -29,3 +29,11 @@ export function mapLinks(p: MapTarget): { label: string; href: string }[] {
     },
   ];
 }
+
+/** 주차장의 위치를 카카오맵에서 연다 */
+export const lotLink = (lot: { name: string; latitude: number; longitude: number }) =>
+  `https://map.kakao.com/link/map/${encodeURIComponent(lot.name.replaceAll(',', ' '))},${lot.latitude},${lot.longitude}`;
+
+/** 우리가 찾은 주차장이 없을 때 네이버 지도에서 찾는다 */
+export const parkingSearch = (place: string) =>
+  `https://map.naver.com/p/search/${encodeURIComponent(`${place} 주차장`)}`;

@@ -266,6 +266,19 @@ export type NearbyList = {
   items: { id: number; name: string; visitState: VisitState; access: Access; distanceMeters: number }[];
 };
 
+// GET /api/places/{번호}/parking. distanceMeters는 직선거리다
+export type ParkingList = {
+  items: {
+    id: number;
+    name: string;
+    address: string | null;
+    latitude: number;
+    longitude: number;
+    distanceMeters: number;
+    receivedOn: string;
+  }[];
+};
+
 // GET /api/places. 조건은 placeFilter.ts에 있다. 지도의 목록과 핀이 함께 쓴다
 export type PlaceList = {
   items: PlaceItem[];

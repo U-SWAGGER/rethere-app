@@ -10,6 +10,7 @@ import Crumb from '../components/Crumb';
 import Evidence from '../components/Evidence';
 import MapBox from '../components/MapBox';
 import Nearby from '../components/Nearby';
+import Parking from '../components/Parking';
 import PinLayer from '../components/PinLayer';
 import PlaceReviews from '../components/PlaceReviews';
 import { useReport } from '../components/ReportDialog';
@@ -19,8 +20,7 @@ import { useSaved } from '../useSaved';
 import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
 
-// 장소 상세. 사진(#36), 주차장(#58)은
-// 각 이슈에서 컴포넌트로 만들어 여기에 붙인다
+// 장소 상세
 export default function Place() {
   const { placeId } = useParams();
   // 다른 장소로 옮기면 앞의 내용을 비우고 새로 시작한다
@@ -199,6 +199,7 @@ function Detail({ placeId }: { placeId: string }) {
               )}
             </MapBox>
           )}
+          {locationOpen && !gone && <Parking placeId={place.id} name={place.name} />}
           {locationOpen && <Evidence place={place} />}
         </aside>
       </div>
