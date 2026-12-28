@@ -35,6 +35,9 @@ class SecurityConfig {
         "/api/shared/*", "/api/invites/*", "/api/logs/*",
     };
 
+    // 검색엔진도 읽는 화면(PageController). HEAD로 먼저 물어보는 곳이 있어서 함께 연다
+    private static final String[] PAGES = {"/works", "/works/*", "/places/*", "/sitemap.xml"};
+
     @Bean
     SecurityFilterChain security(HttpSecurity http, CurrentUser currentUser, SocialUserService socialUsers)
             throws Exception {
@@ -45,6 +48,8 @@ class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
+                        .requestMatchers(HttpMethod.GET, PAGES).permitAll()
+                        .requestMatchers(HttpMethod.HEAD, PAGES).permitAll()
                         // 가입을 끝내지 않은 사람도 부르는 것은 이 둘뿐이다
                         .requestMatchers(HttpMethod.GET, "/api/me").access(only(currentUser, user -> true))
                         .requestMatchers(HttpMethod.POST, "/api/signup").access(only(currentUser, user -> true))

@@ -51,6 +51,17 @@ for path in / /works; do
   expect "화면 $path" 200 "$HTTP$path"
   get "$HTTP$path" | grep -q 'id="root"' || fail "$path 가 화면이 아니다"
 done
+has() { get "$HTTP$1" | grep -F -- "$2" >/dev/null || fail "$1 에 없다: $2"; } # 자바스크립트를 켜지 않은 HTML
+has /works/1 '촬영지 | Re:There</title>'
+has /works/1 '<a href="/places/'
+has /sitemap.xml "<loc>$HTTP/works/1</loc>"
+has /robots.txt "Sitemap: $HTTP/sitemap.xml"
+ok "검색엔진이 읽을 이름과 목록"
+expect "없는 작품" 404 "$HTTP/works/999999999"
+expect "없는 장소" 404 "$HTTP/places/999999999"
+expect "없는 주소" 404 "$HTTP/none"
+get -D - -o /dev/null "$HTTP/shared/none" | grep -qi '^x-robots-tag: noindex' || fail "보기 링크가 검색엔진에 나올 수 있다"
+ok "보기 링크는 검색엔진에 나오지 않는다"
 expect "없는 화면 파일" 404 "$HTTP/assets/none.js"
 get "$HTTP/actuator/health" | grep -q '"status":"UP"' || fail "서버가 UP이 아니다"
 ok "서버 UP"
