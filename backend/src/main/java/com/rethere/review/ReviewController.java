@@ -121,11 +121,13 @@ class ReviewController {
                 .param("id", id).param("none", in.noWork()).param("selectable", selectable.toArray(Integer[]::new)).update();
         jdbc.sql("DELETE FROM review_tags WHERE review_id = ?").param(id).update();
         addWorksAndTags(id, in);
-        // 글만 고쳤으면 관리자가 확인한 결과(applied)를 그대로 둔다
+        // 글만 고쳤으면 관리자가 확인한 결과를 그대로 둔다. 날짜나 응답이 달라지면 관리자가 다시 본다 (#55)
         jdbc.sql("""
                 UPDATE status_checks SET checked_on = :date, answer = :answer, note = :note, applied = CASE
                   WHEN checked_on = :date AND answer = :answer AND note IS NOT DISTINCT FROM :note::varchar THEN applied
-                  ELSE :answer = 'SAME' END
+                  ELSE :answer = 'SAME' END,
+                  handled = handled AND checked_on = :date AND answer = :answer
+                    AND note IS NOT DISTINCT FROM :note::varchar
                 WHERE review_id = :id
                 """).param("date", in.visitedOn()).param("answer", in.status()).param("note", in.note()).param("id", id)
                 .update();

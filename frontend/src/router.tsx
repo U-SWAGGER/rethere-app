@@ -1,5 +1,7 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import Layout from './components/Layout';
+import Admin from './pages/Admin';
+import AdminChecks from './pages/AdminChecks';
 import AdminPlaces from './pages/AdminPlaces';
 import Been from './pages/Been';
 import Friends from './pages/Friends';
@@ -63,7 +65,15 @@ export const router = createBrowserRouter([
 
       { path: '/search', element: <Search /> },
       { path: '/rule', element: <Rule /> },
-      { path: '/admin/places', element: <AdminPlaces /> },
+      {
+        path: '/admin',
+        element: <Admin />,
+        children: [
+          { index: true, element: <Navigate to="/admin/checks" replace /> },
+          { path: 'checks', element: <AdminChecks /> },
+          { path: 'places', element: <AdminPlaces /> },
+        ],
+      },
 
       // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
       { path: '/request', element: <Preparing title="촬영지 찾기 요청" /> },
