@@ -1,5 +1,8 @@
 package com.rethere.user;
 
+import com.rethere.notification.NotificationSender;
+import com.rethere.notification.NotificationType;
+import java.time.Instant;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -20,9 +23,11 @@ class Withdrawal {
     private static final String MY_TRIPS = "SELECT trip_id FROM trip_members WHERE user_id = ?";
 
     private final JdbcClient jdbc;
+    private final NotificationSender notifications;
 
-    Withdrawal(JdbcClient jdbc) {
+    Withdrawal(JdbcClient jdbc, NotificationSender notifications) {
         this.jdbc = jdbc;
+        this.notifications = notifications;
     }
 
     /** 그사이 여행이 늘거나 줄었으면 409다. 아무것도 바뀌지 않았으니 다시 부르면 된다. */
@@ -44,18 +49,21 @@ class Withdrawal {
                 """).param(userId).update();
         List<Integer> handOver = jdbc.sql(MY_TRIPS + " AND role = 'OWNER'").param(userId)
                 .query(Integer.class).list();
-        // 정산에서는 계속 나눈다. 초대만 받은 사람은 나눈 적이 없으므로 넣지 않는다
+        // 지출이 있으면 정산에서는 계속 나눈다. 하나도 없으면 나가기와 똑같이 뺀다. 초대만 받은 사람은 나눈 적이 없으므로 넣지 않는다
         jdbc.sql("""
                 UPDATE trip_members SET user_id = NULL, record_key = NULL, role = 'MEMBER', status = 'LEFT',
                     in_settlement = in_settlement AND status <> 'INVITED'
+                        AND EXISTS (SELECT 1 FROM expenses e WHERE e.trip_id = trip_members.trip_id)
                 WHERE user_id = ?
                 """).param(userId).update();
         for (int tripId : handOver) {
-            jdbc.sql("""
+            int heir = jdbc.sql("""
                     UPDATE trip_members SET role = 'OWNER' WHERE id = (
                         SELECT id FROM trip_members WHERE trip_id = ? AND status = 'JOINED'
-                        ORDER BY joined_at, id LIMIT 1)
-                    """).param(tripId).update();
+                        ORDER BY joined_at, id LIMIT 1) RETURNING user_id
+                    """).param(tripId).query(Integer.class).single();
+            // 일으킨 사람을 적으면 아래에서 사용자를 지울 때 알림도 함께 지워진다
+            notifications.schedule(heir, NotificationType.TRIP_HANDED_OVER, tripId, Instant.now());
         }
 
         // 확인 기록은 날짜와 응답만 남긴다. 직접 적은 글은 지운다 (docs/17)

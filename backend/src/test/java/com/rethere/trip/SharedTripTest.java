@@ -110,24 +110,25 @@ class SharedTripTest {
         assertThat(all).containsOnlyKeys("title", "startDate", "endDate", "places");
         Map<String, Object> first = JsonPath.read(body, "$.places[0]");
         assertThat(first).containsOnlyKeys("day", "date", "time", "kind", "placeId", "name", "visitState", "access",
-                "latitude", "longitude", "closedDays");
+                "latitude", "longitude", "closedDays", "memo");
     }
 
     @Test
-    void 정산과_메모와_일행_이름과_숙소를_주지_않는다() throws Exception {
+    void 정산과_공유_메모와_일행_이름과_숙소를_주지_않고_촬영지의_메모만_준다() throws Exception {
         jdbc.update("UPDATE users SET nickname = '만든이닉네임' WHERE id = ?", owner);
         jdbc.update("UPDATE users SET nickname = '일행닉네임' WHERE id = ?", friend);
         jdbc.update("INSERT INTO trip_members (trip_id, name, status) VALUES (?, '이름만일행', 'NAME_ONLY')", trip);
         as(post("/api/trips/" + trip + "/memos"), "{\"content\":\"공유메모\"}").andExpect(status().isCreated());
         as(post("/api/trips/" + trip + "/expenses"), "{\"name\":\"지출항목\",\"amount\":98765}").andExpect(status().isCreated());
         item(place, null, null, 1, "항목메모");
-        item(null, "지어낸숙소", "LODGING", 1, null);
+        item(null, "지어낸 점심", "MEAL", 1, "식사메모");
+        item(null, "지어낸숙소", "LODGING", 1, "숙소메모");
         item(null, "지어낸기타", "ETC", null, null);
 
         String key = share();
-        assertThat(body(key)).contains("지어낸 장소").doesNotContain("만든이닉네임", "일행닉네임", "이름만일행", "공유메모",
-                "지출항목", "98765", "항목메모", "지어낸숙소", "지어낸기타", "LODGING", "ETC");
-        shared(key).andExpect(jsonPath("$.places", hasSize(1)));
+        assertThat(body(key)).contains("지어낸 장소", "항목메모").doesNotContain("만든이닉네임", "일행닉네임", "이름만일행", "공유메모",
+                "지출항목", "98765", "식사메모", "숙소메모", "지어낸숙소", "지어낸기타", "LODGING", "ETC");
+        shared(key).andExpect(jsonPath("$.places", hasSize(2)));
     }
 
     @Test
@@ -168,11 +169,11 @@ class SharedTripTest {
     }
 
     @Test
-    void 촬영지와_순서와_며칠째인지만_내_여행으로_담고_원본은_그대로다() throws Exception {
+    void 촬영지와_식사와_순서와_며칠째인지만_내_여행으로_담고_원본은_그대로다() throws Exception {
         int second = TestPlaces.place(jdbc, "보임");
         item(second, null, null, 2, "항목메모");
         jdbc.update("UPDATE trip_places SET visit_time = '09:30', warning_checked = true");
-        item(null, "지어낸 점심", "MEAL", 2, null);
+        item(null, "지어낸 점심", "MEAL", 2, "식사메모");
         item(null, "지어낸 숙소", "LODGING", 2, null);
         item(place, null, null, 2, null);
         item(second, null, null, null, null);
@@ -187,8 +188,10 @@ class SharedTripTest {
         mvc.perform(get("/api/trips/" + mine).with(TestUsers.login(me))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("지어낸 여행")).andExpect(jsonPath("$.owner").value(true))
                 .andExpect(jsonPath("$.startDate").value("2027-03-01")).andExpect(jsonPath("$.endDate").value("2027-03-02"))
-                .andExpect(jsonPath("$.places[*].placeId", contains(second, place, second)))
-                .andExpect(jsonPath("$.places[*].day", contains(2, 2, null)))
+                .andExpect(jsonPath("$.places[*].placeId", contains(second, null, place, second)))
+                .andExpect(jsonPath("$.places[*].day", contains(2, 2, 2, null)))
+                .andExpect(jsonPath("$.places[1].name").value("지어낸 점심")).andExpect(jsonPath("$.places[1].kind").value("MEAL"))
+                .andExpect(jsonPath("$.places[1].memo").isEmpty())
                 .andExpect(jsonPath("$.places[0].memo").isEmpty()).andExpect(jsonPath("$.places[0].time").isEmpty())
                 .andExpect(jsonPath("$.places[0].warningChecked").value(false));
         assertThat(rows(trip)).isEqualTo(before);
@@ -203,7 +206,7 @@ class SharedTripTest {
         // 서로 따로 고친다
         jdbc.update("DELETE FROM trips WHERE id = ?", trip);
         mvc.perform(get("/api/trips/" + mine).with(TestUsers.login(me))).andExpect(status().isOk())
-                .andExpect(jsonPath("$.places", hasSize(3)));
+                .andExpect(jsonPath("$.places", hasSize(4)));
     }
 
     @Test

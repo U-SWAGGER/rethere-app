@@ -21,6 +21,14 @@ export function notificationText({ type, targetId, title, actorName }: Notificat
         note: '이제 일정을 함께 고칠 수 있어요',
         to: `/trips/${targetId}`,
       };
+    case 'TRIP_EDITED':
+      return { title: `${actorName} 님이 ‘${title}’ 일정을 고쳤어요`, note: '바뀐 일정을 확인해 보세요', to: `/trips/${targetId}` };
+    case 'TRIP_HANDED_OVER':
+      return {
+        title: `‘${title}’ 여행을 이어받았어요`,
+        note: '만든 사람이 탈퇴해서 이제 일행을 초대하고 여행을 지울 수 있어요',
+        to: `/trips/${targetId}`,
+      };
     case 'REVIEW_REQUEST':
       return { title: `‘${title}’, 어땠나요?`, note: '다녀왔다면 지금 모습을 알려 주세요', to: `/trips/${targetId}` };
     case 'ANNIVERSARY':

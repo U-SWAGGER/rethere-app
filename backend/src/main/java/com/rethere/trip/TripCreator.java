@@ -35,8 +35,8 @@ class TripCreator {
         int id = create(title, startDate, days, sourceId);
         if (!items.isEmpty()) {
             jdbc.sql("""
-                    INSERT INTO trip_places (trip_id, day, position, place_id)
-                    SELECT :id, day, position, place_id FROM trip_places WHERE id IN (:items) ORDER BY day, position, id
+                    INSERT INTO trip_places (trip_id, day, position, place_id, name, kind)
+                    SELECT :id, day, position, place_id, name, kind FROM trip_places WHERE id IN (:items) ORDER BY day, position, id
                     """).param("id", id).param("items", items).update();
         }
         return id;

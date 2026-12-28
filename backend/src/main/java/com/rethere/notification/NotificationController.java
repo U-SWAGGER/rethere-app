@@ -48,8 +48,8 @@ class NotificationController {
                        n.send_at AS at, n.read_at IS NOT NULL AS read
                 FROM notifications n
                 LEFT JOIN users a ON a.id = n.actor_id
-                LEFT JOIN trips t ON n.type IN ('REVIEW_REQUEST', 'TRIP_INVITE', 'TRIP_JOINED') AND t.id = n.target_id
-                    AND t.deleted_at IS NULL AND EXISTS (
+                LEFT JOIN trips t ON n.type IN ('REVIEW_REQUEST', 'TRIP_INVITE', 'TRIP_JOINED', 'TRIP_EDITED',
+                        'TRIP_HANDED_OVER') AND t.id = n.target_id AND t.deleted_at IS NULL AND EXISTS (
                         SELECT 1 FROM trip_members m WHERE m.trip_id = t.id AND m.user_id = n.user_id
                             AND (m.status = 'JOINED' OR m.status = 'INVITED' AND m.invited_until > now()
                                 AND n.type = 'TRIP_INVITE'))

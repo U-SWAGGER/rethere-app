@@ -220,6 +220,21 @@ class TripLogTest {
     }
 
     @Test
+    void 나간_뒤_3일_동안만_열리고_나간_사람에게는_남은_일정을_알려_주지_않는다() throws Exception {
+        String key = key(trip, friend);
+        review(friend, place, null, "2026-03-10");
+        add(trip, place("안 쓴 장소"));
+        jdbc.update("UPDATE trip_members SET status = 'LEFT', left_at = now() - interval '71 hours' WHERE user_id = ?", friend);
+        log(friend).andExpect(status().isOk()).andExpect(jsonPath("$.reviews", hasSize(1)));
+        as(friend, get("/api/logs/" + key), "").andExpect(jsonPath("$.mine").value(nullValue()));
+        assertThat(body(key)).doesNotContain("안 쓴 장소");
+
+        jdbc.update("UPDATE trip_members SET left_at = now() - interval '73 hours' WHERE user_id = ?", friend);
+        mvc.perform(get("/api/logs/" + key)).andExpect(status().isNotFound());
+        mvc.perform(copyRequest(key)).andExpect(status().isNotFound());
+    }
+
+    @Test
     void 아직_안_쓴_곳은_여행이_끝난_뒤에_나에게만_알린다() throws Exception {
         review(me, place, null, "2026-03-10");
         int left = place("안 쓴 장소");

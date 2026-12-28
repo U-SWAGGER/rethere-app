@@ -35,6 +35,9 @@ class TripLogController {
 
     private static final ZoneId KOREA = ZoneId.of("Asia/Seoul");
 
+    /** 여행에서 나간 뒤 기록의 링크가 열려 있는 날 수 [결정, 2026-12-28]. */
+    private static final int OPEN_DAYS = 3;
+
     private final JdbcClient jdbc;
     private final PlaceRepository places;
     private final TripPlaces tripPlaces;
@@ -75,20 +78,21 @@ class TripLogController {
     }
 
     private record Found(Integer id, String title, LocalDate startDate, LocalDate endDate, int days, Integer userId,
-            String nickname) {
+            String nickname, boolean joined) {
     }
 
     private record Row(Integer placeId, LocalDate visitedOn, int rating, String status, List<String> tags,
             Set<Integer> workIds, String content, boolean edited) {
     }
 
-    /** 없는 키, 모양이 틀린 키, 지운 여행의 키, 참여하지 않았거나 나간 사람의 키는 모두 404다. */
+    /** 없는 키, 모양이 틀린 키, 지운 여행의 키, 참여하지 않았거나 나간 지 3일이 지난 사람의 키는 모두 404다. */
     @GetMapping("/api/logs/{key}")
     TripLog get(@PathVariable String key) {
         Found trip = find(key);
         List<Row> rows = rows(trip);
         List<Entry> entries = entries(rows);
-        Mine mine = currentUser.find().filter(u -> u.getId().equals(trip.userId()))
+        // 나간 사람은 일정을 볼 수 없으므로 쓰지 않은 곳을 알려 주지 않는다
+        Mine mine = currentUser.find().filter(u -> trip.joined() && u.getId().equals(trip.userId()))
                 .map(u -> new Mine(trip.id(), waiting(trip, rows))).orElse(null);
         if (entries.isEmpty() && mine == null) {
             return new TripLog(trip.title(), null, null, null, false, List.of(), null);
@@ -115,10 +119,12 @@ class TripLogController {
 
     private Found find(String key) {
         return jdbc.sql("""
-                SELECT t.id, t.title, t.start_date, t.start_date + t.days - 1 AS end_date, t.days, m.user_id, u.nickname
+                SELECT t.id, t.title, t.start_date, t.start_date + t.days - 1 AS end_date, t.days, m.user_id, u.nickname,
+                       m.status = 'JOINED' AS joined
                 FROM trip_members m JOIN trips t ON t.id = m.trip_id JOIN users u ON u.id = m.user_id
-                WHERE m.record_key::text = ? AND m.status = 'JOINED' AND t.deleted_at IS NULL
-                """).param(key).query(Found.class).optional()
+                WHERE m.record_key::text = ? AND t.deleted_at IS NULL
+                    AND (m.status = 'JOINED' OR m.left_at > now() - make_interval(days => ?))
+                """).params(key, OPEN_DAYS).query(Found.class).optional()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 

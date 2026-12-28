@@ -134,6 +134,9 @@ class TripEventsTest {
         as(owner, delete(place), "").andExpect(status().isNoContent());
         next(lines, CHANGED);
         assertThat(lines).isEmpty();
+        // 다섯 번 고쳤다. 읽지 않았어도 합치지 않고, 고친 사람에게는 가지 않는다
+        assertThat(jdbc.queryForList("SELECT user_id FROM notifications WHERE type = 'TRIP_EDITED' AND actor_id = ?"
+                + " AND target_id = ?", Integer.class, owner, trip)).hasSize(5).containsOnly(friend);
     }
 
     @Test

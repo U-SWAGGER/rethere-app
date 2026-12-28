@@ -93,10 +93,30 @@ class WithdrawalTest {
         // 금액이 바뀌지 않으므로 이미 누른 송금 확인도 그대로다
         assertThat(revision(trip)).isEqualTo(revision);
         assertThat(count("settlement_checks WHERE trip_id = ?", trip)).isOne();
+        // 이어받은 사람에게만 알린다
+        assertThat(jdbc.queryForList("SELECT user_id FROM notifications WHERE type = 'TRIP_HANDED_OVER' AND target_id = ?",
+                Integer.class, trip)).containsExactly(friend);
+        mvc.perform(get("/api/notifications").with(TestUsers.login(friend)))
+                .andExpect(jsonPath("$[0].type").value("TRIP_HANDED_OVER")).andExpect(jsonPath("$[0].title").value("지어낸 여행"));
         mvc.perform(get("/api/trips/" + trip + "/expenses").with(TestUsers.login(friend))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].payerName").value("탈퇴한 일행"));
         mvc.perform(get("/api/trips/" + trip + "/memos").with(TestUsers.login(friend))).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].authorName").value("탈퇴한 일행"));
+    }
+
+    @Test
+    void 지출이_하나도_없으면_정산에서도_빠진다() throws Exception {
+        int trip = trip();
+        join(trip, friend, "OWNER", "JOINED", 0);
+        int mine = join(trip, me, "MEMBER", "JOINED", 1);
+        long revision = revision(trip);
+
+        withdraw(204);
+
+        assertThat(jdbc.queryForMap("SELECT * FROM trip_members WHERE id = ?", mine))
+                .containsEntry("status", "LEFT").containsEntry("in_settlement", false);
+        assertThat(revision(trip)).isGreaterThan(revision);
+        assertThat(count("notifications WHERE type = 'TRIP_HANDED_OVER' AND target_id = ?", trip)).isZero();
     }
 
     @Test

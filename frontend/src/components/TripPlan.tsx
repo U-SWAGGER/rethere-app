@@ -548,7 +548,7 @@ function ItemForm({
       )}
       <div>
         <label className="lab" htmlFor="pam">
-          메모 <span className="cap">선택</span>
+          메모 <span className="cap">선택{isPlace && '. 보기 링크를 받은 사람에게도 보여요'}</span>
         </label>
         <input
           id="pam"

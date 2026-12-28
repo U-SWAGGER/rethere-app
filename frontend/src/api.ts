@@ -38,7 +38,7 @@ export type Friends = {
 // GET /api/notifications. 최근 50개다. title은 여행이나 작품의 이름, actorName은 알림을 일으킨 사람이다
 export type Notification = {
   id: number;
-  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'ANNIVERSARY';
+  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'TRIP_EDITED' | 'TRIP_HANDED_OVER' | 'ANNIVERSARY';
   targetId: number;
   title: string | null;
   actorName: string | null;
@@ -101,7 +101,7 @@ export type TripDetail = Trip & {
   places: TripPlace[];
 };
 
-// GET /api/shared/{키}. 로그인하지 않아도 본다. 숙소, 기타, 볼 수 없는 장소, 항목별 메모, 일행 이름은 오지 않는다
+// GET /api/shared/{키}. 로그인하지 않아도 본다. 숙소, 기타, 볼 수 없는 장소, 공유 메모, 일행 이름은 오지 않는다. 촬영지에 적은 memo는 온다
 export type SharedPlace = Pick<
   TripPlace,
   | 'day'
@@ -114,6 +114,7 @@ export type SharedPlace = Pick<
   | 'latitude'
   | 'longitude'
   | 'closedDays'
+  | 'memo'
 > & { kind: 'PLACE' | 'MEAL' };
 export type SharedTrip = Pick<Trip, 'title' | 'startDate' | 'endDate'> & { places: SharedPlace[] };
 

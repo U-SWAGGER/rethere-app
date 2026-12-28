@@ -130,6 +130,7 @@ function List({ items }: { items: SharedPlace[] }) {
                       <span className="cap" style={{ display: 'block' }}>
                         {stateText({ visitState: p.visitState!, access: p.access! })}
                       </span>
+                      {p.memo && <p style={{ marginTop: '4px', fontSize: '15px' }}>{p.memo}</p>}
                       {p.closedDays && p.visitState !== 'GONE' && (
                         <span className="cap" style={{ display: 'block' }}>
                           쉬는 날: {closedDaysText(p.closedDays)}
