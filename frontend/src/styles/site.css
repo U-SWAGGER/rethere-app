@@ -113,6 +113,11 @@ body { margin: 0; background: #efe9df; }
 .mer { min-height:60px; padding:9px 0; border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; }
 .mer > .sub:first-child { width:70px; flex:none; }
 .mer .txt { justify-content:flex-end; }
+.swt { flex:none; width:54px; height:42px; padding:4px 0; border:0; background:transparent; }
+.swt i { width:48px; height:26px; padding:3px; border-radius:13px; background:#b9b5aa; display:block; }
+.swt i::after { content:''; border-radius:50%; width:20px; height:20px; background:white; display:block; transition:transform .16s; }
+.swt[aria-checked='true'] i { background:var(--red); }
+.swt[aria-checked='true'] i::after { transform:translateX(22px); }
 .av { flex:none; width:38px; height:38px; border:1px solid var(--line); border-radius:50%; background:var(--linen); color:var(--ink); font-weight:700; display:flex; align-items:center; justify-content:center; }
 .bad { color:var(--red-dark); font-weight:600; }
 
