@@ -595,6 +595,7 @@ body { margin: 0; background: #efe9df; }
 .pl-side section { margin-top:17px; padding-top:14px; border-top:1px solid var(--line); color:var(--ink-2); font-size:15.500px; line-height:31px; scroll-margin-top:90px; }
 .pl-side section h2 { color:var(--ink); }
 .pl-side section p { color:inherit; font-size:inherit; line-height:inherit; }
+.pl-side section .cap { color:var(--muted); font-size:13px; line-height:1.55; }
 .pl-side section i { margin:0 5px; color:#aaa399; font-style:normal; }
 .pl-side section ul, .pl-cards { margin:0; padding:0; list-style:none; }
 .pl-next > p { color:var(--muted); font-size:14px; }
