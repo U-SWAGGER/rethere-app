@@ -214,6 +214,18 @@ body { margin: 0; background: #efe9df; }
 .mac .btn:disabled { opacity:.45; cursor:not-allowed; }
 
 /* 정산 상세 */
+.lgs { max-width:720px; padding-top:30px; display:grid; gap:46px; }
+.lge { min-width:0; overflow-wrap:anywhere; }
+.lgd { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px; }
+.lgd b { color:var(--red); font:700 40px/1 var(--sans); font-variant-numeric:lining-nums; }
+.lgm { color:var(--ink); font:600 24px/1.4 var(--sans); text-decoration:none; }
+.lgm:hover { color:var(--red); }
+.lge .lgt { margin-top:16px; padding:13px 16px; border-left:2px solid var(--red); background:var(--linen); font-size:14px; border-radius:6px; }
+@media (max-width:760px) {
+  .lgs { gap:34px; }
+  .lgm { font-size:20px; }
+  .lgd b { font-size:31px; }
+}
 .und { min-height:50px; margin-top:12px; padding:8px 13px; border:1px solid #d8bca9; background:#f3eade; display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:13px; border-radius:6px; }
 .tot { margin-top:10px !important; color:var(--red); display:flex; align-items:baseline; gap:4px; }
 .tot b { font:700 40px/1.1 var(--sans); font-variant-numeric:lining-nums; }

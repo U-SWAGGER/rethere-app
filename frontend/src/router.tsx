@@ -21,6 +21,7 @@ import Search from './pages/Search';
 import Settlement from './pages/Settlement';
 import SharedTrip from './pages/SharedTrip';
 import Trip from './pages/Trip';
+import TripLog from './pages/TripLog';
 import TripForm, { TripEdit } from './pages/TripForm';
 import Trips from './pages/Trips';
 import Work from './pages/Work';
@@ -58,6 +59,7 @@ export const router = createBrowserRouter([
       { path: '/trips/:tripId/invite', element: <FriendInvite /> },
       { path: '/shared/:key', element: <SharedTrip /> },
       { path: '/invites/:key', element: <Invite /> },
+      { path: '/logs/:key', element: <TripLog /> },
 
       { path: '/search', element: <Search /> },
       { path: '/rule', element: <Rule /> },

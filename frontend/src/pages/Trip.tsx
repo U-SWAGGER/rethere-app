@@ -103,6 +103,10 @@ export default function Trip() {
                   {t.label}
                 </button>
               ))}
+              {/* 기록은 링크를 받은 사람도 보는 화면이라 주소가 따로 있다 */}
+              <Link to={`/logs/${trip.logKey}`} style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+                기록
+              </Link>
             </div>
             {tab === 'plan' && <TripPlan key={trip.id} trip={trip} reload={reload} />}
             {tab === 'cost' && <TripCosts trip={trip} />}

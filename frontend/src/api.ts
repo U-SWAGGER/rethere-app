@@ -96,6 +96,8 @@ export type ClosedDays = { days: string; checked: string };
 // edited는 일정을 마지막으로 고친 때와 사람이다. 만든 뒤에 고치지 않았으면 null이고, 탈퇴한 사람이면 name이 null이다
 export type TripDetail = Trip & {
   edited: { at: string; name: string | null; me: boolean } | null;
+  // 내 여행 기록의 주소에 쓴다. 일행마다 다르다
+  logKey: string;
   places: TripPlace[];
 };
 
@@ -114,6 +116,31 @@ export type SharedPlace = Pick<
   | 'closedDays'
 > & { kind: 'PLACE' | 'MEAL' };
 export type SharedTrip = Pick<Trip, 'title' | 'startDate' | 'endDate'> & { places: SharedPlace[] };
+
+// GET /api/logs/{키}. 로그인하지 않아도 본다. 먼저 방문한 것부터 온다. 다른 사람에게는 mine이 null이고,
+// 리뷰가 하나도 없으면 title만 있다. then은 보고 온 작품의 장면 설명이다
+export type TripLog = {
+  title: string;
+  nickname: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  copyable: boolean;
+  reviews: {
+    placeId: number;
+    name: string;
+    address: string | null;
+    visitedOn: string;
+    rating: number;
+    status: Answer | null;
+    works: string[];
+    tags: Tag[];
+    content: string | null;
+    edited: boolean;
+    then: { year: number | null; text: string } | null;
+  }[];
+  // 내 기록일 때만 있다. waiting은 끝난 여행에서 아직 리뷰를 쓰지 않은 곳이다
+  mine: { tripId: number; waiting: { placeId: number; name: string }[] } | null;
+};
 
 // GET /api/trips/{id}/memos. 먼저 적은 것이 앞이다
 export type Memo = { id: number; content: string; checked: boolean; authorName: string };
