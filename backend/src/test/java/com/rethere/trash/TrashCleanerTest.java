@@ -4,13 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.rethere.TestPlaces;
 import com.rethere.user.TestUsers;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.config.ScheduledTaskHolder;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -32,6 +36,9 @@ class TrashCleanerTest {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    TransactionTemplate transaction;
 
     @Test
     void 지운_지_30일이_지난_여행만_일행과_함께_없앤다() {
@@ -77,9 +84,45 @@ class TrashCleanerTest {
                 .containsEntry("answer", "OTHER").containsEntry("note", null);
     }
 
+    /** 탈퇴는 리뷰를 먼저 잠근다. 여기서 확인 기록을 먼저 잠그면 서로 기다리다 한쪽이 취소된다. */
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 다른_곳에서_리뷰를_잠갔으면_확인_기록을_잠그지_않고_기다린다() throws Exception {
+        int review = review("now() - interval '30 days'");
+        try {
+            CompletableFuture<Void> cleaning = transaction.execute(status -> {
+                jdbc.queryForList("SELECT id FROM reviews WHERE id = ? FOR UPDATE", review);
+                var running = CompletableFuture.runAsync(cleaner::clean);
+                waitForLock();
+                assertThat(jdbc.queryForList("SELECT id FROM status_checks WHERE review_id = ? FOR UPDATE NOWAIT", review))
+                        .hasSize(1);
+                return running;
+            });
+            cleaning.get(10, TimeUnit.SECONDS);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM reviews", Integer.class)).isZero();
+        } finally {
+            jdbc.update("DELETE FROM status_checks");
+            jdbc.update("DELETE FROM reviews");
+        }
+    }
+
     @Test
     void 서버가_켜져_있으면_저절로_돈다() {
         assertThat(scheduled.getScheduledTasks()).anyMatch(task -> task.toString().contains("TrashCleaner.clean"));
+    }
+
+    private void waitForLock() {
+        for (int i = 0; i < 100; i++) {
+            if (jdbc.queryForObject("SELECT count(*) FROM pg_locks WHERE NOT granted", Integer.class) > 0) {
+                return;
+            }
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        throw new AssertionError("기다리는 잠금이 없다");
     }
 
     private int review(String deletedAt) {
