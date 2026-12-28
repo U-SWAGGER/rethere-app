@@ -1,5 +1,7 @@
 package com.rethere.trash;
 
+import com.rethere.photo.PhotoStorage;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 지운 지 30일이 지난 것을 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
- * 사진(#36)도 clean()에 더한다.
  */
 @Component
 public class TrashCleaner {
@@ -21,9 +22,11 @@ public class TrashCleaner {
     private static final Logger log = LoggerFactory.getLogger(TrashCleaner.class);
 
     private final JdbcClient jdbc;
+    private final PhotoStorage photos;
 
-    TrashCleaner(JdbcClient jdbc) {
+    TrashCleaner(JdbcClient jdbc, PhotoStorage photos) {
         this.jdbc = jdbc;
+        this.photos = photos;
     }
 
     // 정해진 시각에 한 번만 돌면 그때 서버가 꺼져 있을 때 하루가 밀린다
@@ -41,6 +44,10 @@ public class TrashCleaner {
                 UPDATE status_checks SET note = NULL WHERE note IS NOT NULL AND review_id IN
                     (SELECT id FROM reviews WHERE deleted_at <= now() - make_interval(days => ?))
                 """).param(KEEP_DAYS).update();
+        photos.deleteAfterCommit(jdbc.sql("""
+                DELETE FROM review_photos WHERE review_id IN
+                    (SELECT id FROM reviews WHERE deleted_at <= now() - make_interval(days => ?)) RETURNING file
+                """).param(KEEP_DAYS).query(UUID.class).list());
         int reviews = jdbc.sql("DELETE FROM reviews WHERE deleted_at <= now() - make_interval(days => ?)")
                 .param(KEEP_DAYS).update();
         if (reviews > 0) {

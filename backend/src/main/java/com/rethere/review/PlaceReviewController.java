@@ -39,9 +39,10 @@ class PlaceReviewController {
     record Reviews(int total, BigDecimal average, Map<String, Integer> answers, List<Review> items) {
     }
 
-    /** status와 tags의 값은 V22에 있다. "기타"에 적은 글은 관리자만 보므로 주지 않는다. works가 비어 있을 수 있다. edited는 쓴 뒤에 고쳤는지, mine은 내가 쓴 것인지다. */
+    /** status와 tags의 값은 V22에 있다. "기타"에 적은 글은 관리자만 보므로 주지 않는다. works가 비어 있을 수 있다. edited는 쓴 뒤에 고쳤는지, mine은 내가 쓴 것인지다. photos는 사진 번호다. */
     record Review(int id, String nickname, LocalDate visitedOn, int rating, String status, List<String> works,
-            List<String> tags, String content, boolean edited, boolean mine) {
+            List<String> tags, String content, boolean edited, boolean mine,
+            List<Integer> photos) {
     }
 
     private record Total(int total, BigDecimal average) {
@@ -75,7 +76,8 @@ class PlaceReviewController {
                        ARRAY(SELECT w.title FROM review_works rw JOIN works w ON w.id = rw.work_id
                              JOIN appearances a ON a.work_id = w.id AND a.place_id = r.place_id
                              WHERE rw.review_id = r.id AND a.visibility <> '숨김' ORDER BY w.id) AS works,
-                       ARRAY(SELECT tag FROM review_tags t WHERE t.review_id = r.id ORDER BY tag) AS tags
+                       ARRAY(SELECT tag FROM review_tags t WHERE t.review_id = r.id ORDER BY tag) AS tags,
+                       ARRAY(SELECT id FROM review_photos p WHERE p.review_id = r.id ORDER BY id) AS photos
                 FROM reviews r JOIN users u ON u.id = r.user_id LEFT JOIN status_checks c ON c.review_id = r.id
                 WHERE r.place_id = ? AND r.deleted_at IS NULL
                 ORDER BY r.visited_on DESC, r.id DESC LIMIT ? OFFSET ?
@@ -83,9 +85,14 @@ class PlaceReviewController {
                 .query((rs, n) -> new Review(rs.getInt("id"), rs.getString("nickname"),
                         rs.getObject("visited_on", LocalDate.class), rs.getInt("rating"), rs.getString("answer"),
                         texts(rs, "works"), texts(rs, "tags"), rs.getString("content"),
-                        rs.getObject("updated_at") != null, rs.getBoolean("mine")))
+                        rs.getObject("updated_at") != null, rs.getBoolean("mine"),
+                        numbers(rs, "photos")))
                 .list();
         return new Reviews(total.total(), total.average(), answers, items);
+    }
+
+    static List<Integer> numbers(ResultSet rs, String column) throws SQLException {
+        return List.of((Integer[]) rs.getArray(column).getArray());
     }
 
     static List<String> texts(ResultSet rs, String column) throws SQLException {

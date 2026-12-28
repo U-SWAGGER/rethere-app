@@ -22,6 +22,7 @@ export type MyReview = {
     longitude: number | null;
   } | null;
   works: { id: number; title: string }[];
+  photos: number[];
 };
 
 /** 달마다 묶는다. 순서는 그대로 둔다. 예: 2027년 1월 */

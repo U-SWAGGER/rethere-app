@@ -4,6 +4,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, ApiError } from '../api';
 import type { PlaceDetail } from '../api';
 import { useAuth, useMember } from '../auth';
+import PhotoPicker from '../components/PhotoPicker';
+import type { Picked } from '../components/PhotoPicker';
 import PlaceStat from '../components/PlaceStat';
 import { dayOf, koreaToday } from '../dates';
 import type { MyReview } from '../myReviews';
@@ -13,7 +15,7 @@ import NotFound from './NotFound';
 
 const CONTENT_MAX = 500;
 
-// 리뷰 쓰기. 사진은 #36에서 더한다
+// 리뷰 쓰기
 export default function Review() {
   const { placeId } = useParams();
   return <Page placeId={placeId!} />;
@@ -100,9 +102,51 @@ function Form({ place, review }: { place: PlaceDetail; review?: MyReview }) {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [done, setDone] = useState(false);
+  const [photos, setPhotos] = useState<Picked[]>(
+    review?.photos.map((id) => ({ id, url: `/api/photos/${id}` })) ?? [],
+  );
+  const [removed, setRemoved] = useState<number[]>([]);
+  const [createdId, setCreatedId] = useState<number>();
 
   const left = missing({ visitedOn, workIds, noWork, rating, status, statusNote }, today);
   const shown = worksToShow(place.works, workIds, q);
+
+  // 글을 저장한 뒤에 부른다. 된 것은 빼 두므로 다시 부르면 남은 것만 보낸다. 모두 됐으면 참이다
+  const sendPhotos = async (reviewId: number) => {
+    let ok = true;
+    const failed = (e: unknown) => {
+      ok = false;
+      if (e instanceof ApiError && e.status === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
+    };
+    for (const id of removed) {
+      try {
+        await api(`/api/photos/${id}`, 'DELETE').catch((e) => {
+          // 다른 창에서 이미 지웠으면 404다
+          if (!(e instanceof ApiError && e.status === 404)) throw e;
+        });
+        setRemoved((old) => old.filter((x) => x !== id));
+      } catch (e) {
+        failed(e);
+      }
+    }
+    for (const { url, blob } of photos) {
+      if (!blob) continue;
+      try {
+        const { id } = await api<{ id: number }>(`/api/reviews/${reviewId}/photos`, 'POST', blob);
+        setPhotos((old) => old.map((p) => (p.url === url ? { url, id } : p)));
+      } catch (e) {
+        failed(e);
+      }
+    }
+    return ok;
+  };
+
+  const resend = async () => {
+    if (saving || !createdId) return;
+    setSaving(true);
+    await sendPhotos(createdId);
+    setSaving(false);
+  };
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -125,9 +169,13 @@ function Form({ place, review }: { place: PlaceDetail; review?: MyReview }) {
       };
       if (review) {
         await api(`/api/reviews/${review.id}`, 'PATCH', body);
-        navigate('/records', { replace: true });
+        if (await sendPhotos(review.id)) navigate('/records', { replace: true });
+        else setError('글은 고쳤지만 사진은 다 바꾸지 못했어요. 다시 눌러 주세요.');
       } else {
-        await api('/api/reviews', 'POST', { placeId: place.id, tripId, ...body });
+        const { id } = await api<{ id: number }>('/api/reviews', 'POST', { placeId: place.id, tripId, ...body });
+        // 사진이 실패해도 글은 남았다. 여기서부터는 글을 다시 보내지 않는다
+        setCreatedId(id);
+        await sendPhotos(id);
         setDone(true);
       }
     } catch (e) {
@@ -141,11 +189,20 @@ function Form({ place, review }: { place: PlaceDetail; review?: MyReview }) {
     }
   };
 
+  const waiting = photos.filter((p) => p.blob).length;
   if (done)
     return (
       <div className="empty" role="status">
         <p className="h3">기록을 남겼어요</p>
         <p className="sub">{place.name}의 지금 모습을 알려 주셔서 고마워요.</p>
+        {waiting > 0 && (
+          <div role="alert">
+            <p className="bad">사진 {waiting}장을 올리지 못했어요. 글은 잘 남았어요.</p>
+            <button type="button" className="btn sec2" aria-disabled={saving} onClick={resend}>
+              사진 다시 올리기
+            </button>
+          </div>
+        )}
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
           <Link className="btn pri" to={tripId ? `/trips/${tripId}` : '/records'} replace>
             {tripId ? '여행으로 돌아가기' : '내 기록 보기'}
@@ -325,6 +382,16 @@ function Form({ place, review }: { place: PlaceDetail; review?: MyReview }) {
           <p className="cap" style={{ marginTop: '4px', textAlign: 'right' }}>
             {content.length} / {CONTENT_MAX}
           </p>
+          <PhotoPicker
+            photos={photos}
+            disabled={saving}
+            onAdd={(added) => setPhotos((old) => [...old, ...added])}
+            onRemove={(photo) => {
+              setPhotos((old) => old.filter((p) => p !== photo));
+              if (photo.id) setRemoved((old) => [...old, photo.id!]);
+              else URL.revokeObjectURL(photo.url);
+            }}
+          />
         </fieldset>
         <div>
           {(error || (tried && left.length > 0)) && (
@@ -334,7 +401,7 @@ function Form({ place, review }: { place: PlaceDetail; review?: MyReview }) {
           )}
           <div style={{ display: 'flex', gap: '8px' }}>
             <button className="btn pri" type="submit" style={{ flex: '1' }} aria-disabled={saving}>
-              {review ? '고친 내용 저장' : '기록 남기기'}
+              {saving ? '저장하는 중' : review ? '고친 내용 저장' : '기록 남기기'}
             </button>
             <Link className="btn sec2" to={review ? '/records' : `/places/${place.id}`}>
               그만두기

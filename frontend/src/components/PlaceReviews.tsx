@@ -3,11 +3,12 @@ import { api } from '../api';
 import type { PlaceReviews as Reviews } from '../api';
 import { ANSWERS, TAGS } from '../review';
 import type { Answer } from '../review';
+import Photos from './Photos';
 import { useReport } from './ReportDialog';
 import WriteReview from './WriteReview';
 
-// 장소 상세의 "다녀온 사람들". 위치를 공개하지 않는 곳에서는 부르지 않는다. 사진은 #36에서 더한다
-export default function PlaceReviews({ placeId }: { placeId: number }) {
+// 장소 상세의 "다녀온 사람들". 위치를 공개하지 않는 곳에서는 부르지 않는다.
+export default function PlaceReviews({ placeId, name }: { placeId: number; name: string }) {
   const [data, setData] = useState<Reviews>();
   const [page, setPage] = useState(1);
   const [failed, setFailed] = useState(false);
@@ -61,6 +62,7 @@ export default function PlaceReviews({ placeId }: { placeId: number }) {
                   .join(' · ')}
               </p>
               {r.content && <p>{r.content}</p>}
+              <Photos ids={r.photos} name={`${r.nickname} 님의 ${name}`} />
             </article>
           ))}
           {data.total === 0 && (

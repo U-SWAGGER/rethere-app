@@ -7,6 +7,7 @@ import { useAuth } from '../auth';
 import CopyTrip from '../components/CopyTrip';
 import { period, weekday } from '../dates';
 import { ANSWERS, TAGS } from '../review';
+import Photos, { Photo } from '../components/Photos';
 import NotFound from './NotFound';
 
 // 여행 기록. 일정에 담은 곳 가운데 리뷰를 쓴 곳이 모인다. 링크가 있으면 로그인하지 않아도 본다. 사진은 #36에서 더한다
@@ -128,7 +129,9 @@ function Entry({ review: r }: { review: Log['reviews'][number] }) {
   const where = [area(r.address), r.works.join(', ')].filter(Boolean).join(' · ');
   const said = [r.status && ANSWERS[r.status], `만족도 ${r.rating}점`, ...r.tags.map((t) => TAGS[t]), r.edited && '수정됨'];
   return (
-    <article className="lge">
+    <article className="lge" data-photo={r.photos.length > 0}>
+      {r.photos.length > 0 && <Photo id={r.photos[0]} alt={`${r.name} 사진 1`} />}
+      <div>
       <p className="lgd">
         <b>{+r.visitedOn.slice(8)}</b>
         <span>
@@ -151,6 +154,8 @@ function Entry({ review: r }: { review: Log['reviews'][number] }) {
           {r.then.text}
         </p>
       )}
+      <Photos ids={r.photos} name={r.name} from={1} />
+      </div>
     </article>
   );
 }

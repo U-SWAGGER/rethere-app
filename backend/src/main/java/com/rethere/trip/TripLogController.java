@@ -62,9 +62,9 @@ class TripLogController {
             List<Entry> reviews, Mine mine) {
     }
 
-    /** status와 tags의 값은 V22에 있다. "기타"에 적은 글은 관리자만 보므로 주지 않는다. then은 보고 온 작품의 장면이고 없으면 null이다. */
+    /** status와 tags의 값은 V22에 있다. "기타"에 적은 글은 관리자만 보므로 주지 않는다. then은 보고 온 작품의 장면이고 없으면 null이다. photos는 사진 번호다. */
     record Entry(Integer placeId, String name, String address, LocalDate visitedOn, int rating, String status,
-            List<String> works, List<String> tags, String content, boolean edited, Then then) {
+            List<String> works, List<String> tags, String content, boolean edited, List<Integer> photos, Then then) {
     }
 
     record Then(Integer year, String text) {
@@ -82,7 +82,7 @@ class TripLogController {
     }
 
     private record Row(Integer placeId, LocalDate visitedOn, int rating, String status, List<String> tags,
-            Set<Integer> workIds, String content, boolean edited) {
+            Set<Integer> workIds, String content, boolean edited, List<Integer> photos) {
     }
 
     /** 없는 키, 모양이 틀린 키, 지운 여행의 키, 참여하지 않았거나 나간 지 3일이 지난 사람의 키는 모두 404다. */
@@ -137,7 +137,8 @@ class TripLogController {
         List<Row> rows = jdbc.sql("""
                 SELECT r.place_id, r.visited_on, r.rating, c.answer, r.content, r.updated_at,
                        ARRAY(SELECT tag FROM review_tags g WHERE g.review_id = r.id ORDER BY tag) AS tags,
-                       ARRAY(SELECT work_id FROM review_works w WHERE w.review_id = r.id) AS work_ids
+                       ARRAY(SELECT work_id FROM review_works w WHERE w.review_id = r.id) AS work_ids,
+                       ARRAY(SELECT id FROM review_photos h WHERE h.review_id = r.id ORDER BY id) AS photos
                 FROM reviews r LEFT JOIN status_checks c ON c.review_id = r.id
                 WHERE r.user_id = :user AND r.deleted_at IS NULL
                 AND EXISTS (SELECT 1 FROM trip_places p WHERE p.trip_id = :trip AND p.place_id = r.place_id)
@@ -149,7 +150,8 @@ class TripLogController {
                         rs.getInt("rating"), rs.getString("answer"),
                         List.of((String[]) rs.getArray("tags").getArray()),
                         Set.copyOf(Arrays.asList((Integer[]) rs.getArray("work_ids").getArray())),
-                        rs.getString("content"), rs.getObject("updated_at") != null))
+                        rs.getString("content"), rs.getObject("updated_at") != null,
+                        List.of((Integer[]) rs.getArray("photos").getArray())))
                 .list();
         Set<Integer> open = open(rows.stream().map(Row::placeId).toList()).keySet();
         return rows.stream().filter(r -> open.contains(r.placeId())).toList();
@@ -178,7 +180,7 @@ class TripLogController {
             Then then = seen.stream().filter(a -> scenes.containsKey(a.getId())).findFirst()
                     .map(a -> new Then(a.getWork().getYear(), scenes.get(a.getId()))).orElse(null);
             return new Entry(p.getId(), p.getName(), p.getAddress(), r.visitedOn(), r.rating(), r.status(),
-                    seen.stream().map(a -> a.getWork().getTitle()).toList(), r.tags(), r.content(), r.edited(), then);
+                    seen.stream().map(a -> a.getWork().getTitle()).toList(), r.tags(), r.content(), r.edited(), r.photos(), then);
         }).toList();
     }
 

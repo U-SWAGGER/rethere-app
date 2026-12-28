@@ -18,10 +18,11 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   const res = await fetch(path, {
     method,
     headers: {
-      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      // 사진(Blob)의 종류는 브라우저가 적는다
+      ...(body !== undefined && !(body instanceof Blob) && { 'Content-Type': 'application/json' }),
       ...(method !== 'GET' && token && { 'X-XSRF-TOKEN': decodeURIComponent(token) }),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined || body instanceof Blob ? body : JSON.stringify(body),
   });
   if (!res.ok) throw new ApiError(res.status, res.status === 422 ? (await res.json()).warnings : []);
   return res.status === 204 ? (undefined as T) : res.json();
@@ -142,9 +143,10 @@ export type TripLog = {
     tags: Tag[];
     content: string | null;
     edited: boolean;
+    photos: number[];
     then: { year: number | null; text: string } | null;
   }[];
-  // 내 기록일 때만 있다. waiting은 끝난 여행에서 아직 리뷰를 쓰지 않은 곳이다
+  // 내 기록일 때만 있다. waiting은 날짜가 지났는데 아직 리뷰를 쓰지 않은 곳이다
   mine: { tripId: number; waiting: { placeId: number; name: string }[] } | null;
 };
 
@@ -253,6 +255,7 @@ export type PlaceReviews = {
     content: string | null;
     edited: boolean;
     mine: boolean;
+    photos: number[]; // GET /api/photos/{번호}
   }[];
 };
 
