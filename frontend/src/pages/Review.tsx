@@ -6,13 +6,13 @@ import type { PlaceDetail } from '../api';
 import { useAuth, useMember } from '../auth';
 import PlaceStat from '../components/PlaceStat';
 import { dayOf, koreaToday } from '../dates';
-import { ANSWERS, missing, TAGS, WORKS_SHOWN, worksToShow } from '../review';
+import { ANSWERS, checkedNote, missing, TAGS, WORKS_SHOWN, worksToShow } from '../review';
 import type { Answer, Tag } from '../review';
 import NotFound from './NotFound';
 
 const CONTENT_MAX = 500;
 
-// 리뷰 쓰기. 사진(#36)과, 마지막 확인일이 어떻게 바뀌는지 알리는 말(#37)은 그 이슈에서 더한다
+// 리뷰 쓰기. 사진은 #36에서 더한다
 export default function Review() {
   const { placeId } = useParams();
   const me = useMember();
@@ -255,7 +255,7 @@ function Form({ place }: { place: PlaceDetail }) {
             </div>
           )}
           <p className="sub" aria-live="polite" style={{ marginTop: '10px', fontSize: '15px' }}>
-            {status && status !== 'SAME' && '운영자가 확인한 뒤 장소 정보에 반영해요.'}
+            {status && checkedNote(status, visitedOn, place.status.lastCheckedOn, today)}
           </p>
         </fieldset>
         <fieldset>

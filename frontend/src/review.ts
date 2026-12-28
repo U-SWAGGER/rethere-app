@@ -48,3 +48,13 @@ export function missing(d: Draft, today: string): string[] {
     d.status === 'OTHER' && !d.statusNote.trim() && '기타에 적을 한 줄',
   ].filter((x) => x !== false);
 }
+
+const dot = (date: string) => date.replaceAll('-', '.');
+
+/** 고른 현장 상태가 장소 정보에 어떻게 반영되는지. last는 지금의 마지막 확인일이다 */
+export function checkedNote(status: Answer, visitedOn: string, last: string | null, today: string): string {
+  if (status !== 'SAME') return '운영자가 확인한 뒤 장소 정보에 반영해요.';
+  if (!visitedOn || visitedOn > today) return '다녀온 날짜를 고르면 마지막 확인일에 반영돼요.';
+  if (last && visitedOn <= last) return '이미 더 최근에 확인된 곳이라 마지막 확인일은 그대로 둬요.';
+  return `올리면 마지막 확인일이 바뀌어요. ${last ? `${dot(last)} → ` : ''}${dot(visitedOn)}`;
+}
