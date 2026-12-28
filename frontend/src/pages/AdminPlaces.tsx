@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
+import { useSearchParams } from 'react-router';
 import { api, ApiError } from '../api';
 import type { AdminPlace } from '../api';
 import { useAuth } from '../auth';
@@ -14,7 +15,9 @@ export default function AdminPlaces() {
   const [places, setPlaces] = useState<AdminPlace[]>();
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState<number>();
+  // 고치기 요청에서 ?place=번호로 온다
+  const [params] = useSearchParams();
+  const [picked, setPicked] = useState(Number(params.get('place')));
   const [undone, setUndone] = useState(0); // 되돌리면 폼을 새 값으로 다시 그린다
 
   const load = () => {

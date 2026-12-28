@@ -1,3 +1,4 @@
+import type { PlaceReason, ReviewReason } from './report';
 import type { Answer, Tag } from './review';
 
 // API를 부른다. 성공이 아니면 상태 코드를 담은 ApiError를 던진다
@@ -321,6 +322,27 @@ export type AdminCheck = {
   content: string | null;
   checkedOn: string;
 };
+
+// GET /api/admin/reports. 대기 중인 리뷰 신고와 고치기 요청이다. 먼저 들어온 것이 앞이다. 보낸 사람은 없다.
+// 리뷰 신고에는 리뷰의 값이 있고, 고치기 요청에는 없다(null). open이 거짓이면 장소 화면이 열리지 않는다
+export type AdminReport = {
+  id: number;
+  createdAt: string;
+  placeId: number;
+  placeName: string;
+  open: boolean;
+} & (
+  | {
+      reviewId: number;
+      reason: ReviewReason;
+      note: null;
+      nickname: string;
+      visitedOn: string;
+      rating: number;
+      content: string | null;
+    }
+  | { reviewId: null; reason: PlaceReason; note: string | null }
+);
 
 // GET /api/admin/changes?placeId=. 최근에 고친 것이 앞이다. who는 고친 사람이고 탈퇴했으면 null이다.
 // masked는 위치를 숨기면서 지운 주소다
