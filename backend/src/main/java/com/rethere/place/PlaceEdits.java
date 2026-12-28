@@ -2,6 +2,7 @@ package com.rethere.place;
 
 import com.rethere.user.CurrentUser;
 import java.util.Objects;
+import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -20,8 +21,19 @@ class PlaceEdits {
     /** 위치를 숨길 때 이력에 값 대신 적는다 (docs/15 3장). */
     static final String MASKED = "가림";
 
+    /** 관리자가 고르는 일곱 가지 상태를 구하는 SQL. places는 p, place_status는 s로 부르고, s는 LEFT JOIN한다. */
+    static final String STATE = """
+            CASE WHEN p.visibility = '없어진 촬영지' OR s.existence = '없어짐' THEN '없어진 촬영지'
+                 ELSE COALESCE(s.access, '모름') END""";
+
+    private static final String GONE = "없어진 촬영지";
+    private static final Set<String> ACCESS = Set.of("자유", "유료·예약", "사유지", "통제", "불가", "모름");
+
     private final JdbcClient jdbc;
     private final CurrentUser currentUser;
+
+    private record Now(String state, boolean hidden) {
+    }
 
     PlaceEdits(JdbcClient jdbc, CurrentUser currentUser) {
         this.jdbc = jdbc;
@@ -48,6 +60,36 @@ class PlaceEdits {
                 INSERT INTO change_logs (user_id, table_name, row_id, column_name, old_value, new_value)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """).params(currentUser.get().getId(), table, placeId, column, old, text).update();
+    }
+
+    /** 일곱 가지 상태 가운데 하나로 바꾼다. 지금과 같으면 아무것도 하지 않는다. 없는 상태면 400이다. 촬영 사실은 바뀌지 않는다. */
+    public void changeState(int placeId, Object state) {
+        boolean gone = GONE.equals(state);
+        if (!gone && !(state instanceof String access && ACCESS.contains(access))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "없는 상태다");
+        }
+        Now now = jdbc.sql("SELECT " + STATE + " AS state, p.visibility = '숨김' AS hidden"
+                + " FROM places p LEFT JOIN place_status s ON s.place_id = p.id WHERE p.id = ?").param(placeId)
+                .query(Now.class).single();
+        if (now.state().equals(state)) {
+            return;
+        }
+        jdbc.sql("""
+                INSERT INTO place_status (place_id, existence, access, business) VALUES (?, '모름', '모름', '모름')
+                ON CONFLICT DO NOTHING
+                """).param(placeId).update();
+        // 숨긴 장소는 상태를 고쳐도 숨긴 채로 둔다
+        if (!now.hidden()) {
+            set("places", "visibility", placeId, gone ? GONE : "보임");
+        }
+        if (gone) {
+            set("place_status", "existence", placeId, "없어짐");
+            return;
+        }
+        if (now.state().equals(GONE)) {
+            set("place_status", "existence", placeId, "있음");
+        }
+        set("place_status", "access", placeId, state);
     }
 
     /** 위치를 알 수 있는 값을 비운다. 이력에는 값 대신 "가림"으로 적는다. 비어 있던 줄은 기록하지 않는다. */

@@ -33,7 +33,7 @@ export default function Header() {
           <NavLink to="/works">작품</NavLink>
           <NavLink to="/map">지도</NavLink>
           <NavLink to="/records">내 기록</NavLink>
-          {me?.admin && <NavLink to="/admin/places">운영</NavLink>}
+          {me?.admin && <NavLink to="/admin">운영</NavLink>}
         </nav>
         <div className="hdr-r">
           {showSearch && (
@@ -142,7 +142,7 @@ export default function Header() {
             </button>
           )}
           {me?.admin && (
-            <NavLink to="/admin/places" onClick={close}>
+            <NavLink to="/admin" onClick={close}>
               운영
             </NavLink>
           )}

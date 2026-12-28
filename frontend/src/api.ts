@@ -302,6 +302,20 @@ export type AdminPlace = {
   hidden: boolean;
 };
 
+// GET /api/admin/checks. 리뷰에서 "그대로예요"가 아닌 응답 가운데 아직 처리하지 않은 것이다. 먼저 들어온 것이 앞이다.
+// open이 거짓이면 장소 화면이 열리지 않는다. note는 "기타"에 적은 한 줄, content는 리뷰의 글이고 지웠으면 null이다
+export type AdminCheck = {
+  id: number;
+  placeId: number;
+  placeName: string;
+  state: AdminPlace['state'];
+  open: boolean;
+  answer: 'CHANGED' | 'GONE' | 'WRONG_LOCATION' | 'OTHER';
+  note: string | null;
+  content: string | null;
+  checkedOn: string;
+};
+
 // GET /api/admin/changes?placeId=. 최근에 고친 것이 앞이다. who는 고친 사람이고 탈퇴했으면 null이다.
 // masked는 위치를 숨기면서 지운 주소다
 export type PlaceChange = {
