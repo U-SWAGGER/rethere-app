@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const REQUIRED = ['backend test', 'frontend build']; // 합치는 데 꼭 필요한 검사 (docs/16 2장)
+// 합치는 데 꼭 필요한 검사 (docs/16 2장). rethere-dataset도 이 파일을 받아 쓰고, 검사 이름은 거기 워크플로에 적는다
+const REQUIRED = (process.env.REQUIRED_CHECKS || 'backend test,frontend build').split(',');
 const WORKFLOWS = { CI: '시험과 빌드', Smoke: '배포 확인' };
 
 // 제목과 댓글은 누구나 적을 수 있다. 그대로 넣으면 <!channel>로 모두를 부를 수 있다
@@ -101,6 +102,9 @@ export async function build(event, p, { members, api }) {
     if (p.action === 'review_requested') {
       if (p.requested_reviewer?.login === by) return null; // 스스로 리뷰어가 된 것은 부탁이 아니다
       const to = call([p.requested_reviewer?.login]);
+      // 처음 부탁하는 것은 "승인이 필요해요"로 이미 불렀다. 다시 봐 달라는 것만 보낸다. 봇이 올린 PR은 부른 적이 없다
+      const reviews = to && pr.user.type !== 'Bot' ? await read(`pulls/${pr.number}/reviews?per_page=100`) : null;
+      if (reviews && !reviews.some((r) => r.user?.login === p.requested_reviewer.login)) return null;
       return to ? message({ ...asked, title: '🙏 *리뷰를 부탁받았어요*', to, todo: '코드를 보고 리뷰를 남겨 주세요' }) : null;
     }
     const files = (await read(`pulls/${pr.number}/files?per_page=100`)) ?? [];
