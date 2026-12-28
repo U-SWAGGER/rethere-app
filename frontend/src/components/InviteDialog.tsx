@@ -3,17 +3,25 @@ import { api, ApiError } from '../api';
 import { useAuth } from '../auth';
 import { until } from '../dates';
 import CopyLink from './CopyLink';
+import InviteFriends from './InviteFriends';
 
 type Link = { key: string; expiresAt: string };
+// onInvited는 친구를 불렀을 때마다 부른다
+type Props = { tripId: number; onInvited: () => void; onClose: () => void };
 
-// 만든 사람이 일행을 부르는 창. 친구 고르기와 카카오톡으로 초대는 둘째 PR에서 더한다
-export default function InviteDialog({ tripId, onClose }: { tripId: number; onClose: () => void }) {
+// 만든 사람이 일행을 부르는 창. 카카오톡으로 초대는 카카오 공유 설정이 생기면 더한다 (#29)
+export default function InviteDialog({ tripId, onInvited, onClose }: Props) {
   const { openLogin } = useAuth();
   const ref = useRef<HTMLDialogElement>(null);
   const [link, setLink] = useState<Link>();
   const [error, setError] = useState('');
   // 단추를 꺼 두면 키보드의 위치가 사라져서 두 번 누른 것만 막는다
   const busy = useRef(false);
+
+  const login = useCallback(() => {
+    ref.current?.close();
+    openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
+  }, [openLogin]);
 
   // 쓸 수 있는 링크가 있으면 같은 것이 온다. renew면 새로 만들고 이전 링크는 끝난다
   const load = useCallback(
@@ -24,14 +32,12 @@ export default function InviteDialog({ tripId, onClose }: { tripId: number; onCl
       try {
         setLink(await api<Link>(`/api/trips/${tripId}/invites`, 'POST', { renew }));
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) {
-          ref.current?.close();
-          openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
-        } else setError('링크를 만들지 못했어요. 잠시 뒤에 다시 해 주세요.');
+        if (e instanceof ApiError && e.status === 401) login();
+        else setError('링크를 만들지 못했어요. 잠시 뒤에 다시 해 주세요.');
       }
       busy.current = false;
     },
-    [tripId, openLogin],
+    [tripId, login],
   );
 
   useEffect(() => {
@@ -68,6 +74,7 @@ export default function InviteDialog({ tripId, onClose }: { tripId: number; onCl
         </button>
       </div>
       <p className="sub">수락하면 일정을 함께 수정하고 정산과 메모를 같이 써요.</p>
+      <InviteFriends tripId={tripId} onInvited={onInvited} onLogin={login} />
       <strong style={{ display: 'block', margin: '18px 0 8px', fontWeight: '600' }}>초대 링크</strong>
       {/* 링크가 바뀌면 "복사했어요"도 지운다 */}
       <CopyLink key={link?.key} label="초대 링크" path={link && `/invites/${link.key}`} />

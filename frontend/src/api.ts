@@ -1,3 +1,5 @@
+import type { Answer, Tag } from './review';
+
 // API를 부른다. 성공이 아니면 상태 코드를 담은 ApiError를 던진다
 export class ApiError extends Error {
   constructor(
@@ -198,6 +200,22 @@ export type PlaceDetail = {
     notice: string | null;
     scenes: string[];
     sources: { type: string; publishedOn: string | null; url: string }[];
+  }[];
+};
+
+// GET /api/places/{id}/reviews?page=. 최근에 방문한 것부터 10개씩이다. answers는 고른 사람이 있는 것만 있다
+export type PlaceReviews = {
+  total: number;
+  answers: Partial<Record<Answer, number>>;
+  items: {
+    id: number;
+    nickname: string;
+    visitedOn: string;
+    rating: number;
+    status: Answer | null;
+    works: string[];
+    tags: Tag[];
+    content: string | null;
   }[];
 };
 

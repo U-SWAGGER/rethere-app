@@ -2,17 +2,38 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError } from '../api';
 import mapPin from '../assets/map-pin.webp';
-import { rememberPage, useAuth } from '../auth';
+import { rememberPage, useAuth, useMember } from '../auth';
 import { until } from '../dates';
 
-type InviteInfo = { title: string; inviterName: string; expiresAt: string };
+type InviteInfo = { title: string; inviterName: string; expiresAt: string | null };
 
-// 일행 초대 수락. 수락하기 전에는 여행 제목과 초대한 사람만 보인다
+// 초대 링크를 받은 사람. 로그인하지 않아도 열린다
 export default function Invite() {
   const { key } = useParams();
+  return (
+    <Accept
+      path={`/api/invites/${encodeURIComponent(key!)}`}
+      ended="기간이 끝났거나 링크가 바뀌었어요. 보낸 사람에게 새 링크를 받아 주세요."
+    />
+  );
+}
+
+// 친구 초대를 받은 사람. 그 사람만 볼 수 있어서 로그인해야 한다
+export function FriendInvite() {
+  const { tripId } = useParams();
+  if (!useMember()) return null;
+  return (
+    <Accept
+      path={`/api/trips/${encodeURIComponent(tripId!)}/invites/me`}
+      ended="기간이 끝났거나 초대가 취소됐어요. 함께 가려면 다시 초대해 달라고 해 주세요."
+    />
+  );
+}
+
+// 일행 초대 수락. 수락하기 전에는 여행 제목과 초대한 사람만 보인다
+function Accept({ path, ended: endedText }: { path: string; ended: string }) {
   const { me, openLogin } = useAuth();
   const navigate = useNavigate();
-  const path = `/api/invites/${encodeURIComponent(key!)}`;
   const [invite, setInvite] = useState<InviteInfo>();
   const [ended, setEnded] = useState(false);
   const [error, setError] = useState('');
@@ -27,14 +48,16 @@ export default function Invite() {
       (i) => open && setInvite(i),
       (e) => {
         if (!open) return;
-        if (e instanceof ApiError && e.status === 404) setEnded(true);
+        const status = e instanceof ApiError ? e.status : 0;
+        if (status === 404) setEnded(true);
+        else if (status === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
         else setError('불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.');
       },
     );
     return () => {
       open = false;
     };
-  }, [path]);
+  }, [path, openLogin]);
 
   const accept = async () => {
     if (!me) return openLogin();
@@ -65,7 +88,7 @@ export default function Invite() {
         <>
           <h1 className="h1">쓸 수 없는 초대예요</h1>
           <p className="sub" style={{ margin: '10px 0 28px' }}>
-            기간이 끝났거나 링크가 바뀌었어요. 보낸 사람에게 새 링크를 받아 주세요.
+            {endedText}
           </p>
           <Link to="/" className="btn sec2">
             첫 화면으로
@@ -85,16 +108,18 @@ export default function Invite() {
               수락하면 일정을 함께 수정하고 정산과 메모를 같이 쓸 수 있어요.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
-              <button type="button" className="btn pri" style={{ minWidth: '160px' }} disabled={busy} onClick={accept}>
+              <button type="button" className="btn pri" style={{ minWidth: '160px' }} disabled={busy || me === undefined} onClick={accept}>
                 수락하기
               </button>
               <Link to="/" className="btn sec2">
                 다음에 할게요
               </Link>
             </div>
-            <p className="cap" style={{ marginTop: '18px' }}>
-              이 초대는 {until(invite.expiresAt)}까지 쓸 수 있어요.
-            </p>
+            {invite.expiresAt && (
+              <p className="cap" style={{ marginTop: '18px' }}>
+                이 초대는 {until(invite.expiresAt)}까지 쓸 수 있어요.
+              </p>
+            )}
           </>
         )
       )}
