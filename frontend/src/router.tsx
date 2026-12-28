@@ -6,6 +6,7 @@ import AdminPlaces from './pages/AdminPlaces';
 import AdminReports from './pages/AdminReports';
 import Been from './pages/Been';
 import Friends from './pages/Friends';
+import Help from './pages/Help';
 import Home from './pages/Home';
 import Invite, { FriendInvite } from './pages/Invite';
 import Join from './pages/Join';
@@ -66,6 +67,7 @@ export const router = createBrowserRouter([
 
       { path: '/search', element: <Search /> },
       { path: '/rule', element: <Rule /> },
+      { path: '/help', element: <Help /> },
       {
         path: '/admin',
         element: <Admin />,
@@ -82,7 +84,6 @@ export const router = createBrowserRouter([
       { path: '/request', element: <Preparing title="촬영지 찾기 요청" /> },
       { path: '/terms', element: <Preparing title="이용약관" /> },
       { path: '/privacy', element: <Preparing title="개인정보처리방침" /> },
-      { path: '/help', element: <Preparing title="고객센터" /> },
 
       { path: '*', element: <NotFound /> },
     ],
