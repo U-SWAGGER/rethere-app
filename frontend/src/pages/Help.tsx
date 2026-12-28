@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-// 팀 공용 메일. 만들면 여기와 docs/17의 [빈칸]에 적는다 (#66). 공개 저장소라 개인 메일은 적지 않는다
-const MAIL = '';
+// 팀 공용 메일 (#66). 바꾸면 docs/17도 고친다. 공개 저장소라 개인 메일은 적지 않는다
+const MAIL = 'eulji.stream@gmail.com';
 
 // 지금 있는 기능만 적는다. 기능이 바뀌면 답도 고친다
 const QUESTIONS: { q: string; a: ReactNode }[] = [
@@ -69,13 +69,9 @@ export default function Help() {
 
       <section className="pl-sec">
         <h2>답을 못 찾았나요?</h2>
-        {MAIL ? (
-          <p>
-            <a href={`mailto:${MAIL}`}>{MAIL}</a>로 보내 주세요.
-          </p>
-        ) : (
-          <p>문의를 받을 메일을 준비하고 있어요.</p>
-        )}
+        <p>
+          <a href={`mailto:${MAIL}`}>{MAIL}</a>으로 메일을 보내 주세요.
+        </p>
       </section>
     </div>
   );
