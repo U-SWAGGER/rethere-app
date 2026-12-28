@@ -206,7 +206,7 @@ class ReviewController {
         throw bad("방문 날짜는 2027-01-14 모양이고 오늘까지만 고를 수 있다");
     }
 
-    private static int number(Object value, String message) {
+    static int number(Object value, String message) {
         if (value instanceof Integer number) {
             return number;
         }
@@ -223,7 +223,7 @@ class ReviewController {
     }
 
     /** 앞뒤 공백을 뺀 글. 보이는 글자가 없으면 null이다. 줄바꿈은 lines일 때만 받는다. */
-    private static String text(Object value, int max, boolean lines, String message) {
+    static String text(Object value, int max, boolean lines, String message) {
         if (value == null) {
             return null;
         }
@@ -238,7 +238,7 @@ class ReviewController {
         return text.matches("[\\s\\p{Z}\\p{Cf}]*") ? null : text;
     }
 
-    private static ResponseStatusException bad(String message) {
+    static ResponseStatusException bad(String message) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
 }
