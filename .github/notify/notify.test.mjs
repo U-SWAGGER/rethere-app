@@ -78,6 +78,27 @@ test('스스로 리뷰어가 된 것은 보내지 않는다', async () => {
   assert.equal(await send('pull_request', { action: 'review_requested', sender: user('b'), requested_reviewer: user('b'), pull_request: pr() }), null);
 });
 
+test('리뷰 부탁은 이미 리뷰한 사람에게 다시 할 때만 보낸다', async () => {
+  const ask = (more, answers) => send('pull_request', { action: 'review_requested', sender: user('a'), requested_reviewer: user('b'), pull_request: pr(more) }, answers);
+  const by = (...logins) => ({ 'pulls/7/reviews': logins.map((l) => ({ user: user(l) })) });
+  assert.equal(await ask({}, by()), null);
+  assert.equal(await ask({}, by('c')), null);
+  assert.match(await ask({}, by('c', 'b')), /리뷰를 부탁받았어요[\s\S]*\*할 사람\* <@Ub>\n/);
+  // 봇이 올린 PR은 처음 부탁할 때 부른다. 리뷰를 읽지 못해도 보낸다
+  assert.match(await ask({ user: user('x', 'Bot') }, by()), /리뷰를 부탁받았어요/);
+  assert.match(await ask({}, {}), /리뷰를 부탁받았어요/);
+});
+
+test('검사 이름은 저장소마다 바꿀 수 있다', async () => {
+  process.env.REQUIRED_CHECKS = 'same-result';
+  const other = await import('./notify.mjs?same-result'); // 주소가 다르면 파일을 새로 읽는다
+  delete process.env.REQUIRED_CHECKS;
+  const api = async () => checks(['same-result', 'success'])['commits/s/check-runs'];
+  const text = async (from) => (await from('pull_request_review', { repository, ...review('approved') }, { members, api })).text;
+  assert.match(await text(other.build), /이제 합칠 수 있어요/);
+  assert.match(await text(build), /CI가 통과하면/);
+});
+
 test('표는 첫 줄이 이름, 둘째 줄이 값이고 빈칸이 없다', () => {
   const [, , table] = payload({ text: '글', rows: [['작업자', '리뷰어'], ['이름a', '아직 없음']] }).blocks;
   assert.deepEqual(table.rows.map((row) => row.map((cell) => cell.text)), [['작업자', '리뷰어'], ['이름a', '아직 없음']]);
