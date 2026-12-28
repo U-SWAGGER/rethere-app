@@ -132,7 +132,7 @@ function Detail({ placeId }: { placeId: string }) {
               </article>
             ))}
           </section>
-          {locationOpen && !gone && <PlaceReviews placeId={place.id} />}
+          {locationOpen && !gone && <PlaceReviews placeId={place.id} name={place.name} />}
           {locationOpen && <Nearby placeId={place.id} />}
         </div>
 

@@ -6,10 +6,15 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * 사진 파일을 넣고, 읽고, 지운다. 지금은 서버의 폴더에 둔다. 누가 볼 수 있는지는 부르는 쪽이 확인한다.
@@ -20,6 +25,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class PhotoStorage {
+
+    private static final Logger log = LoggerFactory.getLogger(PhotoStorage.class);
 
     private final Path dir;
 
@@ -77,6 +84,25 @@ public class PhotoStorage {
         } catch (IOException e) {
             throw new UncheckedIOException("사진을 지우지 못했다", e);
         }
+    }
+
+    /**
+     * 부르는 쪽의 트랜잭션이 저장된 뒤에 지운다. 취소되면 지우지 않는다. 이미 저장된 뒤라서 실패해도 오류를 던지지 않는다.
+     * shortcut: 지우지 못한 파일은 로그에만 남고 다시 지우지 않는다. 자주 생기면 지울 목록을 표에 두고 되풀이한다
+     */
+    public void deleteAfterCommit(Collection<UUID> names) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                for (UUID name : names) {
+                    try {
+                        delete(name);
+                    } catch (UncheckedIOException e) {
+                        log.error("사진 파일 {}을 지우지 못했다. 직접 지워야 한다", name, e);
+                    }
+                }
+            }
+        });
     }
 
     /** 한 번에 바꾸지 못하는 디스크면 실패한다. 복사로 대신하면 쓰다 만 사진이 읽힐 수 있다. */

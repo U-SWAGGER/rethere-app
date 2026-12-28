@@ -111,7 +111,7 @@ class TripLogTest {
         assertThat(all.get("mine")).isNull();
         Map<String, Object> first = JsonPath.read(body, "$.reviews[0]");
         assertThat(first).containsOnlyKeys("placeId", "name", "address", "visitedOn", "rating", "status", "works", "tags",
-                "content", "edited", "then");
+                "content", "edited", "photos", "then");
     }
 
     @Test
@@ -256,6 +256,14 @@ class TripLogTest {
         jdbc.update("UPDATE trip_places SET day = 1 WHERE place_id = ?", left);
         jdbc.update("UPDATE trips SET start_date = " + today + " WHERE id = ?", trip);
         mine().andExpect(jsonPath("$.mine.waiting", empty()));
+    }
+
+    @Test
+    void 기록에_리뷰의_사진_번호가_있다() throws Exception {
+        int id = review(me, place, null, "2026-03-10");
+        int photo = jdbc.queryForObject("INSERT INTO review_photos (review_id, file) VALUES (?, gen_random_uuid())"
+                + " RETURNING id", Integer.class, id);
+        log(me).andExpect(jsonPath("$.reviews[0].photos", contains(photo)));
     }
 
     @Test

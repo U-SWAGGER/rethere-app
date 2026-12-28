@@ -30,10 +30,11 @@ class MyReviewController {
     /**
      * place가 null이면 나중에 숨긴 곳, "볼 수 없는 장소"다. 이때는 works도 비어 있다. 내가 적은 글과 고른 것은 그대로 준다.
      * status의 값은 V22에 있다. works가 비어 있어도 noWork가 거짓이면 작품을 숨긴 것이다.
-     * edited는 쓴 뒤에 고쳤는지다.
+     * edited는 쓴 뒤에 고쳤는지다. photos는 사진 번호이고, 사진을 보여줄 수 없는 장소면 비어 있다.
      */
     record MyReview(Integer id, LocalDate visitedOn, int rating, String status, String statusNote, String content,
-            boolean noWork, List<String> tags, boolean edited, MyPlace place, List<Work> works) {
+            boolean noWork, List<String> tags, boolean edited, MyPlace place, List<Work> works,
+            List<Integer> photos) {
     }
 
     /** 위치를 공개하지 않으면 좌표가 null이다. */
@@ -45,7 +46,7 @@ class MyReviewController {
     }
 
     private record Row(Integer id, Integer placeId, LocalDate visitedOn, int rating, String status, String statusNote,
-            String content, boolean noWork, List<String> tags, boolean edited) {
+            String content, boolean noWork, List<String> tags, boolean edited, List<Integer> photos) {
     }
 
     private record Seen(Integer reviewId, Integer id, String title) {
@@ -58,13 +59,15 @@ class MyReviewController {
         List<Row> rows = jdbc.sql("""
                 SELECT r.id, r.place_id, r.visited_on, r.rating, c.answer AS status, c.note AS status_note, r.content, r.no_work,
                        ARRAY(SELECT tag FROM review_tags t WHERE t.review_id = r.id ORDER BY tag) AS tags,
-                       r.updated_at IS NOT NULL AS edited
+                       r.updated_at IS NOT NULL AS edited,
+                       ARRAY(SELECT id FROM review_photos p WHERE p.review_id = r.id ORDER BY id) AS photos
                 FROM reviews r LEFT JOIN status_checks c ON c.review_id = r.id
                 WHERE r.user_id = ? AND r.deleted_at IS NULL ORDER BY r.visited_on DESC, r.id DESC
                 """).param(me).query((rs, n) -> new Row(rs.getInt("id"), rs.getInt("place_id"),
                         rs.getObject("visited_on", LocalDate.class), rs.getInt("rating"), rs.getString("status"),
                         rs.getString("status_note"), rs.getString("content"), rs.getBoolean("no_work"),
-                        PlaceReviewController.texts(rs, "tags"), rs.getBoolean("edited")))
+                        PlaceReviewController.texts(rs, "tags"), rs.getBoolean("edited"),
+                        PlaceReviewController.numbers(rs, "photos")))
                 .list();
         if (rows.isEmpty()) {
             return List.of();
@@ -85,7 +88,8 @@ class MyReviewController {
                     p == null ? null : new MyPlace(p.getId(), p.getName(), p.getVisitState(), p.getAccess(),
                             p.getLatitude(), p.getLongitude()),
                     p == null ? List.of() : works.getOrDefault(r.id(), List.of()).stream()
-                            .map(w -> new Work(w.id(), w.title())).toList());
+                            .map(w -> new Work(w.id(), w.title())).toList(),
+                    p == null || !p.isLocationOpen() ? List.of() : r.photos());
         }).toList();
     }
 }

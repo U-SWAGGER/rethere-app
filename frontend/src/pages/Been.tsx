@@ -4,13 +4,14 @@ import { api, ApiError } from '../api';
 import ConfirmDialog from '../components/ConfirmDialog';
 import GroupedPins from '../components/GroupedPins';
 import MapBox from '../components/MapBox';
+import { Photo } from '../components/Photos';
 import type { Pin } from '../components/PinLayer';
 import { weekday } from '../dates';
 import { byMonth, worksOf } from '../myReviews';
 import type { MyReview } from '../myReviews';
 import { ANSWERS } from '../review';
 
-// 내 기록의 다녀온 곳. 사진은 #36에서 더한다
+// 내 기록의 다녀온 곳
 export default function Been() {
   const navigate = useNavigate();
   const [list, setList] = useState<MyReview[]>();
@@ -140,6 +141,10 @@ function Record({ review: r, onDelete }: { review: MyReview; onDelete: () => voi
         <span className="cap" style={{ display: 'block', marginTop: '6px' }}>
           {weekday(r.visitedOn)}
         </span>
+      </div>
+      <div>
+        {r.photos.length ? <Photo id={r.photos[0]} alt={`${label} 사진`} /> : <span className="ph noim">사진 없음</span>}
+        {r.photos.length > 1 && <p className="cap">사진 {r.photos.length}장</p>}
       </div>
       <div style={{ minWidth: '0', overflowWrap: 'anywhere' }}>
         <h3>
