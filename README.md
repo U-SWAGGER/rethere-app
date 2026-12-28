@@ -32,6 +32,7 @@ Java 21이 필요하다. 개발용 DB를 먼저 켠다. DB 이름과 비밀번�
 cd backend
 ./gradlew bootRun      # http://localhost:8080/actuator/health 에 "status":"UP"이 보이면 켜진 것이다
 ./gradlew test         # 시험. Docker가 켜져 있어야 한다. 개발용 DB는 쓰지 않는다
+                       # 메모리가 넉넉하면 -PtestForks=4를 붙인다. 네 개씩 함께 돌아 빨라진다
 ```
 
 올린 사진은 `backend/.photos/`에 저장된다. 다른 곳에 두려면 `.env`에 `PHOTO_DIR`을 절대 경로로 적는다. Windows에서도 `C:/photos`처럼 `/`로 쓴다. `\`는 읽을 때 사라진다. 저장소 바깥이 안전하다. 상대 경로는 서버를 켠 폴더가 기준이다. `./gradlew bootRun`은 늘 `backend/`이고, IDE나 `java -jar`로 켜면 그때의 실행 폴더다.
