@@ -87,6 +87,7 @@ export default function Trip() {
             {dialog === 'invite' && (
               <InviteDialog
                 tripId={trip.id}
+                title={trip.title}
                 onInvited={() => setInvited((n) => n + 1)}
                 onClose={() => setDialog(undefined)}
               />
