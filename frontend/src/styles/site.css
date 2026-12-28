@@ -604,6 +604,9 @@ body { margin: 0; background: #efe9df; }
 .rule h2 { display:flex; align-items:center; gap:9px; }
 .rule .pl-sec > p, .rule .pl-sec > ul { margin-top:8px; font-size:16px; line-height:28px; }
 .rule .pl-sec > ul { padding-left:20px; list-style:disc; }
+.faq { border-bottom:1px solid var(--line); }
+.faq summary { padding:14px 0; font-size:16.500px; font-weight:600; line-height:26px; cursor:pointer; }
+.rs .faq > p { padding:0 0 18px 18px; color:var(--ink-2); font-size:16px; line-height:28px; }
 @container rs (max-width:600px) {
   .rs .pl-cards { grid-template-columns:minmax(0,1fr); gap:8px; }
 }
