@@ -2,15 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api';
 import { useAuth } from '../auth';
 import { until } from '../dates';
+import { canShareKakao, shareKakao } from '../kakaoShare';
 import CopyLink from './CopyLink';
 import InviteFriends from './InviteFriends';
 
 type Link = { key: string; expiresAt: string };
 // onInvited는 친구를 불렀을 때마다 부른다
-type Props = { tripId: number; onInvited: () => void; onClose: () => void };
+type Props = { tripId: number; title: string; onInvited: () => void; onClose: () => void };
 
-// 만든 사람이 일행을 부르는 창. 카카오톡으로 초대는 카카오 공유 설정이 생기면 더한다 (#29)
-export default function InviteDialog({ tripId, onInvited, onClose }: Props) {
+// 만든 사람이 일행을 부르는 창
+export default function InviteDialog({ tripId, title, onInvited, onClose }: Props) {
   const { openLogin } = useAuth();
   const ref = useRef<HTMLDialogElement>(null);
   const [link, setLink] = useState<Link>();
@@ -45,6 +46,23 @@ export default function InviteDialog({ tripId, onInvited, onClose }: Props) {
     load(false);
   }, [load]);
 
+  const sendKakao = async ({ key, expiresAt }: Link) => {
+    if (busy.current) return;
+    busy.current = true;
+    setError('');
+    try {
+      const opened = await shareKakao({
+        text: `‘${title}’에 함께 가요!\n수락하면 일정을 함께 짤 수 있어요. ${until(expiresAt)}까지 쓸 수 있는 초대예요.`,
+        path: `/invites/${key}`,
+        button: '초대 보기',
+      });
+      if (!opened) setError('준비하는 데 시간이 걸렸어요. 한 번 더 눌러 주세요.');
+    } catch {
+      setError('카카오톡을 열지 못했어요. 초대 링크를 복사해서 보내 주세요.');
+    }
+    busy.current = false;
+  };
+
   return (
     <dialog ref={ref} className="dlg" aria-label="일행 초대" onClose={onClose}>
       <div style={{ marginBottom: '14px', display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
@@ -76,6 +94,17 @@ export default function InviteDialog({ tripId, onInvited, onClose }: Props) {
       <p className="sub">수락하면 일정을 함께 수정하고 정산과 메모를 같이 써요.</p>
       <InviteFriends tripId={tripId} onInvited={onInvited} onLogin={login} />
       <strong style={{ display: 'block', margin: '18px 0 8px', fontWeight: '600' }}>초대 링크</strong>
+      {canShareKakao && (
+        <button
+          type="button"
+          className="btn sec2"
+          style={{ width: '100%', marginBottom: '8px' }}
+          disabled={!link}
+          onClick={() => sendKakao(link!)}
+        >
+          카카오톡으로 초대
+        </button>
+      )}
       {/* 링크가 바뀌면 "복사했어요"도 지운다 */}
       <CopyLink key={link?.key} label="초대 링크" path={link && `/invites/${link.key}`} />
       {link && (
