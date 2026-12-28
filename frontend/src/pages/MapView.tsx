@@ -3,11 +3,14 @@ import { Link, useSearchParams } from 'react-router';
 import { api } from '../api';
 import type { MapPin, PlaceItem, PlaceList } from '../api';
 import { area } from '../area';
+import { askHere } from '../askHere';
 import FilterInput from '../components/FilterInput';
 import GroupedPins from '../components/GroupedPins';
 import MapBox from '../components/MapBox';
 import PlaceStat from '../components/PlaceStat';
 import type { OpenMap } from '../components/MapBox';
+import { distanceText, nearMe } from '../distance';
+import type { Spot } from '../distance';
 import { fitSpots } from '../fitSpots';
 import { apiQuery, pageQuery, readPlaceFilter, STATES } from '../placeFilter';
 import type { PlaceFilter } from '../placeFilter';
@@ -31,6 +34,10 @@ export default function MapView() {
   const [view, setView] = useState<'list' | 'map'>('list');
   // 지도를 열었을 때만 있다. 없으면 목록에서 누른 장소로 바로 간다
   const [open, setOpen] = useState<OpenMap>();
+  // 내 주변을 볼 때만 있다. 이 화면을 나가면 사라진다. 주소나 저장소에 적지 않는다
+  const [here, setHere] = useState<Spot>();
+  const [asking, setAsking] = useState(false);
+  const [askFailed, setAskFailed] = useState('');
 
   useEffect(() => {
     let old = false;
@@ -50,15 +57,27 @@ export default function MapView() {
   };
 
   const list = found?.list;
-  const pins = list?.items.filter(hasPin) ?? [];
+  const items: (PlaceItem & { meters?: number })[] = !list ? [] : here ? nearMe(list.items, here) : list.items;
+  const pins = items.filter(hasPin);
   const chosen = pins.find((p) => p.placeId === selected);
+
+  const toggleNear = () => {
+    setSelected(undefined);
+    setAskFailed('');
+    if (here) return setHere(undefined);
+    setAsking(true);
+    askHere()
+      .then(setHere, (e: Error) => setAskFailed(e.message))
+      .finally(() => setAsking(false));
+  };
 
   // 조건이 바뀌면 거른 곳이 다 보이게 옮긴다
   useEffect(() => {
     if (!open || !found) return;
-    if (found.query && pins.length > 0) fitSpots(open, pins, 14);
+    if (here) fitSpots(open, [here, ...pins], 15);
+    else if (found.query && pins.length > 0) fitSpots(open, pins, 14);
     else open.map.morph(new open.maps.LatLng(KOREA.latitude, KOREA.longitude), KOREA_ZOOM);
-  }, [open, found?.query]);
+  }, [open, found?.query, here]);
 
   const show = (p: MapPin) => {
     setSelected(p.placeId);
@@ -102,10 +121,21 @@ export default function MapView() {
                 aria-pressed={filter.state === s.value}
               >
                 {s.label}
-                {list && <span>{s.value ? list.counts[s.value] : sum(list)}</span>}
+                {/* 서버가 센 수는 1km로 거르기 전의 것이다 */}
+                {list && !here && <span>{s.value ? list.counts[s.value] : sum(list)}</span>}
               </button>
             ))}
           </div>
+          <button className="chip mnear" onClick={toggleNear} disabled={asking} aria-pressed={!!here}>
+            {asking ? '지금 있는 곳을 찾고 있어요' : '내 주변 1km'}
+            {here && <span aria-hidden="true">×</span>}
+          </button>
+          {here && <p className="sub mnear-t">지금 있는 곳에서 직선거리로 쟀어요. 내 위치는 저장하지 않아요.</p>}
+          {askFailed && (
+            <p className="mnear-t" role="alert">
+              {askFailed}
+            </p>
+          )}
           {filter.work && (
             <button className="chip mwork" onClick={() => change({ work: '' })}>
               {list?.work?.title ?? '고른 작품'}만 보는 중 <span aria-hidden="true">×</span>
@@ -122,7 +152,7 @@ export default function MapView() {
           </button>
         </div>
         <p className="sr" role="status">
-          {list && `장소 ${list.items.length}곳`}
+          {list && `${here ? '내 주변 1km 안의 ' : ''}장소 ${items.length}곳`}
         </p>
         <div className="mrows">
           {failed ? (
@@ -134,7 +164,14 @@ export default function MapView() {
             </div>
           ) : !list ? (
             <p className="mnone">불러오고 있어요.</p>
-          ) : list.items.length === 0 ? (
+          ) : here && items.length === 0 ? (
+            <div className="mnone">
+              <p className="h3">{query ? '조건에 맞는 곳이 1km 안에 없어요' : '1km 안에 촬영지가 없어요'}</p>
+              <button className="btn sec2" onClick={toggleNear}>
+                내 주변 끄기
+              </button>
+            </div>
+          ) : items.length === 0 ? (
             <div className="mnone">
               <p className="h3">조건에 맞는 곳이 없어요</p>
               <button className="btn sec2" onClick={() => change({ q: '', region: '', state: '', work: '' })}>
@@ -142,7 +179,7 @@ export default function MapView() {
               </button>
             </div>
           ) : (
-            list.items.map((p) =>
+            items.map((p) =>
               open && hasPin(p) ? (
                 <button key={p.placeId} className="mrow" onClick={() => show(p)} aria-pressed={p.placeId === selected}>
                   <Row place={p} />
@@ -162,6 +199,7 @@ export default function MapView() {
             <>
               <Ready open={opened} onChange={setOpen} />
               <GroupedPins open={opened} pins={pins} selected={chosen?.placeId} onSelect={setSelected} />
+              {here && <Me open={opened} here={here} />}
               {chosen && <Card place={chosen} onClose={() => setSelected(undefined)} />}
             </>
           )}
@@ -182,7 +220,28 @@ function Ready({ open, onChange }: { open: OpenMap; onChange: (open?: OpenMap) =
   return null;
 }
 
-function Row({ place: p }: { place: PlaceItem }) {
+// 지금 있는 곳의 표시. 누를 수 없다
+function Me({ open: { map, maps }, here }: { open: OpenMap; here: Spot }) {
+  useEffect(() => {
+    const el = document.createElement('div');
+    el.className = 'pin pin-me';
+    el.role = 'img';
+    el.setAttribute('aria-label', '지금 있는 곳');
+    const marker = new maps.Marker({
+      map,
+      position: new maps.LatLng(here.latitude, here.longitude),
+      icon: { content: el },
+      title: '지금 있는 곳',
+      clickable: false,
+    });
+    // 촬영지 핀을 가리지 않는다
+    marker.setZIndex(0);
+    return () => marker.setMap(null);
+  }, [here]);
+  return null;
+}
+
+function Row({ place: p }: { place: PlaceItem & { meters?: number } }) {
   return (
     <>
       <strong>{p.name}</strong>
@@ -190,6 +249,7 @@ function Row({ place: p }: { place: PlaceItem }) {
         {p.works[0].title}
         {p.workCount > 1 && ` 외 ${p.workCount - 1}편`}
         {p.address && ` · ${area(p.address)}`}
+        {p.meters !== undefined && ` · ${distanceText(p.meters)}`}
       </span>
       <PlaceStat place={p} />
     </>

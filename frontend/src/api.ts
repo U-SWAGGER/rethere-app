@@ -41,10 +41,14 @@ export type Notification = {
   type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'TRIP_EDITED' | 'TRIP_HANDED_OVER' | 'ANNIVERSARY';
   targetId: number;
   title: string | null;
+  logKey: string | null; // 리뷰 요청에만 있다
   actorName: string | null;
   at: string;
   read: boolean;
 };
+
+// GET·PATCH /api/me/notification-settings. 바꿀 때는 바꿀 것만 보낸다
+export type NotificationSettings = { reviewRequest: boolean; tripEdited: boolean };
 
 // GET /api/me
 export type Me = {

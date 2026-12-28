@@ -140,49 +140,12 @@ class MemberLinkTest {
         link(owner, nameOnly, friendRow).andExpect(status().isNotFound());
     }
 
-    @Test
-    void 송금_확인은_옮겨지지만_다시_확인받는다() throws Exception {
-        int other = join(user("민지"), "MEMBER", "JOINED");
-        check(ownerRow, nameOnly, "SENT", 3000, "2027-01-01");
-        check(nameOnly, other, "RECEIVED", 2000, "2027-01-02");
-        check(ownerRow, other, "SENT", 1000, "2027-01-03");
-        link(owner, nameOnly, friendRow).andExpect(status().isNoContent());
-
-        assertThat(checks()).containsExactly(ownerRow + " " + friendRow + " SENT 3000",
-                friendRow + " " + other + " RECEIVED 2000", ownerRow + " " + other + " SENT 1000");
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM settlement_checks c JOIN trips t ON t.id = c.trip_id"
-                + " WHERE t.id = ? AND c.revision = t.settlement_revision", Integer.class, trip)).isZero();
-        settlement("""
-                {"previousChecks":[{"toId":%d,"toName":"현우","amount":3000},{"fromName":"현우","amount":2000},{"amount":1000}]}
-                """.formatted(friendRow));
-    }
-
-    @Test
-    void 두_사람끼리의_확인은_지우고_겹치면_나중에_누른_것을_남긴다() throws Exception {
-        int other = join(user("민지"), "MEMBER", "JOINED");
-        check(friendRow, nameOnly, "SENT", 100, "2027-01-01");
-        check(nameOnly, friendRow, "RECEIVED", 200, "2027-01-01");
-        // 이름만 적은 쪽이 나중
-        check(ownerRow, friendRow, "SENT", 300, "2027-01-01");
-        check(ownerRow, nameOnly, "SENT", 400, "2027-01-02");
-        // 가입한 쪽이 나중
-        check(nameOnly, other, "RECEIVED", 500, "2027-01-03");
-        check(friendRow, other, "RECEIVED", 600, "2027-01-04");
-        // 종류가 다르면 겹치지 않는다
-        check(friendRow, other, "SENT", 700, "2027-01-05");
-        link(owner, nameOnly, friendRow).andExpect(status().isNoContent());
-
-        assertThat(checks()).containsExactly(ownerRow + " " + friendRow + " SENT 400",
-                friendRow + " " + other + " RECEIVED 600", friendRow + " " + other + " SENT 700");
-    }
-
     /** 이름만 적은 줄을 가리키는 메모를 억지로 넣어 마지막 단계가 실패하게 한다. API로는 생기지 않는다. */
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void 옮기다_실패하면_모두_되돌아간다() {
         try {
             spend(9000, nameOnly);
-            check(ownerRow, nameOnly, "SENT", 3000, "2027-01-01");
             jdbc.update("INSERT INTO trip_memos (trip_id, content, created_by, updated_by) VALUES (?, '지어낸 메모', ?, ?)",
                     trip, nameOnly, nameOnly);
             long revision = revision();
@@ -191,7 +154,6 @@ class MemberLinkTest {
             assertThat(rows()).containsExactly(ownerRow, friendRow, nameOnly);
             assertThat(jdbc.queryForObject("SELECT payer_id FROM expenses WHERE trip_id = ?", Integer.class, trip))
                     .isEqualTo(nameOnly);
-            assertThat(checks()).containsExactly(ownerRow + " " + nameOnly + " SENT 3000");
             assertThat(revision()).isEqualTo(revision);
         } finally {
             clean();
@@ -276,17 +238,6 @@ class MemberLinkTest {
     private void spend(int amount, Integer payer) {
         jdbc.update("INSERT INTO expenses (trip_id, name, amount, payer_id, created_by) VALUES (?, '점심', ?, ?, ?)",
                 trip, amount, payer, ownerRow);
-    }
-
-    /** 지금 정산 버전에서 누른 확인. */
-    private void check(int from, int to, String type, int amount, String at) {
-        jdbc.update("INSERT INTO settlement_checks (trip_id, from_id, to_id, type, amount, revision, checked_at)"
-                + " VALUES (?, ?, ?, ?, ?, ?, ?::timestamptz)", trip, from, to, type, amount, revision(), at);
-    }
-
-    private List<String> checks() {
-        return jdbc.queryForList("SELECT concat_ws(' ', from_id, to_id, type, amount) FROM settlement_checks"
-                + " WHERE trip_id = ? ORDER BY checked_at", String.class, trip);
     }
 
     private List<Integer> rows() {

@@ -1,7 +1,7 @@
 import type { Notification } from './api';
 
 /** 알림의 글과, 눌렀을 때 갈 주소. 여행 번호나 작품 번호는 targetId에 있다 */
-export function notificationText({ type, targetId, title, actorName }: Notification): {
+export function notificationText({ type, targetId, title, logKey, actorName }: Notification): {
   title: string;
   note: string;
   to: string;
@@ -30,7 +30,7 @@ export function notificationText({ type, targetId, title, actorName }: Notificat
         to: `/trips/${targetId}`,
       };
     case 'REVIEW_REQUEST':
-      return { title: `‘${title}’, 어땠나요?`, note: '다녀왔다면 지금 모습을 알려 주세요', to: `/trips/${targetId}` };
+      return { title: `‘${title}’, 어땠나요?`, note: '다녀왔다면 지금 모습을 알려 주세요', to: `/logs/${logKey}` };
     case 'ANNIVERSARY':
       return { title: `‘${title}’ 기념일이에요`, note: '그 장소들은 지금 어떤 모습일까요?', to: `/works/${targetId}` };
   }
