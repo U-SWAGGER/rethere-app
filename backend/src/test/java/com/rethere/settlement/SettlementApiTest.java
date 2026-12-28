@@ -76,9 +76,9 @@ class SettlementApiTest {
                 {"total":240000,"memberCount":4,"perPerson":60000,"missingPayers":0,"me":%1$d,
                  "members":[{"id":%1$d,"name":"주희","status":"JOINED"},{"id":%2$d,"name":"현우","status":"NAME_ONLY"},
                   {"id":%3$d,"name":"수빈","status":"NAME_ONLY"},{"id":%4$d,"name":"민지","status":"NAME_ONLY"}],
-                 "transfers":[{"fromId":%2$d,"toId":%1$d,"amount":24000,"sent":false,"received":false,"done":false,"checkable":true},
-                  {"fromId":%3$d,"toId":%1$d,"amount":60000,"sent":false,"received":false,"done":false,"checkable":true}],
-                 "revision":%5$d,"state":"IN_PROGRESS","previousChecks":[]}"""
+                 "transfers":[{"fromId":%2$d,"toId":%1$d,"amount":24000},
+                  {"fromId":%3$d,"toId":%1$d,"amount":60000}],
+                 "revision":%5$d}"""
                 .formatted(me, 현우, 수빈, 민지, revision()), JsonCompareMode.STRICT));
     }
 
@@ -100,7 +100,7 @@ class SettlementApiTest {
         see(owner).andExpect(status().isOk()).andExpect(content().json("""
                 {"total":0,"memberCount":1,"perPerson":0,"missingPayers":0,"me":%1$d,
                  "members":[{"id":%1$d,"name":"지어낸 회원","status":"JOINED"}],"transfers":[],
-                 "revision":%2$d,"state":"NOTHING_TO_SEND","previousChecks":[]}""".formatted(me, revision()),
+                 "revision":%2$d}""".formatted(me, revision()),
                 JsonCompareMode.STRICT));
     }
 
@@ -130,6 +130,16 @@ class SettlementApiTest {
         assertThat(JsonPath.<Number>read(settlement, "$.total").longValue()).isEqualTo(2_999_999_997L)
                 .isEqualTo(JsonPath.<Number>read(expenses, "$.total").longValue());
         assertThat(JsonPath.<Number>read(settlement, "$.perPerson").longValue()).isEqualTo(2_999_999_997L);
+    }
+
+    @Test
+    void 보낼_돈도_int를_넘을_수_있다() throws Exception {
+        nameOnly("가");
+        for (int i = 0; i < 5; i++) {
+            spend(999_999_998, me);
+        }
+
+        see(owner).andExpect(status().isOk()).andExpect(jsonPath("$.transfers[0].amount").value(5L * 499_999_999));
     }
 
     @Test
@@ -163,7 +173,7 @@ class SettlementApiTest {
         exclude(me);
         see(owner).andExpect(status().isOk()).andExpect(content().json("""
                 {"total":0,"memberCount":0,"perPerson":0,"missingPayers":0,"me":%d,"members":[],"transfers":[],
-                 "revision":%d,"state":"NOTHING_TO_SEND","previousChecks":[]}"""
+                 "revision":%d}"""
                 .formatted(me, revision()), JsonCompareMode.STRICT));
 
         spend(100, null);
