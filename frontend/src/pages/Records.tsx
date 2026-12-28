@@ -26,11 +26,3 @@ export default function Records() {
     </section>
   );
 }
-
-export function NotReady() {
-  return (
-    <p className="sub" style={{ paddingTop: '32px' }}>
-      아직 준비하고 있는 화면이에요.
-    </p>
-  );
-}

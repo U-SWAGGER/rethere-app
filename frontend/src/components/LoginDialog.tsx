@@ -3,8 +3,10 @@ import googleG from '../assets/google-g.png';
 import naverLogin from '../assets/naver-login.png';
 import { rememberPage } from '../auth';
 
+type Props = { error?: string; savePlaceId?: number; onClose: () => void };
+
 // 로그인 창
-export default function LoginDialog({ error, onClose }: { error?: string; onClose: () => void }) {
+export default function LoginDialog({ error, savePlaceId, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (!ref.current?.open) ref.current?.showModal();
@@ -56,16 +58,16 @@ export default function LoginDialog({ error, onClose }: { error?: string; onClos
       )}
       <div style={{ marginTop: '20px', display: 'grid', gap: '8px' }}>
         {/* 색, 심볼, 문구는 각 회사의 규칙이라 우리 색으로 바꾸지 않는다 */}
-        <a className="lgb" data-w="kakao" href="/api/login/kakao" onClick={rememberPage}>
+        <a className="lgb" data-w="kakao" href="/api/login/kakao" onClick={() => rememberPage(savePlaceId)}>
           <svg width="18" height="18" viewBox="0 0 18 18" fill="#000" aria-hidden="true">
             <path d="M9 .6C4.029.6 0 3.713 0 7.552c0 2.388 1.558 4.493 3.932 5.745l-.999 3.648c-.088.322.28.579.563.392l4.377-2.889c.37.036.745.057 1.127.057 4.97 0 9-3.114 9-6.953S13.97.6 9 .6" />
           </svg>
           카카오 로그인
         </a>
-        <a className="lgb" data-w="naver" href="/api/login/naver" onClick={rememberPage}>
+        <a className="lgb" data-w="naver" href="/api/login/naver" onClick={() => rememberPage(savePlaceId)}>
           <img src={naverLogin} width="210" height="48" alt="네이버 로그인" />
         </a>
-        <a className="lgb" data-w="google" href="/api/login/google" onClick={rememberPage}>
+        <a className="lgb" data-w="google" href="/api/login/google" onClick={() => rememberPage(savePlaceId)}>
           <img src={googleG} width="18" height="18" alt="" style={{ objectFit: 'contain' }} />
           Google 계정으로 로그인
         </a>

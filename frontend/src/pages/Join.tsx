@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { api, ApiError, PROVIDER } from '../api';
 import type { Me } from '../api';
 import { takeReturnTo, useAuth } from '../auth';
+import Check from '../components/Check';
 
 const AGREEMENTS = [
   { key: 'ageOver14', text: '만 14세 이상이에요' },
@@ -12,26 +13,6 @@ const AGREEMENTS = [
 ] as const;
 
 const NONE = { ageOver14: false, terms: false, privacy: false };
-
-function Check({ on }: { on: boolean }) {
-  return (
-    <span className="ck" data-on={on}>
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M6 12.500l4 4 8-9" />
-      </svg>
-    </span>
-  );
-}
 
 // 가입. 처음 로그인한 사람만 본다
 export default function Join() {
