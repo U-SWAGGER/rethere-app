@@ -38,6 +38,17 @@ export default function Rule() {
       <section className="pl-sec">
         <h2>출처</h2>
         <p>근거가 된 자료는 유형과 날짜, 링크로만 보여드려요. 내용은 원문에서 볼 수 있어요.</p>
+        <p>
+          영진해변의 핀 위치는{' '}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+            © OpenStreetMap contributors
+          </a>
+          의 자료이고,{' '}
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">
+            ODbL
+          </a>{' '}
+          조건으로 써요.
+        </p>
       </section>
     </div>
   );

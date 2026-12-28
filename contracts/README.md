@@ -2,7 +2,7 @@
 
 초기 데이터는 데이터 저장소에서 만들어 파일로 받는다. 이 저장소의 CI와 서버는 데이터 저장소에 접근하지 않는다. 여기 있는 파일만으로 개발하고 시험할 수 있어야 한다. 표시가 없는 것은 [제안]이다.
 
-**지금 상태: `data-v4`까지 받았다** (2026-12-28). 확인 아이콘을 장소로 옮겨 표의 모양과 `public_view.json`만 바뀌었고, 새로 넣은 데이터는 없다. 그 전의 `data-v3`은 작품 23편의 공개일만 더했다 (`V30__seed_changes.sql`). 처음 받은 것은 `data-v2`이고 (2026-12-27, `V13__seed.sql`) `data-v1`은 받지 않았다. `V1__schema.sql`은 이 저장소에서 만들었다. `schema.draft.sql`에 위치 공개 칸([15 문서](../docs/15-개발환경과DB설계.md) 3장)을 더한 것이고, 초안은 이제 쓰지 않는다.
+**지금 상태: `data-v5`까지 받았다** (2026-12-28). 영진해변의 핀 하나를 촬영한 방사제로 옮겼다 (`V36__seed_changes.sql`). 이 좌표만 [오픈스트리트맵](https://www.openstreetmap.org/copyright)(© OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/1-0/))의 것이라 화면에 출처를 적는다. 그 전의 `data-v4`는 확인 아이콘을 장소로 옮겨 표의 모양과 `public_view.json`만 바뀌었고, 새로 넣은 데이터는 없다. 그 전의 `data-v3`은 작품 23편의 공개일만 더했다 (`V30__seed_changes.sql`). 처음 받은 것은 `data-v2`이고 (2026-12-27, `V13__seed.sql`) `data-v1`은 받지 않았다. `V1__schema.sql`은 이 저장소에서 만들었다. `schema.draft.sql`에 위치 공개 칸([15 문서](../docs/15-개발환경과DB설계.md) 3장)을 더한 것이고, 초안은 이제 쓰지 않는다.
 
 ## 받는 파일
 
