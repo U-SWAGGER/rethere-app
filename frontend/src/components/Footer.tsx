@@ -19,7 +19,12 @@ export default function Footer() {
             <Link to="/privacy">개인정보처리방침</Link>
             <Link to="/help">고객센터</Link>
           </nav>
-          <span className="cap">촬영지 자료: 한국문화정보원 미디어콘텐츠 영상 촬영지 데이터(2022)</span>
+          <span className="cap">
+            촬영지 자료: 한국문화정보원 미디어콘텐츠 영상 촬영지 데이터(2022), 일부 위치{' '}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+              © OpenStreetMap contributors
+            </a>
+          </span>
         </div>
       </div>
     </footer>

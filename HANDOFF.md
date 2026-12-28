@@ -18,13 +18,13 @@
 | 개발용 DB (`infra/compose.yaml`) | 켜진다 | PC에서 PostgreSQL 18로 켜 봤다 |
 | 배포용 구성 (`infra/compose.deploy.yaml`) | PC에서 켜진다. 서버에는 올리지 않았다. 켜는 방법과 올리는 순서는 [infra](infra/README.md)에 있다 | `bash infra/smoke.sh`가 통과한다 |
 | 표 초안 (`contracts/schema.draft.sql`) | `V1`로 대신했다. 이제 쓰지 않는다 | - |
-| 받은 데이터 (#60, #136) | `data-v2`(`V13__seed.sql`)와 `data-v3`(`V30__seed_changes.sql`)를 받았다. 작품 205편, 장소 55곳이고 도깨비는 39곳이다. 새로 조사한 작품은 아직 없다. 공개일은 26편에 있다. 장소가 3곳 이상인 작품은 모두 있다 | `ContractFilesTest`, `LocationSafetyTest`가 통과한다. 작품과 장소 API의 응답을 `public_view.json`과 비교하는 `PublicViewTest`가 CI에서 돈다. 장면의 회차와 드림파크의 개방 기간은 아직 API에 없어서 비교하지 않는다 |
+| 받은 데이터 (#60, #136) | `data-v2`(`V13__seed.sql`)와 `data-v3`(`V30__seed_changes.sql`)를 받았다. `data-v5`(`V36__seed_changes.sql`)로 영진해변의 핀을 방사제로 옮겼다. 작품 205편, 장소 55곳이고 도깨비는 39곳이다. 새로 조사한 작품은 아직 없다. 공개일은 26편에 있다. 장소가 3곳 이상인 작품은 모두 있다 | `ContractFilesTest`, `LocationSafetyTest`가 통과한다. 작품과 장소 API의 응답을 `public_view.json`과 비교하는 `PublicViewTest`가 CI에서 돈다. 장면의 회차와 드림파크의 개방 기간은 아직 API에 없어서 비교하지 않는다 |
 | CI (`.github/workflows/`) | 백엔드 시험과 프론트엔드 빌드(`ci.yml`)는 `main`과 `develop`의 PR과 병합 뒤에 돈다. 배포용 구성 확인(`smoke.yml`, 필수 아님)은 PR에서는 배포와 관련된 파일이 바뀔 때만, 병합 뒤에는 항상 돈다 | GitHub에서 통과했다 |
 | 브랜치 | `develop`이 기본 브랜치다. `main`과 `develop`에 보호 규칙이 있다 ([16 문서](docs/16-Git협업규칙.md)) | GitHub API로 적용된 규칙을 조회했다 |
 | AWS | **없다** | - |
 
 ## 다음 순서
 
-1. 새로 조사한 작품 10편을 중간발표 뒤에 `data-v4`로 받는다 (#136). 방법은 `contracts/README.md`의 "다시 받을 때"에 있다. 공개일은 `data-v3`로 받았다.
+1. 새로 조사한 작품 10편을 중간발표 뒤에 `data-v6`로 받는다 (#136). 방법은 `contracts/README.md`의 "다시 받을 때"에 있다. 공개일은 `data-v3`로 받았다.
 2. 서버를 열면 구글 서치 콘솔과 네이버 서치어드바이저에 `sitemap.xml`을 등록한다 (#18, #72). 작품과 장소의 첫 HTML에는 백엔드가 이름과 목록을 넣는다 (`PageController`).
 3. AWS를 쓸 수 있게 되면 사진을 S3로 바꾸고, 볼륨에 있던 사진을 옮긴다 (#52). 그전까지 서버에서 `down -v`를 하지 않는다. 올린 사진이 모두 사라진다.
