@@ -56,7 +56,7 @@
 ## DB
 - 표는 Flyway로만 바꾼다. 합쳐진 `V` 파일은 고치지 않고 새 파일을 더한다.
 - 운영 DB의 값은 Spring Boot만 고친다. 사용자 데이터를 지우거나 덮어쓰는 마이그레이션은 먼저 묻는다.
-- 새 `V` 번호는 합치기 직전에 최신 `develop`을 보고 정한다. 초기 데이터의 번호를 미리 비워 두지 않는다. `outOfOrder`를 켜지 않는다.
+- 새 `V` 번호는 `bash backend/next-v.sh`로 맞춘다. 번호를 말로 정하거나 미리 맡아 두지 않는다 (docs/16 5장). 초기 데이터의 번호를 미리 비워 두지 않는다. `outOfOrder`를 켜지 않는다.
 - 위치를 공개하는지는 `location_visibility`로만 판단한다. 출입 상태로 짐작하지 않는다.
 - 받은 데이터 파일(`V…__seed.sql`, `V…__seed_changes.sql`, `contracts/`)은 직접 고치지 않는다. 틀린 값은 데이터 저장소에서 고쳐 다시 받는다. 방법은 `contracts/README.md`에 있다.
 
