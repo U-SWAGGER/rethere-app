@@ -128,11 +128,10 @@ class WorkDetailTest {
     /** 확인한 날, 확인 아이콘, 장면이 있는 장소. 위치를 공개하지 않을 때 나오면 안 되는 글에는 "금지"를 적는다. */
     private int checkedPlace(int work, String locationVisibility) {
         int place = TestPlaces.place(jdbc, "보임");
-        jdbc.update("UPDATE places SET location_visibility = ?, address = '지어낸시 가짜동', notice = '승인한 안내'"
-                + " WHERE id = ?", locationVisibility, place);
+        jdbc.update("UPDATE places SET location_visibility = ?, address = '지어낸시 가짜동', notice = '승인한 안내',"
+                + " check_icon = '자동' WHERE id = ?", locationVisibility, place);
         placeStatus(place, "있음", "자유", LocalDate.of(2026, 5, 1));
         int appearance = TestPlaces.appearance(jdbc, work, place, "보임");
-        jdbc.update("UPDATE appearances SET check_icon = '자동' WHERE id = ?", appearance);
         jdbc.update("INSERT INTO scenes (appearance_id, description, text_status) VALUES (?, '금지-장면', '다듬음'),"
                 + " (?, '다듬지 않은 금지-장면', '원본')", appearance, appearance);
         return place;

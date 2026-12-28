@@ -52,6 +52,7 @@ class PlaceDetailTest {
                 .andExpect(jsonPath("$.address").value("지어낸시 가짜동"))
                 .andExpect(jsonPath("$.addressOld").value(true))
                 .andExpect(jsonPath("$.locationOpen").value(true))
+                .andExpect(jsonPath("$.checked").value(true))
                 .andExpect(jsonPath("$.latitude").value(1.5))
                 .andExpect(jsonPath("$.longitude").value(2.5))
                 .andExpect(jsonPath("$.aliases[0]").value("금지-별칭"))
@@ -59,7 +60,6 @@ class PlaceDetailTest {
                 .andExpect(jsonPath("$.closedDays.days").value("금지-휴무"))
                 .andExpect(jsonPath("$.closedDays.checked").value("2026-04"))
                 .andExpect(jsonPath("$.works[0].year").value(2016))
-                .andExpect(jsonPath("$.works[0].checked").value(true))
                 .andExpect(jsonPath("$.works[0].notice").value("금지-촬영 안내"))
                 .andExpect(jsonPath("$.works[0].scenes.length()").value(1))
                 .andExpect(jsonPath("$.works[0].scenes[0]").value("금지-장면"))
@@ -79,17 +79,17 @@ class PlaceDetailTest {
         assertThat(body).doesNotContain("금지", "3.25", "4.25", "2026-05-01", "2026-04", "example.com");
         Map<String, Object> json = JsonPath.read(body, "$");
         assertThat(json).containsOnlyKeys("id", "name", "type", "notice", "address", "addressOld", "gone", "visitState", "addable",
-                "locationOpen", "latitude", "longitude", "aliases", "status", "closedDays", "works")
+                "locationOpen", "checked", "latitude", "longitude", "aliases", "status", "closedDays", "works")
                 .containsEntry("name", "지어낸 장소").containsEntry("type", "건물").containsEntry("notice", "승인한 안내")
                 .containsEntry("address", locationVisibility.equals("HIDDEN") ? null : "지어낸시 가짜동")
                 .containsEntry("addressOld", false).containsEntry("locationOpen", false)
-                .containsEntry("latitude", null).containsEntry("longitude", null)
+                .containsEntry("checked", false).containsEntry("latitude", null).containsEntry("longitude", null)
                 .containsEntry("aliases", List.of()).containsEntry("closedDays", null)
                 .containsEntry("addable", access.equals("자유"));
         Map<String, Object> work = JsonPath.read(body, "$.works[0]");
-        assertThat(work).containsOnlyKeys("id", "title", "type", "year", "checked", "notice", "scenes", "sources")
+        assertThat(work).containsOnlyKeys("id", "title", "type", "year", "notice", "scenes", "sources")
                 .containsEntry("title", "지어낸 작품").containsEntry("type", null).containsEntry("year", null)
-                .containsEntry("checked", false).containsEntry("notice", null).containsEntry("scenes", List.of())
+                .containsEntry("notice", null).containsEntry("scenes", List.of())
                 .containsEntry("sources", List.of());
     }
 
@@ -175,14 +175,15 @@ class PlaceDetailTest {
         int place = TestPlaces.place(jdbc, "보임");
         jdbc.update("UPDATE places SET location_visibility = ?, address = '지어낸시 가짜동', place_type = '건물',"
                 + " notice = '승인한 안내', closed_days = '금지-휴무', closed_days_source = 'https://example.com/금지',"
-                + " closed_days_checked = '2026-04', open_info = '금지-이용 시간', needs_new_address = true WHERE id = ?",
+                + " closed_days_checked = '2026-04', open_info = '금지-이용 시간', needs_new_address = true, check_icon = '자동'"
+                + " WHERE id = ?",
                 locationVisibility, place);
         jdbc.update("INSERT INTO place_status (place_id, existence, access, business, last_checked_on)"
                 + " VALUES (?, '있음', ?, '모름', '2026-05-01')", place, access);
         jdbc.update("INSERT INTO place_aliases (place_id, alias) VALUES (?, '금지-별칭')", place);
         int work = TestPlaces.work(jdbc, "지어낸 작품", LocalDate.of(2016, 12, 2));
         int appearance = TestPlaces.appearance(jdbc, work, place, "보임");
-        jdbc.update("UPDATE appearances SET notice = '금지-촬영 안내', check_icon = '자동' WHERE id = ?", appearance);
+        jdbc.update("UPDATE appearances SET notice = '금지-촬영 안내' WHERE id = ?", appearance);
         jdbc.update("INSERT INTO scenes (appearance_id, description, latitude, longitude, text_status)"
                 + " VALUES (?, '금지-장면', 3.25, 4.25, '다듬음'), (?, '다듬지 않은 금지-장면', NULL, NULL, '원본')",
                 appearance, appearance);

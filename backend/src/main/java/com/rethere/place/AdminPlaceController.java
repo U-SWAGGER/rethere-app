@@ -28,7 +28,10 @@ class AdminPlaceController {
 
     private static final String SELECT = """
             SELECT p.id, p.name, p.address, %s AS state,
-                   s.last_checked_on, p.location_visibility, p.notice, p.visibility = '숨김' AS hidden
+                   s.last_checked_on, p.location_visibility, p.notice, p.visibility = '숨김' AS hidden,
+                   p.check_icon <> '없음' AS checked, EXISTS (
+                       SELECT 1 FROM appearances a JOIN sources o ON o.appearance_id = a.id
+                       WHERE a.place_id = p.id AND a.visibility <> '숨김' AND o.is_official) AS checkable
             FROM places p LEFT JOIN place_status s ON s.place_id = p.id
             """.formatted(PlaceEdits.STATE);
 
@@ -51,9 +54,11 @@ class AdminPlaceController {
      * @param lastCheckedOn 리뷰로 확인한 날. 없으면 null이고, 방문 가능한지와는 상관없다
      * @param locationVisibility EXACT, AREA_ONLY, HIDDEN 가운데 하나. EXACT일 때만 PATCH로 주소를 고친다
      * @param notice 안내. EXACT가 아닌데 비어 있으면 장소가 화면에 나오지 않는다
+     * @param checked 확인 아이콘이 붙어 있는가. 위치를 공개하지 않는 동안에는 붙어 있어도 다른 화면에 나오지 않는다
+     * @param checkable 확인 아이콘을 붙일 수 있는가. 공식 출처가 하나라도 있어야 한다 (docs/04 규칙 3)
      */
     record AdminPlace(Integer id, String name, String address, String state, LocalDate lastCheckedOn,
-            String locationVisibility, String notice, boolean hidden) {
+            String locationVisibility, String notice, boolean hidden, boolean checked, boolean checkable) {
     }
 
     /** address는 AREA_ONLY일 때만, notice는 EXACT가 아닐 때만 쓴다. */
@@ -68,15 +73,15 @@ class AdminPlaceController {
     }
 
     /**
-     * name, address, state 가운데 보낸 값만 고친다. 지금과 같은 값은 기록도 남기지 않는다.
-     * 주소를 고쳐도 좌표는 그대로다. 촬영 사실도 바뀌지 않는다.
+     * name, address, state, checked 가운데 보낸 값만 고친다. 지금과 같은 값은 기록도 남기지 않는다.
+     * 주소를 고쳐도 좌표는 그대로다. 촬영 사실도 바뀌지 않는다. checked는 확인 아이콘을 붙일지다. 떼면 "없음"이 되고 이력으로만 자동과 구분한다.
      */
     @PatchMapping("/{id}")
     @Transactional
     public AdminPlace update(@PathVariable int id, @RequestBody Map<String, Object> body) {
         edits.lock(id);
-        if (!Set.of("name", "address", "state").containsAll(body.keySet()) || body.isEmpty()) {
-            throw bad("이름, 주소, 상태만 고칠 수 있다");
+        if (!Set.of("name", "address", "state", "checked").containsAll(body.keySet()) || body.isEmpty()) {
+            throw bad("이름, 주소, 상태, 확인 아이콘만 고칠 수 있다");
         }
         AdminPlace now = find(id);
         if (body.containsKey("name")) {
@@ -100,6 +105,18 @@ class AdminPlaceController {
         }
         if (body.containsKey("state")) {
             edits.changeState(id, body.get("state"));
+        }
+        if (body.containsKey("checked")) {
+            if (!(body.get("checked") instanceof Boolean checked)) {
+                throw bad("확인 아이콘은 true나 false다");
+            }
+            // 이미 자동으로 붙은 것을 다시 붙여도 자동 그대로다
+            if (checked != now.checked()) {
+                if (checked && !now.checkable()) {
+                    throw bad("공식 출처가 없는 장소에는 확인 아이콘을 붙일 수 없다");
+                }
+                edits.set("places", "check_icon", id, checked ? "관리자" : "없음");
+            }
         }
         return find(id);
     }

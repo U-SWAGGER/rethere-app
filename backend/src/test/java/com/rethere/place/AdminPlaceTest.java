@@ -137,6 +137,37 @@ class AdminPlaceTest {
     }
 
     @Test
+    void 공식_출처가_있는_장소에만_확인_아이콘을_붙이고_떼면_없음이_된다() throws Exception {
+        int appearance = TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "지어낸 작품", null), place, "보임");
+        source(appearance, false);
+        change("{\"checked\":true}").andExpect(status().isBadRequest());
+        change("{\"checked\":false}").andExpect(jsonPath("$.checkable").value(false));
+        assertThat(logs()).isEmpty();
+
+        source(appearance, true);
+        change("{\"checked\":true}").andExpect(status().isOk()).andExpect(jsonPath("$.checked").value(true))
+                .andExpect(jsonPath("$.checkable").value(true));
+        change("{\"checked\":false}").andExpect(jsonPath("$.checked").value(false));
+        mvc.perform(get("/api/places/" + place)).andExpect(jsonPath("$.checked").value(false));
+        assertThat(logs()).containsExactly("places.check_icon: 없음 → 관리자", "places.check_icon: 관리자 → 없음");
+    }
+
+    @Test
+    void 자동으로_붙은_것을_다시_붙여도_자동이고_숨긴_작품의_출처는_세지_않는다() throws Exception {
+        source(TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "지어낸 작품", null), place, "숨김"), true);
+        jdbc.update("UPDATE places SET check_icon = '자동' WHERE id = ?", place);
+
+        change("{\"checked\":true}").andExpect(status().isOk()).andExpect(jsonPath("$.checkable").value(false));
+        assertThat(value("places", "check_icon")).isEqualTo("자동");
+        assertThat(logs()).isEmpty();
+    }
+
+    private void source(int appearance, boolean official) {
+        jdbc.update("INSERT INTO sources (appearance_id, url, source_type, is_official) VALUES (?, 'https://example.com', '기사', ?)",
+                appearance, official);
+    }
+
+    @Test
     void 숨긴_장소는_상태를_바꿔도_숨긴_채다() throws Exception {
         place = place("숨김");
 
@@ -159,7 +190,7 @@ class AdminPlaceTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"name\":\" \"}", "{\"name\":null}", "{\"name\":1}", "{\"name\":\"가\\n나\"}",
-        "{\"address\":[]}", "{\"state\":null}", "{\"state\":\"숨김\"}", "{\"latitude\":1}",
+        "{\"address\":[]}", "{\"checked\":null}", "{\"checked\":\"자동\"}", "{\"state\":null}", "{\"state\":\"숨김\"}", "{\"latitude\":1}",
         "{\"lastCheckedOn\":\"2026-01-01\"}"})
     void 잘못된_값은_400이다(String body) throws Exception {
         change(body).andExpect(status().isBadRequest());

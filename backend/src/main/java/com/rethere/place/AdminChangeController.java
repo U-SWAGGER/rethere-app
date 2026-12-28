@@ -32,7 +32,7 @@ class AdminChangeController {
     /** 항목과 그것을 이루는 칸. 좌표를 지운 것은 LOCATION에 딸린 일이라 따로 보여주지 않는다. */
     enum Field {
         NAME("name"), ADDRESS("address", "needs_new_address"), STATE("visibility", "existence", "access"),
-        LOCATION("location_visibility"), NOTICE("notice");
+        LOCATION("location_visibility"), NOTICE("notice"), CHECK("check_icon");
 
         private final List<String> columns;
 
@@ -42,7 +42,7 @@ class AdminChangeController {
 
         /** 위치 공개와 안내는 위치를 다시 드러낼 수 있어서 되돌리지 않는다. 장소 자료에서 새로 바꾼다. */
         private boolean undoable() {
-            return this == NAME || this == ADDRESS || this == STATE;
+            return this == NAME || this == ADDRESS || this == STATE || this == CHECK;
         }
     }
 
@@ -56,7 +56,7 @@ class AdminChangeController {
 
     /**
      * @param who 고친 사람의 이름. 탈퇴했으면 null이다
-     * @param before 고치기 전의 값. 비어 있었으면 null이다. STATE는 장소 자료의 state와 같은 값이다
+     * @param before 고치기 전의 값. 비어 있었으면 null이다. STATE는 장소 자료의 state와 같은 값이고, CHECK는 없음, 자동, 관리자다
      * @param masked 위치를 숨기면서 값을 지워서 되돌릴 수 없다
      * @param canUndo 되돌릴 수 있고, 되돌리면 지금과 달라진다
      */
@@ -173,7 +173,7 @@ class AdminChangeController {
     private Map<String, String> current(int placeId) {
         return jdbc.sql("""
                 SELECT p.name, p.address, p.needs_new_address::text AS needs_new_address, p.visibility,
-                       p.location_visibility, p.notice, COALESCE(s.existence, '모름') AS existence,
+                       p.location_visibility, p.notice, p.check_icon, COALESCE(s.existence, '모름') AS existence,
                        COALESCE(s.access, '모름') AS access
                 FROM places p LEFT JOIN place_status s ON s.place_id = p.id WHERE p.id = ?
                 """).param(placeId).query((row, n) -> {

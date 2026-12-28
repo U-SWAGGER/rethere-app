@@ -73,7 +73,10 @@ function Detail({ placeId }: { placeId: string }) {
       <div className="pl-top">
         <div>
           <p className="pl-kick">SCENE → PLACE</p>
-          <h1>{place.name}</h1>
+          <div className="wk-nm">
+            <h1>{place.name}</h1>
+            {place.checked && <CheckMark />}
+          </div>
           {works.length > 0 && (
             <p className="pl-lead">
               {works[0].title}
@@ -114,12 +117,9 @@ function Detail({ placeId }: { placeId: string }) {
             {works.map((w) => (
               <article key={w.id} className="wk-scn">
                 {(w.type || w.year) && <small>{[w.type, w.year].filter(Boolean).join(' · ')}</small>}
-                <div className="wk-nm">
-                  <h3>
-                    <Link to={`/works/${w.id}`}>{w.title}</Link>
-                  </h3>
-                  {w.checked && <CheckMark />}
-                </div>
+                <h3>
+                  <Link to={`/works/${w.id}`}>{w.title}</Link>
+                </h3>
                 {w.scenes.length > 0 && (
                   <details>
                     <summary style={{ cursor: 'pointer', width: 'fit-content', padding: '8px 0' }}>이 장면 보기</summary>

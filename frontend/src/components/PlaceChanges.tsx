@@ -11,11 +11,13 @@ const FIELDS: Record<PlaceChange['field'], string> = {
   STATE: '지금 상태',
   LOCATION: '위치 공개',
   NOTICE: '안내',
+  CHECK: '확인 아이콘',
 };
 
 function show(field: PlaceChange['field'], value: string | null) {
   if (value === null) return '없음';
   if (field === 'STATE') return STATES[value as AdminPlace['state']] ?? value;
+  if (field === 'CHECK') return { 자동: '자동으로 붙음', 관리자: '관리자가 붙임' }[value] ?? value;
   if (field === 'LOCATION') return LEVELS[value as AdminPlace['locationVisibility']] ?? value;
   return value;
 }
