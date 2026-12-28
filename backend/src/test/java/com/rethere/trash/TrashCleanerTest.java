@@ -2,6 +2,7 @@ package com.rethere.trash;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.rethere.TestPlaces;
 import com.rethere.user.TestUsers;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,8 +63,33 @@ class TrashCleanerTest {
     }
 
     @Test
+    void 지운_지_30일이_지난_리뷰만_없애고_확인_기록은_날짜와_응답만_남긴다() {
+        int kept = review("NULL");
+        int recent = review("now() - interval '29 days 23 hours'");
+        review("now() - interval '30 days'");
+
+        cleaner.clean();
+
+        assertThat(jdbc.queryForList("SELECT id FROM reviews", Integer.class)).containsExactlyInAnyOrder(kept, recent);
+        assertThat(jdbc.queryForList("SELECT note FROM status_checks WHERE review_id IS NOT NULL", String.class))
+                .containsExactly("지어낸 한 줄", "지어낸 한 줄");
+        assertThat(jdbc.queryForMap("SELECT answer, note FROM status_checks WHERE review_id IS NULL"))
+                .containsEntry("answer", "OTHER").containsEntry("note", null);
+    }
+
+    @Test
     void 서버가_켜져_있으면_저절로_돈다() {
         assertThat(scheduled.getScheduledTasks()).anyMatch(task -> task.toString().contains("TrashCleaner.clean"));
+    }
+
+    private int review(String deletedAt) {
+        int place = TestPlaces.place(jdbc, "보임");
+        int id = jdbc.queryForObject("INSERT INTO reviews (user_id, place_id, visited_on, rating, no_work, deleted_at)"
+                + " VALUES (?, ?, '2026-05-01', 4, true, " + deletedAt + ") RETURNING id", Integer.class,
+                TestUsers.member(jdbc), place);
+        jdbc.update("INSERT INTO status_checks (place_id, checked_on, answer, note, source, review_id)"
+                + " VALUES (?, '2026-05-01', 'OTHER', '지어낸 한 줄', 'REVIEW', ?)", place, id);
+        return id;
     }
 
     private int trip(String deletedAt) {

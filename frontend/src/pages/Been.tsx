@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { api } from '../api';
+import { api, ApiError } from '../api';
+import ConfirmDialog from '../components/ConfirmDialog';
 import GroupedPins from '../components/GroupedPins';
 import MapBox from '../components/MapBox';
 import type { Pin } from '../components/PinLayer';
@@ -9,18 +10,34 @@ import { byMonth, worksOf } from '../myReviews';
 import type { MyReview } from '../myReviews';
 import { ANSWERS } from '../review';
 
-// 내 기록의 다녀온 곳. 고치기와 지우기는 #35, 사진은 #36에서 더한다
+// 내 기록의 다녀온 곳. 사진은 #36에서 더한다
 export default function Been() {
   const navigate = useNavigate();
   const [list, setList] = useState<MyReview[]>();
   const [failed, setFailed] = useState(false);
-  const [workId, setWorkId] = useState(0);
+  const [picked, setWorkId] = useState(0);
+  const [asking, setAsking] = useState<MyReview>();
+  const [said, setSaid] = useState('');
+  const [notDeleted, setNotDeleted] = useState(false);
 
   const load = () => {
     setFailed(false);
     api<MyReview[]>('/api/me/reviews').then(setList, () => setFailed(true));
   };
   useEffect(load, []);
+
+  const remove = async (id: number) => {
+    setSaid('');
+    setNotDeleted(false);
+    try {
+      await api(`/api/reviews/${id}`, 'DELETE');
+    } catch (e) {
+      // 다른 창에서 이미 지웠으면 404다
+      if (!(e instanceof ApiError && e.status === 404)) return setNotDeleted(true);
+    }
+    setList((old) => old?.filter((r) => r.id !== id));
+    setSaid('리뷰를 지웠어요.');
+  };
 
   if (failed)
     return (
@@ -44,6 +61,8 @@ export default function Been() {
     );
 
   const works = worksOf(list);
+  // 고른 작품의 마지막 리뷰를 지우면 전체로 돌아간다
+  const workId = works.some((w) => w.id === picked) ? picked : 0;
   const shown = workId ? list.filter((r) => r.works.some((w) => w.id === workId)) : list;
   // 처음 맞춘 지도를 그대로 쓰므로 모든 핀으로 자리를 잡고, 거르면 핀만 줄어든다
   const all = pinsOf(list);
@@ -51,6 +70,14 @@ export default function Been() {
   return (
     <div className={all.length ? 'split' : undefined} style={{ paddingTop: '32px' }}>
       <div>
+        <p role="status" className="sub">
+          {said}
+        </p>
+        {notDeleted && (
+          <p role="alert" className="bad">
+            지우지 못했어요. 잠시 뒤에 다시 눌러 주세요.
+          </p>
+        )}
         {works.length > 1 && (
           <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'flex-end' }}>
             <label className="cap" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -72,10 +99,19 @@ export default function Been() {
               {g.month}
             </h2>
             {g.items.map((r) => (
-              <Record key={r.id} review={r} />
+              <Record key={r.id} review={r} onDelete={() => setAsking(r)} />
             ))}
           </section>
         ))}
+        {asking && (
+          <ConfirmDialog
+            title="리뷰를 지울까요?"
+            text="장소와 여행 기록에서 바로 사라지고 되살릴 수 없어요. 확인한 날짜와 지금 모습은 누구인지 알 수 없게 남아요."
+            action="지우기"
+            onConfirm={() => remove(asking.id)}
+            onClose={() => setAsking(undefined)}
+          />
+        )}
       </div>
       {all.length > 0 && (
         <aside className="stick">
@@ -93,7 +129,9 @@ export default function Been() {
   );
 }
 
-function Record({ review: r }: { review: MyReview }) {
+function Record({ review: r, onDelete }: { review: MyReview; onDelete: () => void }) {
+  // 같은 곳을 여러 번 다녀올 수 있어서 날짜도 읽어 준다
+  const label = `${r.place?.name ?? '볼 수 없는 장소'} ${r.visitedOn.replaceAll('-', '.')} 리뷰`;
   const works = r.noWork ? '작품은 안 봤어요' : r.works.map((w) => w.title).join(', ');
   return (
     <article className="rec">
@@ -128,9 +166,19 @@ function Record({ review: r }: { review: MyReview }) {
               ,{' '}
             </>
           )}
-          만족도 {r.rating}점
+          만족도 {r.rating}점{r.edited && ', 수정됨'}
         </p>
         {r.content && <p style={{ marginTop: '6px', whiteSpace: 'pre-line' }}>{r.content}</p>}
+      </div>
+      <div className="ract">
+        {r.place && (
+          <Link className="txt" style={{ marginRight: '18px' }} to={`/reviews/${r.id}/edit`} aria-label={`${label} 고치기`}>
+            고치기
+          </Link>
+        )}
+        <button type="button" className="txt" onClick={onDelete} aria-label={`${label} 지우기`}>
+          지우기
+        </button>
       </div>
     </article>
   );

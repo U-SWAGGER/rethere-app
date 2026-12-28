@@ -14,7 +14,7 @@ import Notifications from './pages/Notifications';
 import Place from './pages/Place';
 import Preparing from './pages/Preparing';
 import Records, { NotReady } from './pages/Records';
-import Review from './pages/Review';
+import Review, { ReviewEdit } from './pages/Review';
 import Rule from './pages/Rule';
 import Search from './pages/Search';
 import Settlement from './pages/Settlement';
@@ -34,6 +34,7 @@ export const router = createBrowserRouter([
       { path: '/works/:workId', element: <Work /> },
       { path: '/places/:placeId', element: <Place /> },
       { path: '/places/:placeId/review', element: <Review /> },
+      { path: '/reviews/:reviewId/edit', element: <ReviewEdit /> },
       { path: '/map', element: <MapView /> },
       { path: '/join', element: <Join /> },
       { path: '/login/done', element: <LoginDone /> },

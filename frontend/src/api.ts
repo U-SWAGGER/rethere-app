@@ -216,6 +216,7 @@ export type PlaceReviews = {
     works: string[];
     tags: Tag[];
     content: string | null;
+    edited: boolean;
   }[];
 };
 

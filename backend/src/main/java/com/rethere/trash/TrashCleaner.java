@@ -6,10 +6,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 지운 지 30일이 지난 것을 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
- * 리뷰(#35)와 사진(#36)도 clean()에 더한다.
+ * 사진(#36)도 clean()에 더한다.
  */
 @Component
 public class TrashCleaner {
@@ -27,12 +28,23 @@ public class TrashCleaner {
 
     // 정해진 시각에 한 번만 돌면 그때 서버가 꺼져 있을 때 하루가 밀린다
     @Scheduled(initialDelay = 10, fixedDelay = 60, timeUnit = TimeUnit.MINUTES)
-    void clean() {
+    @Transactional
+    public void clean() {
         // 일행은 여행과 함께 지워진다 (ON DELETE CASCADE)
         int trips = jdbc.sql("DELETE FROM trips WHERE deleted_at <= now() - make_interval(days => ?)")
                 .param(KEEP_DAYS).update();
         if (trips > 0) {
             log.info("지운 지 {}일이 지난 여행 {}개를 완전히 지웠다", KEEP_DAYS, trips);
+        }
+        // 확인 기록은 날짜와 응답만 남긴다. 탈퇴할 때와 같다
+        jdbc.sql("""
+                UPDATE status_checks SET note = NULL WHERE note IS NOT NULL AND review_id IN
+                    (SELECT id FROM reviews WHERE deleted_at <= now() - make_interval(days => ?))
+                """).param(KEEP_DAYS).update();
+        int reviews = jdbc.sql("DELETE FROM reviews WHERE deleted_at <= now() - make_interval(days => ?)")
+                .param(KEEP_DAYS).update();
+        if (reviews > 0) {
+            log.info("지운 지 {}일이 지난 리뷰 {}개를 완전히 지웠다", KEEP_DAYS, reviews);
         }
     }
 }

@@ -34,9 +34,9 @@ class PlaceReviewController {
     record Reviews(int total, Map<String, Integer> answers, List<Review> items) {
     }
 
-    /** status와 tags의 값은 V22에 있다. "기타"에 적은 글은 관리자만 보므로 주지 않는다. works가 비어 있을 수 있다. */
+    /** status와 tags의 값은 V22에 있다. "기타"에 적은 글은 관리자만 보므로 주지 않는다. works가 비어 있을 수 있다. edited는 쓴 뒤에 고쳤는지다. */
     record Review(int id, String nickname, LocalDate visitedOn, int rating, String status, List<String> works,
-            List<String> tags, String content) {
+            List<String> tags, String content, boolean edited) {
     }
 
     private record Count(String answer, int people) {
@@ -63,7 +63,7 @@ class PlaceReviewController {
                 .collect(Collectors.toMap(Count::answer, Count::people));
         // 쓴 뒤에 숨긴 촬영 사실의 작품은 뺀다
         List<Review> items = jdbc.sql("""
-                SELECT r.id, u.nickname, r.visited_on, r.rating, c.answer, r.content,
+                SELECT r.id, u.nickname, r.visited_on, r.rating, c.answer, r.content, r.updated_at,
                        ARRAY(SELECT w.title FROM review_works rw JOIN works w ON w.id = rw.work_id
                              JOIN appearances a ON a.work_id = w.id AND a.place_id = r.place_id
                              WHERE rw.review_id = r.id AND a.visibility <> '숨김' ORDER BY w.id) AS works,
@@ -74,12 +74,13 @@ class PlaceReviewController {
                 """).params(id, PAGE_SIZE, (page - 1) * PAGE_SIZE)
                 .query((rs, n) -> new Review(rs.getInt("id"), rs.getString("nickname"),
                         rs.getObject("visited_on", LocalDate.class), rs.getInt("rating"), rs.getString("answer"),
-                        texts(rs, "works"), texts(rs, "tags"), rs.getString("content")))
+                        texts(rs, "works"), texts(rs, "tags"), rs.getString("content"),
+                        rs.getObject("updated_at") != null))
                 .list();
         return new Reviews(total, answers, items);
     }
 
-    private static List<String> texts(ResultSet rs, String column) throws SQLException {
+    static List<String> texts(ResultSet rs, String column) throws SQLException {
         return List.of((String[]) rs.getArray(column).getArray());
     }
 }
