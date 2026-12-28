@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { api, ApiError } from '../api';
 import { useAuth } from '../auth';
+import { PLACE_REASONS, REVIEW_REASONS } from '../report';
 
 /** 리뷰면 신고, 장소면 정보 고치기 요청이다 */
 type Target = { reviewId: number } | { placeId: number };
@@ -11,7 +12,7 @@ const NOTE_MAX = 200;
 
 const REVIEW = {
   title: '무엇이 문제인가요?',
-  reasons: { NOT_VISITED: '가지 않고 쓴 것 같아요', FACE: '사람 얼굴이 보여요', AD: '광고예요', OTHER: '그 밖에' },
+  reasons: REVIEW_REASONS,
   send: '신고 보내기',
   help: '운영자가 살펴보고 문제가 있으면 숨겨요.',
   done: '신고를 받았어요',
@@ -19,13 +20,7 @@ const REVIEW = {
 };
 const PLACE = {
   title: '무엇이 다른가요?',
-  reasons: {
-    GONE: '없어졌어요',
-    NO_ENTRY: '들어갈 수 없어요',
-    WRONG_LOCATION: '위치가 달라요',
-    WRONG_CLOSED_DAYS: '쉬는 날이 달라요',
-    WRONG_WORK: '작품이 달라요',
-  },
+  reasons: PLACE_REASONS,
   send: '알려 주기',
   help: '직접 다녀왔다면 리뷰로 남겨 주세요. 지금 모습도 함께 알릴 수 있어요.',
   done: '운영자에게 알렸어요',
