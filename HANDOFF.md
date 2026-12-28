@@ -17,7 +17,7 @@
 | 개발용 DB (`infra/compose.yaml`) | 켜진다 | PC에서 PostgreSQL 18로 켜 봤다 |
 | 배포용 구성 (`infra/compose.deploy.yaml`) | PC에서 켜진다. 서버에는 올리지 않았다. 켜는 방법과 올리는 순서는 [infra](infra/README.md)에 있다 | `bash infra/smoke.sh`가 통과한다 |
 | 표 초안 (`contracts/schema.draft.sql`) | `V1`로 대신했다. 이제 쓰지 않는다 | - |
-| 받은 데이터 (#60, #136) | `data-v2`(`V13__seed.sql`)와 `data-v3`(`V29__seed_changes.sql`)를 받았다. 작품 205편, 장소 55곳이고 도깨비는 39곳이다. 새로 조사한 작품은 아직 없다. 공개일은 26편에 있다. 장소가 3곳 이상인 작품은 모두 있다 | `ContractFilesTest`, `LocationSafetyTest`가 통과한다. 작품과 장소 API의 응답을 `public_view.json`과 비교하는 `PublicViewTest`가 CI에서 돈다. 장면의 회차와 드림파크의 개방 기간은 아직 API에 없어서 비교하지 않는다 |
+| 받은 데이터 (#60, #136) | `data-v2`(`V13__seed.sql`)와 `data-v3`(`V30__seed_changes.sql`)를 받았다. 작품 205편, 장소 55곳이고 도깨비는 39곳이다. 새로 조사한 작품은 아직 없다. 공개일은 26편에 있다. 장소가 3곳 이상인 작품은 모두 있다 | `ContractFilesTest`, `LocationSafetyTest`가 통과한다. 작품과 장소 API의 응답을 `public_view.json`과 비교하는 `PublicViewTest`가 CI에서 돈다. 장면의 회차와 드림파크의 개방 기간은 아직 API에 없어서 비교하지 않는다 |
 | CI (`.github/workflows/`) | 백엔드 시험과 프론트엔드 빌드(`ci.yml`)는 `main`과 `develop`의 PR과 병합 뒤에 돈다. 배포용 구성 확인(`smoke.yml`, 필수 아님)은 PR에서는 배포와 관련된 파일이 바뀔 때만, 병합 뒤에는 항상 돈다 | GitHub에서 통과했다 |
 | 브랜치 | `develop`이 기본 브랜치다. `main`과 `develop`에 보호 규칙이 있다 ([16 문서](docs/16-Git협업규칙.md)) | GitHub API로 적용된 규칙을 조회했다 |
 | AWS | **없다** | - |
