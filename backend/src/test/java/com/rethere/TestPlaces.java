@@ -23,8 +23,8 @@ public final class TestPlaces {
 
     /** 작품을 장소에서 찍었다는 사실. visibility는 보임이나 숨김이다. */
     public static int appearance(JdbcTemplate jdbc, int workId, int placeId, String visibility) {
-        return id(jdbc, "INSERT INTO appearances (work_id, place_id, in_2022_data, check_icon, visibility)"
-                + " VALUES (?, ?, false, '없음', ?) RETURNING id", workId, placeId, visibility);
+        return id(jdbc, "INSERT INTO appearances (work_id, place_id, in_2022_data, visibility)"
+                + " VALUES (?, ?, false, ?) RETURNING id", workId, placeId, visibility);
     }
 
     private static int id(JdbcTemplate jdbc, String sql, Object... args) {

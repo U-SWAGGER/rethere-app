@@ -91,8 +91,8 @@ class LocationSafetyTest {
         jdbc.update("UPDATE places SET closed_days = '월요일' WHERE id = ?", road);
         jdbc.update("INSERT INTO place_aliases (place_id, alias) VALUES (?, '지어낸 별칭')", road);
         long work = id("INSERT INTO works (title, type) VALUES ('지어낸 작품', '드라마') RETURNING id");
-        long app = id("INSERT INTO appearances (work_id, place_id, in_2022_data, check_icon, visibility, notice)"
-                + " VALUES (?, ?, false, '없음', '숨김', '지어낸 안내') RETURNING id", work, road);
+        long app = id("INSERT INTO appearances (work_id, place_id, in_2022_data, visibility, notice)"
+                + " VALUES (?, ?, false, '숨김', '지어낸 안내') RETURNING id", work, road);
         long scene = id("INSERT INTO scenes (appearance_id, description) VALUES (?, '지어낸 장면') RETURNING id", app);
         long source = id("INSERT INTO sources (appearance_id, url, source_type, is_official)"
                 + " VALUES (?, 'https://example.com', '기사', false) RETURNING id", app);

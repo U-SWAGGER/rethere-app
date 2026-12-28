@@ -56,6 +56,7 @@ public class Place {
     private String notice;
     private String visibility;
     private String locationVisibility;
+    private String checkIcon;
     private boolean needsNewAddress;
 
     @Formula(VISIBLE)
@@ -113,6 +114,11 @@ public class Place {
     /** 리뷰로 마지막에 확인한 날. 방문 가능한지와는 상관없다. 없으면 null이다. */
     public LocalDate getLastCheckedOn() {
         return locationOpen ? lastCheckedOn : null;
+    }
+
+    /** 확인 아이콘을 붙이는가. 작품마다가 아니라 장소마다 하나다 [결정, 2026-12-28]. 위치를 공개하지 않으면 거짓이다. */
+    public boolean isChecked() {
+        return locationOpen && !"없음".equals(checkIcon);
     }
 
     public Integer getId() {

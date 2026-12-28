@@ -119,6 +119,17 @@ class AdminChangeTest {
     }
 
     @Test
+    void 자동으로_붙은_확인_아이콘을_뗀_것을_되돌리면_다시_자동이다() throws Exception {
+        jdbc.update("UPDATE places SET check_icon = '자동' WHERE id = ?", place);
+        change("{\"checked\":false}");
+        list().andExpect(jsonPath("$[0].field").value("CHECK")).andExpect(jsonPath("$[0].before").value("자동"))
+                .andExpect(jsonPath("$[0].after").value("없음")).andExpect(jsonPath("$[0].canUndo").value(true));
+
+        undo(id(0), false).andExpect(status().isNoContent());
+        assertThat(jdbc.queryForObject("SELECT check_icon FROM places WHERE id = ?", String.class, place)).isEqualTo("자동");
+    }
+
+    @Test
     void 다른_항목을_고친_것은_상관없다() throws Exception {
         change("{\"name\":\"바꾼 이름\"}");
         int name = id(0);

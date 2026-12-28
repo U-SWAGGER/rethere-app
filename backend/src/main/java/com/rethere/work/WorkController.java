@@ -95,7 +95,7 @@ class WorkController {
     private static WorkPlace place(Appearance a, List<SceneRow> scenes) {
         Place p = a.getPlace();
         return new WorkPlace(p.getId(), p.getName(), p.getAddress(), p.getLatitude(), p.getLongitude(),
-                p.getVisitState(), p.getAccess(), p.getLastCheckedOn(), p.isLocationOpen(), p.isLocationOpen() && a.isChecked(),
+                p.getVisitState(), p.getAccess(), p.getLastCheckedOn(), p.isLocationOpen(), p.isChecked(),
                 scenes.stream().filter(s -> s.getAppearanceId().equals(a.getId())).map(SceneRow::getDescription)
                         .toList());
     }

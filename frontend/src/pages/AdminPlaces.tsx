@@ -99,6 +99,7 @@ function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: Adm
   const [name, setName] = useState(place.name);
   const [address, setAddress] = useState(place.address ?? '');
   const [state, setState] = useState(place.state);
+  const [checked, setChecked] = useState(place.checked);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
 
@@ -107,6 +108,7 @@ function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: Adm
     ...(name.trim() !== place.name && { name }),
     ...(address.trim() !== (place.address ?? '') && { address }),
     ...(state !== place.state && { state }),
+    ...(checked !== place.checked && { checked }),
   };
 
   const save = async (e: FormEvent) => {
@@ -120,6 +122,7 @@ function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: Adm
       setName(saved.name);
       setAddress(saved.address ?? '');
       setState(saved.state);
+      setChecked(saved.checked);
       setMessage({ text: '저장했어요.' });
     } catch (e) {
       const status = e instanceof ApiError ? e.status : 0;
@@ -181,6 +184,26 @@ function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: Adm
           <p className="cap" style={{ marginTop: '8px' }}>
             마지막 확인일: {place.lastCheckedOn ?? '없음'}. 리뷰의 방문 날짜로만 바뀌어요.
           </p>
+        </div>
+        <div className="w mer" style={{ padding: '4px 0' }}>
+          <span style={{ flex: '1' }}>
+            <strong style={{ display: 'block', fontWeight: '600' }}>확인 아이콘</strong>
+            <span className="cap" id="place-check-help">
+              {place.checkable || place.checked ? '공식 자료로 확인한 촬영지에만 붙여요' : '공식 자료가 없어서 붙일 수 없어요'}
+            </span>
+          </span>
+          <button
+            type="button"
+            className="swt"
+            role="switch"
+            aria-checked={checked}
+            aria-label="확인 아이콘"
+            aria-describedby="place-check-help"
+            disabled={!place.checkable && !place.checked}
+            onClick={() => setChecked(!checked)}
+          >
+            <i />
+          </button>
         </div>
       </div>
       {message && (

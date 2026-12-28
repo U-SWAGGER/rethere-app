@@ -223,6 +223,7 @@ export type PlaceDetail = {
   visitState: VisitState;
   addable: boolean;
   locationOpen: boolean;
+  checked: boolean; // 확인 아이콘. 장소마다 하나다
   latitude: number | null;
   longitude: number | null;
   aliases: string[];
@@ -233,7 +234,6 @@ export type PlaceDetail = {
     title: string;
     type: '드라마' | '영화' | null;
     year: number | null;
-    checked: boolean;
     notice: string | null;
     scenes: string[];
     sources: { type: string; publishedOn: string | null; url: string }[];
@@ -312,6 +312,8 @@ export type AdminPlace = {
   locationVisibility: 'EXACT' | 'AREA_ONLY' | 'HIDDEN';
   notice: string | null;
   hidden: boolean;
+  checked: boolean; // 확인 아이콘이 붙어 있는지
+  checkable: boolean; // 공식 출처가 있어서 붙일 수 있는지
 };
 
 // GET /api/admin/checks. 리뷰에서 "그대로예요"가 아닌 응답 가운데 아직 처리하지 않은 것이다. 먼저 들어온 것이 앞이다.
@@ -355,7 +357,7 @@ export type PlaceChange = {
   id: number;
   changedAt: string;
   who: string | null;
-  field: 'NAME' | 'ADDRESS' | 'STATE' | 'LOCATION' | 'NOTICE';
+  field: 'NAME' | 'ADDRESS' | 'STATE' | 'LOCATION' | 'NOTICE' | 'CHECK';
   before: string | null;
   after: string | null;
   masked: boolean;

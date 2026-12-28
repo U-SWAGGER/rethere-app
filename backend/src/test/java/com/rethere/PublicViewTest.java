@@ -87,6 +87,8 @@ class PublicViewTest {
             put(got, at + "휴무일을 확인한 때", days.isNull() ? days : days.get("checked"));
             want.put(at + "locationOpen", open);
             put(got, at + "locationOpen", api.get("locationOpen"));
+            put(want, at + "checked", p.get("verified"));
+            put(got, at + "checked", api.get("checked"));
 
             for (JsonNode a : list(p.get("appearances"))) {
                 String work = at + "작품 " + a.get("work_id") + " ";
@@ -94,13 +96,12 @@ class PublicViewTest {
                 // 위치를 공개하지 않는 곳은 작품 이름만 준다
                 want.put(work + "type", open ? value(a.get("type")) : null);
                 want.put(work + "year", open ? year(a) : null);
-                want.put(work + "checked", open && a.get("verified").booleanValue());
                 want.put(work + "notice", open ? value(a.get("notice")) : null);
                 want.put(work + "scenes", open ? scenes(a) : List.of());
             }
             for (JsonNode w : list(api.get("works"))) {
                 String work = at + "작품 " + w.get("id") + " ";
-                for (String field : List.of("title", "type", "year", "checked", "notice", "scenes")) {
+                for (String field : List.of("title", "type", "year", "notice", "scenes")) {
                     put(got, work + field, w.get(field));
                 }
             }
@@ -159,7 +160,7 @@ class PublicViewTest {
                 put(want, at + "access", p.get("status").get("access"));
                 put(want, at + "lastCheckedOn", p.get("last_checked_on"));
                 want.put(at + "locationOpen", open);
-                want.put(at + "checked", open && a.get("verified").booleanValue());
+                put(want, at + "checked", p.get("verified"));
                 want.put(at + "scenes", open ? scenes(a) : List.of());
             }
         }

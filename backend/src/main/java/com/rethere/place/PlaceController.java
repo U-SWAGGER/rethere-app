@@ -27,10 +27,10 @@ class PlaceController {
 
     /**
      * locationOpen이 거짓이면 이름, 유형, 안내, 동까지의 주소, 현재 상태, 작품 이름만 있고 나머지는 null이거나 비어 있다.
-     * closedDays가 null이면 "휴무일 정보 없음"이다.
+     * closedDays가 null이면 "휴무일 정보 없음"이다. checked는 확인 아이콘을 붙이는지다.
      */
     record PlaceDetail(Integer id, String name, String type, String notice, String address, boolean addressOld,
-            boolean gone, Place.VisitState visitState, boolean addable, boolean locationOpen, BigDecimal latitude, BigDecimal longitude,
+            boolean gone, Place.VisitState visitState, boolean addable, boolean locationOpen, boolean checked, BigDecimal latitude, BigDecimal longitude,
             List<String> aliases, Status status, ClosedDays closedDays, List<PlaceWork> works) {
     }
 
@@ -41,8 +41,8 @@ class PlaceController {
     record ClosedDays(String days, String checked) {
     }
 
-    /** checked는 확인 아이콘을 붙이는지다. scenes는 다듬은 장면 설명이다. */
-    record PlaceWork(Integer id, String title, String type, Integer year, boolean checked, String notice,
+    /** scenes는 다듬은 장면 설명이다. */
+    record PlaceWork(Integer id, String title, String type, Integer year, String notice,
             List<String> scenes, List<Source> sources) {
     }
 
@@ -63,7 +63,7 @@ class PlaceController {
         Place place = places.findVisible(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         boolean open = place.isLocationOpen();
         return new PlaceDetail(place.getId(), place.getName(), place.getPlaceType(), place.getNotice(),
-                place.getAddress(), place.isAddressOld(), place.isGone(), place.getVisitState(), place.isAddable(), open,
+                place.getAddress(), place.isAddressOld(), place.isGone(), place.getVisitState(), place.isAddable(), open, place.isChecked(),
                 place.getLatitude(), place.getLongitude(), open ? places.findAliases(id) : List.of(),
                 status(place),
                 place.getClosedDays() == null ? null
@@ -109,7 +109,7 @@ class PlaceController {
         List<Appearance> appearances = places.findAppearances(id);
         if (!open) {
             return appearances.stream().map(Appearance::getWork)
-                    .map(w -> new PlaceWork(w.getId(), w.getTitle(), null, null, false, null, List.of(), List.of()))
+                    .map(w -> new PlaceWork(w.getId(), w.getTitle(), null, null, null, List.of(), List.of()))
                     .toList();
         }
         List<Integer> ids = appearances.stream().map(Appearance::getId).toList();
@@ -117,7 +117,7 @@ class PlaceController {
         List<SourceRow> sources = places.findSources(ids);
         return appearances.stream().map(a -> {
             Work w = a.getWork();
-            return new PlaceWork(w.getId(), w.getTitle(), w.getType(), w.getYear(), a.isChecked(), a.getNotice(),
+            return new PlaceWork(w.getId(), w.getTitle(), w.getType(), w.getYear(), a.getNotice(),
                     scenes.stream().filter(s -> s.getAppearanceId().equals(a.getId()))
                             .map(SceneRow::getDescription).toList(),
                     sources.stream().filter(s -> s.getAppearanceId().equals(a.getId()))
