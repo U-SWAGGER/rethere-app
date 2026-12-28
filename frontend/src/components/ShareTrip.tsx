@@ -65,7 +65,7 @@ export default function ShareTrip({ tripId, onImage, onInvite, onClose }: Props)
       </div>
       <strong style={{ display: 'block', fontWeight: '600' }}>보기 링크</strong>
       <p className="cap" style={{ margin: '2px 0 12px' }}>
-        링크를 받은 사람은 누구나 일정을 볼 수 있고, 보낸 뒤에는 끌 수 없어요. 숙소, 정산, 메모는 보이지 않아요.
+        링크를 받은 사람은 누구나 일정을 볼 수 있고, 보낸 뒤에는 끌 수 없어요. 장소에 적은 메모도 보여요. 숙소, 정산, 공유 메모는 보이지 않아요.
       </p>
       <CopyLink label="보기 링크" path={key && `/shared/${key}`} />
       {error && (

@@ -1,5 +1,7 @@
 package com.rethere.trip;
 
+import com.rethere.notification.NotificationSender;
+import com.rethere.notification.NotificationType;
 import com.rethere.user.CurrentUser;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
@@ -44,11 +46,13 @@ public class TripEvents {
     private final JdbcClient jdbc;
     private final TripAccess access;
     private final CurrentUser currentUser;
+    private final NotificationSender notifications;
 
-    TripEvents(JdbcClient jdbc, TripAccess access, CurrentUser currentUser) {
+    TripEvents(JdbcClient jdbc, TripAccess access, CurrentUser currentUser, NotificationSender notifications) {
         this.jdbc = jdbc;
         this.access = access;
         this.currentUser = currentUser;
+        this.notifications = notifications;
     }
 
     /** 참여한 일행만 연결한다. 끊길 때까지 열어 두고, 바뀔 때마다 "changed"를 보낸다. */
@@ -69,9 +73,16 @@ public class TripEvents {
         return connection.emitter();
     }
 
-    /** 일정을 고친 곳에서 부른다. 고친 사람과 시각을 적고 알린다. member는 일행 번호(trip_members)다. */
+    /**
+     * 일정을 고친 곳에서 부른다. 고친 사람과 시각을 적고, 열어 둔 화면과 다른 일행의 알림함에 알린다. member는 일행 번호(trip_members)다.
+     * 알림은 합치지 않고 고칠 때마다 쌓는다 [결정, 2026-12-28].
+     */
     void edited(int tripId, int member) {
         jdbc.sql("UPDATE trips SET updated_by = ?, updated_at = now() WHERE id = ?").params(member, tripId).update();
+        int editor = jdbc.sql("SELECT user_id FROM trip_members WHERE id = ?").param(member).query(Integer.class).single();
+        jdbc.sql("SELECT user_id FROM trip_members WHERE trip_id = ? AND status = 'JOINED' AND id <> ? ORDER BY user_id")
+                .params(tripId, member).query(Integer.class).list()
+                .forEach(user -> notifications.send(user, NotificationType.TRIP_EDITED, tripId, editor));
         changed(tripId);
     }
 

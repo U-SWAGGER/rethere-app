@@ -46,17 +46,17 @@ class SharedTripController {
     private record Found(Integer id, String title, LocalDate startDate, LocalDate endDate, int days) {
     }
 
-    /** 누구나 보는 것이다. 정산, 메모, 일행의 이름, 여행 번호를 넣지 않는다. */
+    /** 누구나 보는 것이다. 정산, 공유 메모, 일행의 이름, 여행 번호를 넣지 않는다. */
     record SharedTrip(String title, LocalDate startDate, LocalDate endDate, List<SharedPlace> places) {
     }
 
     /**
      * 값의 뜻은 TripPlaces.Item과 같다. kind는 PLACE나 MEAL이다.
-     * 항목별 메모는 예약 번호나 주소일 수 있어서 넣지 않는다.
+     * memo는 촬영지에 적은 것만 준다 [결정, 2026-12-28]. 링크를 만들 때와 메모를 적을 때 화면에서 알린다.
      */
     record SharedPlace(Integer day, LocalDate date, String time, String kind, Integer placeId, String name,
             Place.VisitState visitState, String access, BigDecimal latitude, BigDecimal longitude,
-            TripPlaces.ClosedDays closedDays) {
+            TripPlaces.ClosedDays closedDays, String memo) {
     }
 
     /** 이미 만들었으면 같은 키를 준다. 보낸 링크가 계속 열려야 한다. */
@@ -79,7 +79,7 @@ class SharedTripController {
     }
 
     /**
-     * 내 여행으로 복사한다. 원본은 바뀌지 않는다. 촬영지, 순서, 며칠째인지만 가져오고 가는 날은 새로 받는다.
+     * 내 여행으로 복사한다. 원본은 바뀌지 않는다. 촬영지, 식사, 순서, 며칠째인지만 가져오고 가는 날은 새로 받는다.
      * 볼 수 없거나 없어진 곳은 뺀다. 쉬는 날과 겹치는 곳은 새 여행의 warnings로 알린다.
      * 읽는 사이에 원본이 바뀌어도 한 시점의 것만 담는다.
      */
@@ -90,7 +90,7 @@ class SharedTripController {
         Found trip = find(key);
         TripController.countDays(request.startDate(), null);
         List<Integer> items = places.of(trip.id()).stream()
-                .filter(TripPlaces.Item::isCopyable)
+                .filter(i -> i.isCopyable() || i.kind().equals("MEAL"))
                 .map(TripPlaces.Item::id).toList();
         return new Copied(creator.copy(trip.title(), request.startDate(), trip.days(), trip.id(), items));
     }
@@ -110,6 +110,6 @@ class SharedTripController {
 
     private static SharedPlace shared(TripPlaces.Item i) {
         return new SharedPlace(i.day(), i.date(), i.time(), i.kind(), i.placeId(), i.name(), i.visitState(), i.access(),
-                i.latitude(), i.longitude(), i.closedDays());
+                i.latitude(), i.longitude(), i.closedDays(), i.kind().equals("PLACE") ? i.memo() : null);
     }
 }

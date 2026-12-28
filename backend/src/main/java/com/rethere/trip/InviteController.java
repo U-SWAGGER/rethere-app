@@ -189,7 +189,8 @@ class InviteController {
         int joined = jdbc.sql("""
                 INSERT INTO trip_members (trip_id, user_id, status, joined_at, record_key)
                 VALUES (?, ?, 'JOINED', now(), gen_random_uuid())
-                ON CONFLICT (trip_id, user_id) DO UPDATE SET status = 'JOINED', joined_at = now(), in_settlement = true
+                ON CONFLICT (trip_id, user_id) DO UPDATE SET status = 'JOINED', joined_at = now(), left_at = NULL,
+                    in_settlement = true
                 WHERE trip_members.status <> 'JOINED'
                 """).params(tripId, me).update();
         if (joined > 0) {

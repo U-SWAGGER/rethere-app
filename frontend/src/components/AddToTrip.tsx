@@ -145,7 +145,7 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
           </button>
         </div>
         <label className="lab" htmlFor="at-memo">
-          메모 <span className="cap">선택</span>
+          메모 <span className="cap">선택. 보기 링크를 받은 사람에게도 보여요</span>
         </label>
         <input
           id="at-memo"

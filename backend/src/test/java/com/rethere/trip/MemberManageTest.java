@@ -118,6 +118,18 @@ class MemberManageTest {
     }
 
     @Test
+    void 나간_때를_적고_초대만_받은_사람은_적지_않는다() throws Exception {
+        int invited = join(user("지어낸 손님"), "MEMBER", "INVITED");
+        mvc.perform(delete("/api/trips/" + trip + "/members/" + friendRow).with(TestUsers.login(friend)).with(csrf()))
+                .andExpect(status().isNoContent());
+        mvc.perform(delete("/api/trips/" + trip + "/members/" + invited).with(TestUsers.login(owner)).with(csrf()))
+                .andExpect(status().isNoContent());
+        assertThat(jdbc.queryForObject("SELECT left_at IS NOT NULL FROM trip_members WHERE id = ?", Boolean.class, friendRow))
+                .isTrue();
+        assertThat(jdbc.queryForObject("SELECT left_at IS NULL FROM trip_members WHERE id = ?", Boolean.class, invited)).isTrue();
+    }
+
+    @Test
     void 지출이_없을_때_나가면_정산에서도_빠진다() throws Exception {
         remove(friend, friendRow).andExpect(status().isNoContent());
         assertRow(friendRow, "LEFT", false);

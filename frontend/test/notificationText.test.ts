@@ -9,6 +9,8 @@ test('알림: 종류마다 알맞은 화면으로 간다', () => {
   assert.equal(to('FRIEND_REQUEST'), '/friends');
   assert.equal(to('TRIP_INVITE'), '/trips/7/invite');
   assert.equal(to('TRIP_JOINED'), '/trips/7');
+  assert.equal(to('TRIP_EDITED'), '/trips/7');
+  assert.equal(to('TRIP_HANDED_OVER'), '/trips/7');
   assert.equal(to('REVIEW_REQUEST'), '/trips/7');
   assert.equal(to('ANNIVERSARY'), '/works/7');
 });

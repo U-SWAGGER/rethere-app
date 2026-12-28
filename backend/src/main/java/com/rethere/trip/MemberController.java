@@ -105,7 +105,8 @@ class MemberController {
             return;
         }
         jdbc.sql("""
-                UPDATE trip_members SET status = 'LEFT', in_settlement = in_settlement AND status <> 'INVITED'
+                UPDATE trip_members SET status = 'LEFT',
+                    left_at = CASE WHEN status = 'JOINED' THEN now() ELSE left_at END, in_settlement = in_settlement AND status <> 'INVITED'
                     AND EXISTS (SELECT 1 FROM expenses WHERE trip_id = ?)
                 WHERE id = ?
                 """).params(tripId, id).update();
