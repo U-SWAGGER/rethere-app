@@ -610,6 +610,10 @@ body { margin: 0; background: #efe9df; }
 .mst .chip span { opacity:.8; }
 .mwork { margin-top:8px; gap:5px; border-color:var(--ink); color:var(--ink); }
 .mvt { display:none; }
+/* 내 주변 1km. 모바일에서만 켠다. 켠 채로 화면이 넓어지면 끌 수 있게 남긴다 */
+.mnear { margin-top:8px; }
+.mnear[aria-pressed='false'] { display:none; }
+.rs .mnear-t { margin-top:6px; font-size:13.500px; line-height:20px; }
 .mrows { position:relative; flex:1; min-height:0; overflow-y:auto; }
 .mrow { width:100%; padding:12px 18px; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); text-align:left; text-decoration:none; display:block; }
 .mrow:hover, .mrow[aria-pressed='true'] { background:var(--linen); }
@@ -621,6 +625,8 @@ body { margin: 0; background: #efe9df; }
 .mm { position:relative; min-width:0; min-height:0; }
 .rs .pin-n { width:44px; height:44px; color:#fff; font-size:14px; font-weight:700; }
 .pin-n::before { position:absolute; z-index:-1; width:34px; height:34px; }
+.pin-me { pointer-events:none; }
+.pin-me::before { background:#2468c8; }
 @container rs (max-width:960px) {
   .mapg { grid-template-columns:320px minmax(0,1fr); }
 }
@@ -629,6 +635,7 @@ body { margin: 0; background: #efe9df; }
   .mapg { height:auto; min-height:0; display:block; overflow:hidden; }
   .mapg[data-v='map'] { height:calc(100vh - 73px); height:calc(100dvh - 73px); min-height:640px; display:flex; flex-direction:column; }
   .mlist { border:0; display:block; }
+  .mnear[aria-pressed='false'] { display:inline-flex; }
   .mvt { padding:10px 18px; border-bottom:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; gap:7px; }
   .mvt .chip { justify-content:center; }
   .mrows { overflow:visible; }
