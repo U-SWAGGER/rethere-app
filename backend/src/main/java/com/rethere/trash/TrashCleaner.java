@@ -39,6 +39,9 @@ public class TrashCleaner {
         if (trips > 0) {
             log.info("지운 지 {}일이 지난 여행 {}개를 완전히 지웠다", KEEP_DAYS, trips);
         }
+        // 탈퇴와 같이 리뷰를 번호 순서로 먼저 잠근다. 순서가 다르면 서로 기다리다 한쪽이 취소된다
+        jdbc.sql("SELECT id FROM reviews WHERE deleted_at <= now() - make_interval(days => ?) ORDER BY id FOR UPDATE")
+                .param(KEEP_DAYS).query(Integer.class).list();
         // 확인 기록은 날짜와 응답만 남긴다. 탈퇴할 때와 같다
         jdbc.sql("""
                 UPDATE status_checks SET note = NULL WHERE note IS NOT NULL AND review_id IN
