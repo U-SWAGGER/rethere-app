@@ -3,7 +3,9 @@ package com.rethere.trip;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -235,7 +237,7 @@ class TripLogTest {
     }
 
     @Test
-    void 아직_안_쓴_곳은_여행이_끝난_뒤에_나에게만_알린다() throws Exception {
+    void 아직_안_쓴_곳은_날짜가_지난_뒤에_나에게만_알린다() throws Exception {
         review(me, place, null, "2026-03-10");
         int left = place("안 쓴 장소");
         add(trip, left);
@@ -244,7 +246,15 @@ class TripLogTest {
 
         mine().andExpect(jsonPath("$.mine.tripId").value(trip)).andExpect(jsonPath("$.mine.waiting[*].placeId", contains(left)));
         as(friend, get("/api/logs/" + key(trip, me)), "").andExpect(jsonPath("$.mine").value(nullValue()));
-        jdbc.update("UPDATE trips SET start_date = current_date WHERE id = ?", trip);
+
+        // 사흘 여행의 둘째 날이면 첫날 간 곳만 알린다. 날짜를 안 정한 곳은 여행이 끝나야 한다
+        String today = "(now() AT TIME ZONE 'Asia/Seoul')::date";
+        jdbc.update("UPDATE trips SET start_date = " + today + " - 1 WHERE id = ?", trip);
+        mine().andExpect(jsonPath("$.mine.waiting[*].placeId", hasItem(left)));
+        jdbc.update("UPDATE trip_places SET day = NULL WHERE place_id = ?", left);
+        mine().andExpect(jsonPath("$.mine.waiting[*].placeId", not(hasItem(left))));
+        jdbc.update("UPDATE trip_places SET day = 1 WHERE place_id = ?", left);
+        jdbc.update("UPDATE trips SET start_date = " + today + " WHERE id = ?", trip);
         mine().andExpect(jsonPath("$.mine.waiting", empty()));
     }
 

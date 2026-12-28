@@ -70,7 +70,7 @@ class TripLogController {
     record Then(Integer year, String text) {
     }
 
-    /** waiting은 끝난 여행에서 아직 리뷰를 쓰지 않은 곳이다. */
+    /** waiting은 날짜가 지났는데 아직 리뷰를 쓰지 않은 곳이다. 날짜를 안 정한 곳은 여행이 끝나면 넣는다. */
     record Mine(int tripId, List<Waiting> waiting) {
     }
 
@@ -184,11 +184,10 @@ class TripLogController {
 
     /** 없어진 곳은 다시 갈 수 없으므로 리뷰를 부탁하지 않는다. */
     private List<Waiting> waiting(Found trip, List<Row> rows) {
-        if (!trip.endDate().isBefore(LocalDate.now(KOREA))) {
-            return List.of();
-        }
+        LocalDate today = LocalDate.now(KOREA);
         Set<Integer> written = written(rows);
         List<Integer> ids = tripPlaces.of(trip.id()).stream().filter(TripPlaces.Item::isCopyable)
+                .filter(i -> (i.date() == null ? trip.endDate() : i.date()).isBefore(today))
                 .map(TripPlaces.Item::placeId).filter(id -> !written.contains(id)).distinct().toList();
         Map<Integer, Place> open = open(ids);
         return ids.stream().filter(open::containsKey).map(id -> new Waiting(id, open.get(id).getName())).toList();
