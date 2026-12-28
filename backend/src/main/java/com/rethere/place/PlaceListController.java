@@ -53,7 +53,7 @@ class PlaceListController {
     }
 
     /**
-     * 위치를 공개하지 않는 장소는 좌표가 null이고 핀이 없다. lastCheckedOn이 null이면 "확인 중"이다.
+     * 위치를 공개하지 않는 장소는 좌표가 null이고 핀이 없다. lastCheckedOn이 null이면 확인한 날이 없다.
      * works는 5편까지이고 workCount는 모두 센 수다.
      */
     record PlaceItem(Integer placeId, String name, String address, BigDecimal latitude, BigDecimal longitude,

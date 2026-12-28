@@ -186,9 +186,6 @@ function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: Adm
           </div>
           <p className="cap" style={{ marginTop: '8px' }}>
             마지막 확인일: {place.lastCheckedOn ?? '없음'}. 리뷰의 방문 날짜로만 바뀌어요.
-            {!place.lastCheckedOn &&
-              ['자유', '유료·예약'].includes(state) &&
-              ' 확인한 날이 없어서 화면에는 ‘확인 중’으로 보여요.'}
           </p>
         </div>
       </div>

@@ -233,6 +233,7 @@ export type PlaceDetail = {
 // GET /api/places/{id}/reviews?page=. 최근에 방문한 것부터 10개씩이다. answers는 고른 사람이 있는 것만 있다
 export type PlaceReviews = {
   total: number;
+  average: number | null;
   answers: Partial<Record<Answer, number>>;
   items: {
     id: number;

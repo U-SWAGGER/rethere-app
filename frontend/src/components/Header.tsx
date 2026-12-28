@@ -136,9 +136,6 @@ export default function Header() {
           <NavLink to="/search" onClick={close}>
             찾기
           </NavLink>
-          <NavLink to="/request" onClick={close}>
-            촬영지 찾기 요청
-          </NavLink>
           {me === null && (
             <button type="button" className="btn pri" style={{ width: '100%', marginTop: '18px' }} onClick={login}>
               로그인

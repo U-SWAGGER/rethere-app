@@ -34,7 +34,7 @@ class PlaceController {
             List<String> aliases, Status status, ClosedDays closedDays, List<PlaceWork> works) {
     }
 
-    /** 모르는 값은 "모름"이다. lastCheckedOn이 null이면 "확인 중"이다. */
+    /** 모르는 값은 "모름"이다. lastCheckedOn이 null이면 확인한 날이 없다. */
     record Status(String existence, String access, String business, LocalDate lastCheckedOn) {
     }
 

@@ -129,8 +129,8 @@ class AdminPlaceTest {
     @Test
     void 상태를_바꿔도_마지막_확인일과_위치_공개는_그대로다() throws Exception {
         change("{\"state\":\"자유\"}").andExpect(jsonPath("$.lastCheckedOn").isEmpty());
-        // 리뷰로 확인한 날이 없으면 화면에는 확인 중이다
-        mvc.perform(get("/api/places/" + place)).andExpect(jsonPath("$.visitState").value("WAITING"));
+        // 방문 가능은 출입으로만 정한다. 리뷰로 확인한 날이 없어도 된다
+        mvc.perform(get("/api/places/" + place)).andExpect(jsonPath("$.visitState").value("OPEN"));
 
         change("{\"state\":\"불가\"}").andExpect(jsonPath("$.locationVisibility").value("EXACT"));
         assertThat(value("places", "location_visibility")).isEqualTo("EXACT");

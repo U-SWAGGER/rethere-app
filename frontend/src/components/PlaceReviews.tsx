@@ -66,6 +66,9 @@ export default function PlaceReviews({ placeId }: { placeId: number }) {
       )}
       {data && data.total > 0 && (
         <p className="pl-votes">
+          <span>
+            평균 별점 <b>{data.average}점</b>
+          </span>
           {(Object.keys(ANSWERS) as Answer[])
             .filter((a) => data.answers[a])
             .map((a) => (

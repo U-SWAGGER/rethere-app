@@ -82,12 +82,7 @@ function Detail({ placeId }: { placeId: string }) {
             <strong data-s={STATE_TONE[place.visitState]}>
               {stateText({ visitState: place.visitState, access: status.access })}
             </strong>
-            {status.lastCheckedOn ? (
-              <span title={status.lastCheckedOn}>{checkedAgo(status.lastCheckedOn)}</span>
-            ) : (
-              // 위치를 공개하지 않는 곳은 확인일을 주지 않으므로 아무 말도 붙이지 않는다
-              locationOpen && place.visitState !== 'WAITING' && <span>마지막 확인일 확인 중</span>
-            )}
+            {status.lastCheckedOn && <span title={status.lastCheckedOn}>{checkedAgo(status.lastCheckedOn)}</span>}
             {locationOpen && <Link to="#pl-src">근거 보기 ↓</Link>}
           </p>
         </div>
@@ -123,9 +118,14 @@ function Detail({ placeId }: { placeId: string }) {
                   </h3>
                   {w.checked && <CheckMark />}
                 </div>
-                {w.scenes.map((s, i) => (
-                  <p key={i}>{s}</p>
-                ))}
+                {w.scenes.length > 0 && (
+                  <details>
+                    <summary style={{ cursor: 'pointer', width: 'fit-content', padding: '8px 0' }}>이 장면 보기</summary>
+                    {w.scenes.map((s, i) => (
+                      <p key={i}>{s}</p>
+                    ))}
+                  </details>
+                )}
                 {w.notice && <p>{w.notice}</p>}
               </article>
             ))}

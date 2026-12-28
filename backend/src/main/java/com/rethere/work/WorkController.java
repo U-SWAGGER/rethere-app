@@ -44,7 +44,7 @@ class WorkController {
     }
 
     /**
-     * checked는 확인 아이콘을 붙이는지다. scenes는 다듬은 장면 설명이다. lastCheckedOn이 null이면 "확인 중"이다.
+     * checked는 확인 아이콘을 붙이는지다. scenes는 다듬은 장면 설명이다. lastCheckedOn이 null이면 확인한 날이 없다.
      * 위치를 공개하지 않는 장소는 locationOpen이 거짓이고 이 세 가지와 좌표가 비어 있다.
      */
     record WorkPlace(Integer id, String name, String address, BigDecimal latitude, BigDecimal longitude,
