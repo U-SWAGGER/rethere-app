@@ -69,6 +69,8 @@ class Withdrawal {
         // 확인 기록은 날짜와 응답만 남긴다. 직접 적은 글은 지운다 (docs/17)
         jdbc.sql("UPDATE status_checks SET note = NULL WHERE review_id IN (SELECT id FROM reviews WHERE user_id = ?)")
                 .param(userId).update();
+        // 신고와 고치기 요청은 이유만 남긴다. 보낸 사람은 외래 키가 비운다
+        jdbc.sql("UPDATE reports SET note = NULL WHERE user_id = ? AND note IS NOT NULL").param(userId).update();
         jdbc.sql("DELETE FROM user_consents WHERE user_id = ?").param(userId).update();
         jdbc.sql("DELETE FROM user_logins WHERE user_id = ?").param(userId).update();
         jdbc.sql("DELETE FROM users WHERE id = ?").param(userId).update();

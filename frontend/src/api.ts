@@ -231,7 +231,8 @@ export type PlaceDetail = {
   }[];
 };
 
-// GET /api/places/{id}/reviews?page=. 최근에 방문한 것부터 10개씩이다. answers는 고른 사람이 있는 것만 있다
+// GET /api/places/{id}/reviews?page=. 최근에 방문한 것부터 10개씩이다. answers는 고른 사람이 있는 것만 있다.
+// mine은 내가 쓴 리뷰인지다. 로그인하지 않았으면 모두 false다
 export type PlaceReviews = {
   total: number;
   average: number | null;
@@ -246,6 +247,7 @@ export type PlaceReviews = {
     tags: Tag[];
     content: string | null;
     edited: boolean;
+    mine: boolean;
   }[];
 };
 
