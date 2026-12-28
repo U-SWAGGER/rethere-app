@@ -44,6 +44,7 @@ export default function PlaceReviews({ placeId }: { placeId: number }) {
             <article key={r.id}>
               <p>
                 <b>{r.nickname}</b> · {r.visitedOn.replaceAll('-', '.')}
+                {r.edited && ' · 수정됨'}
               </p>
               <p className="cap">
                 {[`5점 중 ${r.rating}점`, r.status && ANSWERS[r.status], ...r.works, ...r.tags.map((t) => TAGS[t])]

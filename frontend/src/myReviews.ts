@@ -1,5 +1,5 @@
 import type { Access, VisitState } from './api';
-import type { Answer } from './review';
+import type { Answer, Tag } from './review';
 
 // GET /api/me/reviews. 최근에 방문한 것부터다. place가 null이면 나중에 숨긴 곳이라 이름도 작품도 오지 않는다.
 // 위치를 공개하지 않는 곳은 좌표가 null이다
@@ -11,6 +11,8 @@ export type MyReview = {
   statusNote: string | null;
   content: string | null;
   noWork: boolean;
+  tags: Tag[];
+  edited: boolean;
   place: {
     placeId: number;
     name: string;

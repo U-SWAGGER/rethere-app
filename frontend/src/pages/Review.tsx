@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError } from '../api';
 import type { PlaceDetail } from '../api';
 import { useAuth, useMember } from '../auth';
 import PlaceStat from '../components/PlaceStat';
 import { dayOf, koreaToday } from '../dates';
+import type { MyReview } from '../myReviews';
 import { ANSWERS, checkedNote, missing, TAGS, WORKS_SHOWN, worksToShow } from '../review';
 import type { Answer, Tag } from '../review';
 import NotFound from './NotFound';
@@ -15,58 +16,84 @@ const CONTENT_MAX = 500;
 // 리뷰 쓰기. 사진은 #36에서 더한다
 export default function Review() {
   const { placeId } = useParams();
+  return <Page placeId={placeId!} />;
+}
+
+// 내 리뷰 고치기. 지웠거나 내 것이 아니거나 장소를 숨겼으면 없는 화면이다
+export function ReviewEdit() {
+  const { reviewId } = useParams();
   const me = useMember();
+  const [list, setList] = useState<MyReview[]>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (me) api<MyReview[]>('/api/me/reviews').then(setList, () => setFailed(true));
+  }, [me?.id]);
+
+  if (!me) return null;
+  if (failed) return <LoadError />;
+  if (!list) return null;
+  const review = list.find((r) => String(r.id) === reviewId);
+  return review?.place ? <Page placeId={String(review.place.placeId)} review={review} /> : <NotFound />;
+}
+
+const LoadError = () => (
+  <p role="alert" className="wrap bad" style={{ paddingTop: '48px' }}>
+    불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.
+  </p>
+);
+
+function Page({ placeId, review }: { placeId: string; review?: MyReview }) {
+  const me = useMember();
+  const name = review ? '리뷰 고치기' : '리뷰 쓰기';
   const [place, setPlace] = useState<PlaceDetail>();
   const [failure, setFailure] = useState<'missing' | 'error'>();
 
   useEffect(() => {
-    api<PlaceDetail>(`/api/places/${encodeURIComponent(placeId!)}`)
+    api<PlaceDetail>(`/api/places/${encodeURIComponent(placeId)}`)
       .then(setPlace)
       .catch((e) => setFailure(e instanceof ApiError && [400, 404].includes(e.status) ? 'missing' : 'error'));
   }, [placeId]);
 
   if (!me) return null;
   if (failure === 'missing') return <NotFound />;
-  if (failure)
-    return (
-      <p role="alert" className="wrap bad" style={{ paddingTop: '48px' }}>
-        불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.
-      </p>
-    );
+  if (failure) return <LoadError />;
   if (!place) return null;
   return (
     <>
-      <title>{`${place.name} 리뷰 쓰기 | Re:There`}</title>
+      <title>{`${place.name} ${name} | Re:There`}</title>
       <meta name="robots" content="noindex" />
       <nav className="crumb wrap" aria-label="지금 위치">
         <Link to={`/places/${place.id}`}>{place.name}</Link>
         <span aria-hidden="true">&gt;</span>
-        <span>리뷰 쓰기</span>
+        <span>{name}</span>
       </nav>
       <section className="wrap">
         {place.locationOpen ? (
-          <Form place={place} />
+          <Form place={place} review={review} />
         ) : (
-          <p className="sub">정확한 위치를 공개하지 않는 곳이라 리뷰를 받지 않아요.</p>
+          <p className="sub">정확한 위치를 공개하지 않는 곳이라 리뷰를 {review ? '고칠 수 없어요' : '받지 않아요'}.</p>
         )}
       </section>
     </>
   );
 }
 
-function Form({ place }: { place: PlaceDetail }) {
+function Form({ place, review }: { place: PlaceDetail; review?: MyReview }) {
+  const navigate = useNavigate();
   const { openLogin } = useAuth();
   const today = koreaToday();
-  const [visitedOn, setVisitedOn] = useState('');
+  const [visitedOn, setVisitedOn] = useState(review?.visitedOn ?? '');
   // 작품이 하나뿐이면 골라 둔다
-  const [workIds, setWorkIds] = useState(place.works.length === 1 ? [place.works[0].id] : []);
-  const [noWork, setNoWork] = useState(false);
+  const [workIds, setWorkIds] = useState(
+    review ? review.works.map((w) => w.id) : place.works.length === 1 ? [place.works[0].id] : [],
+  );
+  const [noWork, setNoWork] = useState(review?.noWork ?? false);
   const [q, setQ] = useState('');
-  const [rating, setRating] = useState(0);
-  const [status, setStatus] = useState<Answer | ''>('');
-  const [statusNote, setStatusNote] = useState('');
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [content, setContent] = useState('');
+  const [rating, setRating] = useState(review?.rating ?? 0);
+  const [status, setStatus] = useState<Answer | ''>(review?.status ?? '');
+  const [statusNote, setStatusNote] = useState(review?.statusNote ?? '');
+  const [tags, setTags] = useState<Tag[]>(review?.tags ?? []);
+  const [content, setContent] = useState(review?.content ?? '');
   const [tried, setTried] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -83,8 +110,7 @@ function Form({ place }: { place: PlaceDetail }) {
     if (left.length) return;
     setSaving(true);
     try {
-      await api('/api/reviews', 'POST', {
-        placeId: place.id,
+      const body = {
         visitedOn,
         workIds,
         noWork,
@@ -94,14 +120,20 @@ function Form({ place }: { place: PlaceDetail }) {
         tags,
         // 서버는 줄바꿈이 아닌 제어 문자를 받지 않는다. 붙여 넣은 글에는 탭이 흔하다
         content: content.replace(/\t/g, ' '),
-      });
-      setDone(true);
+      };
+      if (review) {
+        await api(`/api/reviews/${review.id}`, 'PATCH', body);
+        navigate('/records', { replace: true });
+      } else {
+        await api('/api/reviews', 'POST', { placeId: place.id, ...body });
+        setDone(true);
+      }
     } catch (e) {
       const code = e instanceof ApiError ? e.status : 0;
       if (code === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');
       else if (code === 400) setError('쓸 수 없는 글자나 날짜가 있어요. 다시 확인해 주세요.');
-      else if (code === 404 || code === 409) setError('지금은 리뷰를 남길 수 없는 장소예요.');
-      else setError('남기지 못했어요. 잠시 뒤에 다시 눌러 주세요.');
+      else if (code === 404 || code === 409) setError(review ? '지금은 고칠 수 없는 리뷰예요.' : '지금은 리뷰를 남길 수 없는 장소예요.');
+      else setError(`${review ? '고치지' : '남기지'} 못했어요. 잠시 뒤에 다시 눌러 주세요.`);
     } finally {
       setSaving(false);
     }
@@ -260,7 +292,9 @@ function Form({ place }: { place: PlaceDetail }) {
             </div>
           )}
           <p className="sub" aria-live="polite" style={{ marginTop: '10px', fontSize: '15px' }}>
-            {status && checkedNote(status, visitedOn, place.status.lastCheckedOn, today)}
+            {status === 'SAME' && review
+              ? '고친 날짜로 마지막 확인일을 다시 정해요.'
+              : status && checkedNote(status, visitedOn, place.status.lastCheckedOn, today)}
           </p>
         </fieldset>
         <fieldset>
@@ -298,9 +332,9 @@ function Form({ place }: { place: PlaceDetail }) {
           )}
           <div style={{ display: 'flex', gap: '8px' }}>
             <button className="btn pri" type="submit" style={{ flex: '1' }} aria-disabled={saving}>
-              기록 남기기
+              {review ? '고친 내용 저장' : '기록 남기기'}
             </button>
-            <Link className="btn sec2" to={`/places/${place.id}`}>
+            <Link className="btn sec2" to={review ? '/records' : `/places/${place.id}`}>
               그만두기
             </Link>
           </div>

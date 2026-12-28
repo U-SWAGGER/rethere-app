@@ -15,6 +15,9 @@ import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -22,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * 방문 리뷰 쓰기 (docs/03).
+ * 방문 리뷰 쓰기, 고치기, 지우기 (docs/03).
  *
  * <p>요청을 Map으로 받는다. record로 받으면 별점 4.5가 4로 바뀌어 저장된다.
  */
@@ -54,6 +57,10 @@ class ReviewController {
     record Created(int id) {
     }
 
+    private record Input(LocalDate visitedOn, int rating, String status, String note, Set<String> tags, String content,
+            Set<Integer> workIds, boolean noWork) {
+    }
+
     /**
      * 꼭 보내는 것은 placeId, visitedOn("2027-01-14"), rating(1~5), status(ANSWERS 가운데 하나)와 작품이다.
      * 작품은 workIds나 noWork(true) 가운데 하나만 보낸다. status가 OTHER면 statusNote도 꼭 보낸다.
@@ -65,6 +72,101 @@ class ReviewController {
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     public Created create(@RequestBody Map<String, Object> body) {
+        Input in = input(body);
+        int placeId = number(body.get("placeId"), "장소를 고른다");
+        requireWorks(placeId, in.workIds());
+        Integer tripId = body.get("tripId") == null ? null : number(body.get("tripId"), "여행은 여행 번호다");
+        if (tripId != null) {
+            trips.requireMember(tripId);
+        }
+
+        int id = jdbc.sql("""
+                INSERT INTO reviews (user_id, place_id, trip_id, visited_on, rating, content, no_work)
+                VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id
+                """).params(currentUser.get().getId(), placeId, tripId, in.visitedOn(), in.rating(), in.content(), in.noWork())
+                .query(Integer.class).single();
+        addWorksAndTags(id, in);
+        // "그대로예요"만 바로 반영한다. 나머지는 관리자가 확인한다 (#55)
+        boolean applied = in.status().equals("SAME");
+        jdbc.sql("""
+                INSERT INTO status_checks (place_id, checked_on, answer, note, source, review_id, applied)
+                VALUES (?, ?, ?, ?, 'REVIEW', ?, ?)
+                """).params(placeId, in.visitedOn(), in.status(), in.note(), id, applied).update();
+        if (applied) {
+            lastChecked.refresh(placeId);
+        }
+        return new Created(id);
+    }
+
+    /**
+     * 쓸 때와 같은 값을 모두 보낸다. 빼면 비운다. 장소와 여행은 바꾸지 않으므로 보내도 보지 않는다.
+     * 확인 기록도 고친 값으로 바뀐다. 내 리뷰가 아니거나 지웠으면 404이고, 나머지 오류는 쓸 때와 같다.
+     */
+    @PatchMapping("/api/reviews/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void update(@PathVariable int id, @RequestBody Map<String, Object> body) {
+        int placeId = jdbc.sql("""
+                SELECT place_id FROM reviews WHERE id = ? AND user_id = ? AND deleted_at IS NULL FOR UPDATE
+                """).params(id, currentUser.get().getId()).query(Integer.class).optional()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        Input in = input(body);
+        Set<Integer> selectable = requireWorks(placeId, in.workIds());
+
+        jdbc.sql("""
+                UPDATE reviews SET visited_on = ?, rating = ?, content = ?, no_work = ?, updated_at = now() WHERE id = ?
+                """).params(in.visitedOn(), in.rating(), in.content(), in.noWork(), id).update();
+        // 고른 뒤에 숨긴 작품은 화면에 없어서 다시 고를 수 없다. 모르게 지우지 않는다
+        jdbc.sql("DELETE FROM review_works WHERE review_id = :id AND (:none OR work_id = ANY (:selectable))")
+                .param("id", id).param("none", in.noWork()).param("selectable", selectable.toArray(Integer[]::new)).update();
+        jdbc.sql("DELETE FROM review_tags WHERE review_id = ?").param(id).update();
+        addWorksAndTags(id, in);
+        // 글만 고쳤으면 관리자가 확인한 결과(applied)를 그대로 둔다
+        jdbc.sql("""
+                UPDATE status_checks SET checked_on = :date, answer = :answer, note = :note, applied = CASE
+                  WHEN checked_on = :date AND answer = :answer AND note IS NOT DISTINCT FROM :note::varchar THEN applied
+                  ELSE :answer = 'SAME' END
+                WHERE review_id = :id
+                """).param("date", in.visitedOn()).param("answer", in.status()).param("note", in.note()).param("id", id)
+                .update();
+        lastChecked.refresh(placeId);
+    }
+
+    /** 바로 안 보이고 30일 뒤에 완전히 지운다 (TrashCleaner). 확인 기록과 마지막 확인일은 남는다 (docs/04 규칙 2). */
+    @DeleteMapping("/api/reviews/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@PathVariable int id) {
+        if (jdbc.sql("UPDATE reviews SET deleted_at = now() WHERE id = ? AND user_id = ? AND deleted_at IS NULL")
+                .params(id, currentUser.get().getId()).update() == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    private void addWorksAndTags(int id, Input in) {
+        for (int workId : in.workIds()) {
+            jdbc.sql("INSERT INTO review_works (review_id, work_id) VALUES (?, ?)").params(id, workId).update();
+        }
+        for (String tag : in.tags()) {
+            jdbc.sql("INSERT INTO review_tags (review_id, tag) VALUES (?, ?)").params(id, tag).update();
+        }
+    }
+
+    /** 리뷰를 받는 장소인지, 고른 작품을 거기서 찍었는지 본다. 이 장소에서 고를 수 있는 작품을 준다. */
+    private Set<Integer> requireWorks(int placeId, Set<Integer> workIds) {
+        Place place = places.findVisible(placeId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        // 글로 위치가 드러날 수 있다 (docs/11)
+        if (!place.isLocationOpen()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "리뷰를 받지 않는 장소다");
+        }
+        Set<Integer> selectable = places.findAppearances(placeId).stream().map(a -> a.getWork().getId())
+                .collect(Collectors.toSet());
+        if (!selectable.containsAll(workIds)) {
+            throw bad("이 장소에서 찍은 작품만 고를 수 있다");
+        }
+        return selectable;
+    }
+
+    private static Input input(Map<String, Object> body) {
         LocalDate visitedOn = visitedOn(body.get("visitedOn"));
         if (!(body.get("rating") instanceof Integer rating) || rating < 1 || rating > 5) {
             throw bad("만족도는 1부터 5까지의 정수다");
@@ -86,43 +188,7 @@ class ReviewController {
         if (noWork != workIds.isEmpty()) {
             throw bad("보고 온 작품을 고르거나, 작품은 안 봤다고 고른다");
         }
-
-        int placeId = number(body.get("placeId"), "장소를 고른다");
-        Place place = places.findVisible(placeId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        // 글로 위치가 드러날 수 있다 (docs/11)
-        if (!place.isLocationOpen()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "리뷰를 받지 않는 장소다");
-        }
-        if (!places.findAppearances(placeId).stream().map(a -> a.getWork().getId()).collect(Collectors.toSet())
-                .containsAll(workIds)) {
-            throw bad("이 장소에서 찍은 작품만 고를 수 있다");
-        }
-        Integer tripId = body.get("tripId") == null ? null : number(body.get("tripId"), "여행은 여행 번호다");
-        if (tripId != null) {
-            trips.requireMember(tripId);
-        }
-
-        int id = jdbc.sql("""
-                INSERT INTO reviews (user_id, place_id, trip_id, visited_on, rating, content, no_work)
-                VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id
-                """).params(currentUser.get().getId(), placeId, tripId, visitedOn, rating, content, noWork)
-                .query(Integer.class).single();
-        for (int workId : workIds) {
-            jdbc.sql("INSERT INTO review_works (review_id, work_id) VALUES (?, ?)").params(id, workId).update();
-        }
-        for (String tag : tags) {
-            jdbc.sql("INSERT INTO review_tags (review_id, tag) VALUES (?, ?)").params(id, tag).update();
-        }
-        // "그대로예요"만 바로 반영한다. 나머지는 관리자가 확인한다 (#55)
-        boolean applied = status.equals("SAME");
-        jdbc.sql("""
-                INSERT INTO status_checks (place_id, checked_on, answer, note, source, review_id, applied)
-                VALUES (?, ?, ?, ?, 'REVIEW', ?, ?)
-                """).params(placeId, visitedOn, status, note, id, applied).update();
-        if (applied) {
-            lastChecked.refresh(placeId);
-        }
-        return new Created(id);
+        return new Input(visitedOn, rating, status, note, tags, content, workIds, noWork);
     }
 
     /** 오늘은 한국 날짜다. 서버의 시간대가 달라도 아침에 쓴 리뷰를 막지 않는다. */
