@@ -3,14 +3,16 @@ import { api } from '../api';
 import type { PlaceReviews as Reviews } from '../api';
 import { ANSWERS, TAGS } from '../review';
 import type { Answer } from '../review';
+import { useReport } from './ReportDialog';
 import WriteReview from './WriteReview';
 
-// 장소 상세의 "다녀온 사람들". 위치를 공개하지 않는 곳에서는 부르지 않는다. 사진은 #36, 신고는 #57에서 더한다
+// 장소 상세의 "다녀온 사람들". 위치를 공개하지 않는 곳에서는 부르지 않는다. 사진은 #36에서 더한다
 export default function PlaceReviews({ placeId }: { placeId: number }) {
   const [data, setData] = useState<Reviews>();
   const [page, setPage] = useState(1);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [report, reportDialog] = useReport();
 
   const load = async (next: number) => {
     if (busy) return;
@@ -42,10 +44,17 @@ export default function PlaceReviews({ placeId }: { placeId: number }) {
         <div className="pl-rv">
           {data.items.map((r) => (
             <article key={r.id}>
-              <p>
-                <b>{r.nickname}</b> · {r.visitedOn.replaceAll('-', '.')}
-                {r.edited && ' · 수정됨'}
-              </p>
+              <div className="pl-rh">
+                <p>
+                  <b>{r.nickname}</b> · {r.visitedOn.replaceAll('-', '.')}
+                  {r.edited && ' · 수정됨'}
+                </p>
+                {!r.mine && (
+                  <button type="button" aria-label={`${r.nickname} 님 리뷰 신고`} onClick={() => report({ reviewId: r.id })}>
+                    신고
+                  </button>
+                )}
+              </div>
               <p className="cap">
                 {[`5점 중 ${r.rating}점`, r.status && ANSWERS[r.status], ...r.works, ...r.tags.map((t) => TAGS[t])]
                   .filter(Boolean)
@@ -88,6 +97,7 @@ export default function PlaceReviews({ placeId }: { placeId: number }) {
           {failed ? '다시 불러오기' : '리뷰 더 보기'}
         </button>
       )}
+      {reportDialog}
     </section>
   );
 }
