@@ -108,7 +108,7 @@ function Accept({ path, ended: endedText }: { path: string; ended: string }) {
               수락하면 일정을 함께 수정하고 정산과 메모를 같이 쓸 수 있어요.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
-              <button type="button" className="btn pri" style={{ minWidth: '160px' }} disabled={busy} onClick={accept}>
+              <button type="button" className="btn pri" style={{ minWidth: '160px' }} disabled={busy || me === undefined} onClick={accept}>
                 수락하기
               </button>
               <Link to="/" className="btn sec2">
