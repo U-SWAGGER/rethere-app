@@ -3,6 +3,7 @@ import Layout from './components/Layout';
 import Admin from './pages/Admin';
 import AdminChecks from './pages/AdminChecks';
 import AdminPlaces from './pages/AdminPlaces';
+import AdminReports from './pages/AdminReports';
 import Been from './pages/Been';
 import Friends from './pages/Friends';
 import Help from './pages/Help';
@@ -73,6 +74,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/admin/checks" replace /> },
           { path: 'checks', element: <AdminChecks /> },
+          { path: 'reports', element: <AdminReports key="reviews" kind="reviews" /> },
+          { path: 'fixes', element: <AdminReports key="fixes" kind="fixes" /> },
           { path: 'places', element: <AdminPlaces /> },
         ],
       },

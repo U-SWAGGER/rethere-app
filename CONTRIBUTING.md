@@ -47,7 +47,7 @@ rebase와 강제 푸시는 하지 않아도 된다. PR을 합칠 때 커밋이 �
 
 ```bash
 cd backend && ./gradlew build        # Docker가 켜져 있어야 한다
-cd frontend && npm run build
+cd frontend && npm test && npm run build
 ```
 
 - 이슈가 끝나면 PR에 `Closes #34`, 일부만 했으면 `Refs #34`를 적는다.

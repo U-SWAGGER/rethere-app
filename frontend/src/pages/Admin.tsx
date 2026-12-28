@@ -4,6 +4,8 @@ import NotFound from './NotFound';
 
 const TABS = [
   { to: '/admin/checks', text: '달라진 곳' },
+  { to: '/admin/reports', text: '리뷰 신고' },
+  { to: '/admin/fixes', text: '고치기 요청' },
   { to: '/admin/places', text: '장소 자료' },
 ];
 
