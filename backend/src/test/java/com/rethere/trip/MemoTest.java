@@ -1,6 +1,7 @@
 package com.rethere.trip;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -28,6 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,6 +59,9 @@ class MemoTest {
 
     @Autowired
     PlatformTransactionManager transactions;
+
+    @Autowired
+    TripLock lock;
 
     int owner;
     int friend;
@@ -272,6 +277,16 @@ class MemoTest {
                 assertThat(count()).isOne();
                 assertThat(row(id)).isEqualTo(before);
             }
+        } finally {
+            clean();
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 트랜잭션_없이_여행을_잠글_수_없다() {
+        try {
+            assertThatThrownBy(() -> lock.requireMember(trip)).isInstanceOf(IllegalTransactionStateException.class);
         } finally {
             clean();
         }
