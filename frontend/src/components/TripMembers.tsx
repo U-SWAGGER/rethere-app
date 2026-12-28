@@ -6,6 +6,7 @@ import type { TripMember } from '../api';
 import { useAuth } from '../auth';
 import ConfirmDialog from './ConfirmDialog';
 import LinkMemberDialog from './LinkMemberDialog';
+import LinkMyselfDialog from './LinkMyselfDialog';
 
 const MAX = 12;
 
@@ -32,7 +33,8 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
   const [members, setMembers] = useState<TripMember[]>();
   const [name, setName] = useState('');
   const [asking, setAsking] = useState<TripMember>();
-  const [linking, setLinking] = useState<TripMember>();
+  const [linking, setLinking] = useState<{ name: TripMember; asked?: number }>();
+  const [myself, setMyself] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
   const busy = useRef(false);
   const title = useRef<HTMLHeadingElement>(null);
@@ -122,6 +124,21 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
       title.current?.focus();
     }, '');
 
+  // 본인이 자기라고 한 이름. 그 이름으로 낸 지출이 있어서 만든 사람의 확인을 기다린다
+  const me = members?.find((m) => m.me);
+  const names = members?.filter((m) => m.status === 'NAME_ONLY') ?? [];
+  const requests = (members ?? []).flatMap((from) => {
+    const name = names.find((m) => m.id === from.linkToId);
+    return name && (owner || from.me) ? [{ from, name }] : [];
+  });
+  const cancel = (from: TripMember) =>
+    save(async () => {
+      await api(`${url}/${from.id}/link-request`, 'DELETE');
+      await load().catch(() => setMembers((old) => old?.map((x) => (x.id === from.id ? { ...x, linkToId: undefined } : x))));
+      setMessage({ text: from.me ? '연동을 취소했어요.' : `${from.name} 님의 연동을 거절했어요.` });
+      title.current?.focus();
+    }, '');
+
   const ask = (m: TripMember) =>
     m.me
       ? {
@@ -175,6 +192,25 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
       )}
       {members && (
         <>
+          {requests.map(({ from, name }) => (
+            <div key={from.id} className="box" style={{ marginTop: '14px', padding: '14px 16px', overflowWrap: 'anywhere' }}>
+              <p>
+                {from.me
+                  ? `‘${name.name}’ 이름으로 낸 지출이 있어서, 여행을 만든 사람의 확인을 기다리고 있어요.`
+                  : `${from.name} 님이 ‘${name.name}’ 이름이 본인이라고 해요.`}
+              </p>
+              <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                <button type="button" className="btn sec2" onClick={() => cancel(from)}>
+                  {from.me ? '연동 취소' : '아니에요'}
+                </button>
+                {!from.me && (
+                  <button type="button" className="btn pri" onClick={() => setLinking({ name, asked: from.id })}>
+                    확인하기
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
           <ul className="xl">
             {members.map((m) => (
               <li key={m.id} className="xr">
@@ -199,7 +235,7 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
                     className="txt"
                     style={{ fontSize: '15px' }}
                     aria-label={`${m.name}, 가입한 사람과 잇기`}
-                    onClick={() => setLinking(m)}
+                    onClick={() => setLinking({ name: m })}
                   >
                     가입한 사람과 잇기
                   </button>
@@ -229,10 +265,13 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
               </li>
             ))}
           </ul>
-          {!owner && members.some((m) => m.status === 'NAME_ONLY') && (
-            <p className="cap" style={{ marginTop: '10px' }}>
-              이름만 적은 사람이 가입해서 들어오면, 여행을 만든 사람이 두 이름을 이어 줄 수 있어요.
-            </p>
+          {!owner && names.length > 0 && !requests.length && (
+            <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+              <p className="cap">이름만 적은 사람 가운데 내가 있나요?</p>
+              <button type="button" className="txt" style={{ flex: 'none', fontSize: '15px' }} onClick={() => setMyself(true)}>
+                내 이름 연동하기
+              </button>
+            </div>
           )}
           <form style={{ marginTop: '16px' }} onSubmit={add}>
             <label className="lab" htmlFor="member-name">
@@ -262,11 +301,21 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
       {linking && (
         <LinkMemberDialog
           tripId={tripId}
-          target={linking}
+          target={linking.name}
+          asked={linking.asked}
           joined={joined}
           load={load}
-          onLink={(to) => link(linking, to)}
+          onLink={(to) => link(linking.name, to)}
           onClose={() => setLinking(undefined)}
+        />
+      )}
+      {myself && me && (
+        <LinkMyselfDialog
+          tripId={tripId}
+          me={me}
+          names={names}
+          onDone={() => load().catch(() => fail('일행을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.'))}
+          onClose={() => setMyself(false)}
         />
       )}
     </section>

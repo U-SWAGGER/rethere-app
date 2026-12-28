@@ -159,6 +159,8 @@ export type TripMember = {
   inSettlement: boolean;
   owner: boolean;
   me: boolean;
+  // 이 사람이 자기라고 한, 이름만 적은 사람의 번호. 만든 사람의 확인을 기다릴 때만 있다
+  linkToId?: number;
 };
 
 // GET /api/trips/{id}/expenses의 items. 나중에 적은 것이 앞이다. payerId는 일행의 번호다

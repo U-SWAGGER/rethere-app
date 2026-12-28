@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router';
 import EditedBy from '../components/EditedBy';
 import InviteDialog from '../components/InviteDialog';
 import ItineraryImageDialog from '../components/ItineraryImageDialog';
+import JustJoined from '../components/JustJoined';
 import LoadTrip from '../components/LoadTrip';
 import ShareTrip from '../components/ShareTrip';
 import TripCosts from '../components/TripCosts';
@@ -24,7 +25,7 @@ export default function Trip() {
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => t.id === params.get('tab'))?.id ?? 'plan';
   const [dialog, setDialog] = useState<'share' | 'image' | 'invite'>();
-  // 친구를 부르면 뒤에 있는 일행 목록을 새로 불러온다
+  // 친구를 부르거나 내 이름을 연동하면 뒤에 있는 일행 목록을 새로 불러온다
   const [invited, setInvited] = useState(0);
 
   return (
@@ -92,6 +93,7 @@ export default function Trip() {
                 onClose={() => setDialog(undefined)}
               />
             )}
+            <JustJoined key={`joined-${trip.id}`} tripId={trip.id} onDone={() => setInvited((n) => n + 1)} />
             <div className="tabs">
               {TABS.map((t) => (
                 <button

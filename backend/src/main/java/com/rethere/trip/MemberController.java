@@ -1,8 +1,10 @@
 package com.rethere.trip;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,8 +46,14 @@ class MemberController {
      * @param inSettlement 지금 정산에 들어가는지. 참인 사람만 지출의 낸 사람이 될 수 있다. 초대만 받은 사람은 늘 거짓이다
      * @param owner 여행을 만든 사람인지
      * @param me 요청한 사람인지
+     * @param linkToId 이 사람이 자기라고 한, 이름만 적은 사람의 일행 번호. 만든 사람의 확인을 기다릴 때만 보낸다
      */
-    record Member(Integer id, String name, String status, boolean inSettlement, boolean owner, boolean me) {
+    record Member(Integer id, String name, String status, boolean inSettlement, boolean owner, boolean me,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Integer linkToId) {
+    }
+
+    /** 바로 잇지 않고 만든 사람의 확인을 기다린다는 답이다. */
+    record LinkAsked(boolean asked) {
     }
 
     private record Target(String status, boolean owner) {
@@ -57,7 +65,8 @@ class MemberController {
         int me = access.requireMember(tripId);
         return jdbc.sql("""
                 SELECT p.id, %s AS name, p.status, p.status <> 'INVITED' AND p.in_settlement AS in_settlement,
-                       p.role = 'OWNER' AS owner, p.id = ? AS me
+                       p.role = 'OWNER' AS owner, p.id = ? AS me,
+                       CASE WHEN p.status = 'JOINED' AND p.role = 'MEMBER' THEN p.link_to_id END AS link_to_id
                 FROM trip_members p LEFT JOIN users u ON u.id = p.user_id
                 WHERE p.trip_id = ? ORDER BY p.id
                 """.formatted(NAME)).params(me, tripId).query(Member.class).list();
@@ -79,7 +88,7 @@ class MemberController {
         }
         int id = jdbc.sql("INSERT INTO trip_members (trip_id, name, status) VALUES (?, ?, 'NAME_ONLY') RETURNING id")
                 .params(tripId, name).query(Integer.class).single();
-        return new Member(id, name, "NAME_ONLY", true, false, false);
+        return new Member(id, name, "NAME_ONLY", true, false, false, null);
     }
 
     /**
@@ -105,7 +114,7 @@ class MemberController {
             return;
         }
         jdbc.sql("""
-                UPDATE trip_members SET status = 'LEFT',
+                UPDATE trip_members SET status = 'LEFT', link_to_id = NULL,
                     left_at = CASE WHEN status = 'JOINED' THEN now() ELSE left_at END, in_settlement = in_settlement AND status <> 'INVITED'
                     AND EXISTS (SELECT 1 FROM expenses WHERE trip_id = ?)
                 WHERE id = ?
@@ -129,25 +138,29 @@ class MemberController {
         if (!List.of("LEFT", "NAME_ONLY").contains(target.status())) {
             throw bad("나간 사람과 이름만 적은 사람만 정산에서 뺀다");
         }
-        // 일행의 줄을 잠근 다음 문장에서 본다. 한 문장으로 합치면 방금 저장된 지출을 놓친다
-        if (jdbc.sql("SELECT EXISTS (SELECT 1 FROM expenses WHERE payer_id = ?)").param(id).query(Boolean.class).single()) {
+        if (hasPaid(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "낸 지출이 있다. 낸 사람을 먼저 고쳐야 한다");
         }
         jdbc.sql("UPDATE trip_members SET in_settlement = false WHERE id = ?").param(id).update();
     }
 
     /**
-     * 이름만 적은 사람(id)과 가입한 일행(memberId)을 한 사람으로 잇는다. 만든 사람만 하고, 되돌릴 수 없다.
+     * 이름만 적은 사람(id)과 가입한 일행(memberId)을 한 사람으로 잇는다. 되돌릴 수 없다.
      * 가입한 일행의 줄을 남기고 이름만 적은 줄은 없앤다. 그래서 이미 이은 이름을 다시 이으면 404다.
+     *
+     * <p>만든 사람은 누구든 잇고, 다른 일행은 자기만 잇는다. 이으면 204다. 본인이 고른 이름으로 낸 지출이 있으면
+     * 남이 낸 돈이 옮겨 갈 수 있으므로, 잇지 않고 적어 두고 202를 준다. 만든 사람이 이 API를 부르면 이어진다.
      */
     @PostMapping("/{id}/link")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void link(@PathVariable int tripId, @PathVariable int id, @RequestBody Map<String, Object> body) {
-        lock.requireMember(tripId);
-        access.requireOwner(tripId);
+    public ResponseEntity<LinkAsked> link(@PathVariable int tripId, @PathVariable int id,
+            @RequestBody Map<String, Object> body) {
+        int me = lock.requireMember(tripId);
         if (!(body.get("memberId") instanceof Integer memberId)) {
             throw bad("memberId는 일행 번호다");
+        }
+        if (memberId != me) {
+            access.requireOwner(tripId);
         }
         if (!lockMember(tripId, id).status().equals("NAME_ONLY")) {
             throw bad("이름만 적은 사람만 잇는다");
@@ -156,10 +169,33 @@ class MemberController {
         if (!member.status().equals("JOINED") || member.owner()) {
             throw bad("만든 사람이 아닌, 참여한 일행과 잇는다");
         }
+        // 만든 사람은 바로 위에서 걸러지므로, 여기서 자기를 고른 사람은 만든 사람이 아니다
+        if (memberId == me && hasPaid(id)) {
+            jdbc.sql("UPDATE trip_members SET link_to_id = ? WHERE id = ?").params(id, me).update();
+            return ResponseEntity.accepted().body(new LinkAsked(true));
+        }
         // 이름만 적은 사람은 지출과 메모를 적을 수 없어서 낸 사람만 옮긴다
         jdbc.sql("UPDATE expenses SET payer_id = ? WHERE payer_id = ?").params(memberId, id).update();
         // 정산 인원이 줄어 DB가 정산 버전을 올린다
         jdbc.sql("DELETE FROM trip_members WHERE id = ?").param(id).update();
+        return ResponseEntity.noContent().build();
+    }
+
+    /** 확인을 기다리는 연동을 없앤다. 부탁한 본인이 취소하거나 만든 사람이 거절한다. 없으면 아무것도 바꾸지 않는다. */
+    @DeleteMapping("/{id}/link-request")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void removeLinkRequest(@PathVariable int tripId, @PathVariable int id) {
+        if (id != lock.requireMember(tripId)) {
+            access.requireOwner(tripId);
+        }
+        lockMember(tripId, id);
+        jdbc.sql("UPDATE trip_members SET link_to_id = NULL WHERE id = ?").param(id).update();
+    }
+
+    /** 일행의 줄을 잠근 다음 문장에서 본다. 한 문장으로 합치면 방금 저장된 지출을 놓친다. */
+    private boolean hasPaid(int id) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM expenses WHERE payer_id = ?)").param(id).query(Boolean.class).single();
     }
 
     private Target lockMember(int tripId, int id) {

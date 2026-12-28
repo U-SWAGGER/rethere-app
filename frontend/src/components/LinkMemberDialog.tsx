@@ -11,6 +11,8 @@ type Props = {
   target: TripMember;
   /** 이을 수 있는 일행 */
   joined: TripMember[];
+  /** 본인이라고 한 사람. 미리 골라 둔다 */
+  asked?: number;
   /** 일행을 새로 불러온다 */
   load: () => Promise<TripMember[]>;
   onLink: (to: TripMember) => void;
@@ -18,12 +20,12 @@ type Props = {
 };
 
 // 만든 사람이 이름만 적은 사람과 가입한 일행을 잇는 창. 고른 다음 무엇이 바뀌는지 보여주고 한 번 더 묻는다
-export default function LinkMemberDialog({ tripId, target, joined, load, onLink, onClose }: Props) {
+export default function LinkMemberDialog({ tripId, target, joined, asked, load, onLink, onClose }: Props) {
   const { openLogin } = useAuth();
   const ref = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const busy = useRef(false);
-  const [picked, setPicked] = useState<number>();
+  const [picked, setPicked] = useState(asked);
   const [change, setChange] = useState<{ to: TripMember; paid: number[]; total: number; count: number }>();
   const [error, setError] = useState('');
 
