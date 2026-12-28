@@ -99,7 +99,7 @@ class WorkDetailTest {
     @CsvSource(nullValues = "NULL", value = {
         "보임, 있음, 자유, 2026-05-01, OPEN",
         "보임, 있음, 유료·예약, 2026-05-01, OPEN",
-        "보임, 있음, 자유, NULL, WAITING",
+        "보임, 있음, 자유, NULL, OPEN",
         "보임, 있음, 모름, 2026-05-01, WAITING",
         "보임, 있음, 불가, 2026-05-01, BLOCKED",
         "보임, 있음, 통제, NULL, BLOCKED",

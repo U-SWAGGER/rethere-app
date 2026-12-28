@@ -92,7 +92,7 @@ class PlaceReviewTest {
     }
 
     @Test
-    void 반영한_기록이_모두_빠지면_다시_확인_중이_되고_방문_상태는_그대로다() throws Exception {
+    void 반영한_기록이_모두_빠지면_확인일이_없어지고_방문_상태는_그대로다() throws Exception {
         jdbc.update("INSERT INTO place_status (place_id, existence, access, business) VALUES (?, '있음', '자유', '모름')", place);
         write("2026-05-01", "SAME");
         jdbc.update("DELETE FROM status_checks WHERE place_id = ?", place);
@@ -131,6 +131,16 @@ class PlaceReviewTest {
 
         list().andExpect(jsonPath("$.total").value(3)).andExpect(jsonPath("$.items", hasSize(3)))
                 .andExpect(jsonPath("$.answers.SAME").value(2)).andExpect(jsonPath("$.answers.CHANGED").doesNotExist());
+    }
+
+    @Test
+    void 별점의_평균을_소수_한_자리로_주고_지운_리뷰는_뺀다() throws Exception {
+        list().andExpect(jsonPath("$.average").value(nullValue()));
+        for (int rating : new int[] {5, 4, 4}) {
+            jdbc.update("UPDATE reviews SET rating = ? WHERE id = ?", rating, write("2026-05-01", "SAME"));
+        }
+        jdbc.update("UPDATE reviews SET rating = 1, deleted_at = now() WHERE id = ?", write("2026-05-01", "SAME"));
+        list().andExpect(jsonPath("$.average").value(4.3));
     }
 
     @Test

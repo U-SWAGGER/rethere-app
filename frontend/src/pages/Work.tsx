@@ -175,12 +175,7 @@ function Scene({ place: p, saved }: { place: WorkPlace; saved: Saved }) {
         {!p.locationOpen && <p>정확한 위치를 공개하지 않는 곳이에요.</p>}
         <p className="pl-stat">
           <strong data-s={STATE_TONE[p.visitState]}>{stateText(p)}</strong>
-          {p.lastCheckedOn ? (
-            <span title={p.lastCheckedOn}>{checkedAgo(p.lastCheckedOn)}</span>
-          ) : (
-            // 위치를 공개하지 않는 곳은 확인일을 주지 않으므로 아무 말도 붙이지 않는다
-            p.locationOpen && p.visitState !== 'WAITING' && <span>마지막 확인일 확인 중</span>
-          )}
+          {p.lastCheckedOn && <span title={p.lastCheckedOn}>{checkedAgo(p.lastCheckedOn)}</span>}
           {p.address && <span>{p.address}</span>}
         </p>
       </div>

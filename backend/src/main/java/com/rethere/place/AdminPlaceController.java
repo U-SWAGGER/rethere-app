@@ -53,7 +53,7 @@ class AdminPlaceController {
 
     /**
      * @param state 자유, 유료·예약, 사유지, 통제, 불가, 모름, 없어진 촬영지 가운데 하나
-     * @param lastCheckedOn null이면 갈 수 있는 곳이어도 화면에는 "확인 중"으로 나온다
+     * @param lastCheckedOn 리뷰로 확인한 날. 없으면 null이고, 방문 가능한지와는 상관없다
      * @param locationVisibility EXACT, AREA_ONLY, HIDDEN 가운데 하나. EXACT일 때만 PATCH로 주소를 고친다
      * @param notice 안내. EXACT가 아닌데 비어 있으면 장소가 화면에 나오지 않는다
      */

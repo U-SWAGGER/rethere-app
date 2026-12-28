@@ -2,6 +2,7 @@ package com.rethere.review;
 
 import com.rethere.place.Place;
 import com.rethere.place.PlaceRepository;
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -30,13 +31,16 @@ class PlaceReviewController {
         this.places = places;
     }
 
-    /** answers는 현장 상태마다 고른 사람 수다. 아무도 고르지 않은 것은 없다. total은 리뷰 수다. */
-    record Reviews(int total, Map<String, Integer> answers, List<Review> items) {
+    /** answers는 현장 상태마다 고른 사람 수다. 아무도 고르지 않은 것은 없다. total은 리뷰 수, average는 별점의 평균이다. 리뷰가 없으면 null이다. */
+    record Reviews(int total, BigDecimal average, Map<String, Integer> answers, List<Review> items) {
     }
 
     /** status와 tags의 값은 V22에 있다. "기타"에 적은 글은 관리자만 보므로 주지 않는다. works가 비어 있을 수 있다. edited는 쓴 뒤에 고쳤는지다. */
     record Review(int id, String nickname, LocalDate visitedOn, int rating, String status, List<String> works,
             List<String> tags, String content, boolean edited) {
+    }
+
+    private record Total(int total, BigDecimal average) {
     }
 
     private record Count(String answer, int people) {
@@ -51,10 +55,10 @@ class PlaceReviewController {
         Place place = places.findVisible(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         // 리뷰를 받은 뒤에 위치를 숨긴 곳이다. 글로 위치가 드러날 수 있다 (docs/11)
         if (!place.isLocationOpen()) {
-            return new Reviews(0, Map.of(), List.of());
+            return new Reviews(0, null, Map.of(), List.of());
         }
-        int total = jdbc.sql("SELECT count(*) FROM reviews WHERE place_id = ? AND deleted_at IS NULL").param(id)
-                .query(Integer.class).single();
+        Total total = jdbc.sql("SELECT count(*) AS total, round(avg(rating), 1) AS average FROM reviews"
+                + " WHERE place_id = ? AND deleted_at IS NULL").param(id).query(Total.class).single();
         Map<String, Integer> answers = jdbc.sql("""
                 SELECT c.answer, count(DISTINCT r.user_id) AS people
                 FROM reviews r JOIN status_checks c ON c.review_id = r.id
@@ -77,7 +81,7 @@ class PlaceReviewController {
                         texts(rs, "works"), texts(rs, "tags"), rs.getString("content"),
                         rs.getObject("updated_at") != null))
                 .list();
-        return new Reviews(total, answers, items);
+        return new Reviews(total.total(), total.average(), answers, items);
     }
 
     static List<String> texts(ResultSet rs, String column) throws SQLException {

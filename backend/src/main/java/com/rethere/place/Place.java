@@ -22,7 +22,7 @@ import org.hibernate.annotations.Formula;
 public class Place {
 
     /**
-     * 지금 갈 수 있는가. OPEN은 갈 수 있고 확인한 날이 있다. BLOCKED는 불가, 통제, 사유지다. GONE은 없어진 촬영지다.
+     * 지금 갈 수 있는가. OPEN은 출입이 자유나 유료·예약이다. 리뷰와 확인한 날은 보지 않는다 [결정, 2026-12-28]. BLOCKED는 불가, 통제, 사유지다. GONE은 없어진 촬영지다.
      * 나머지는 WAITING이고 화면에 "확인 중"으로 보여준다.
      */
     public enum VisitState { OPEN, WAITING, BLOCKED, GONE }
@@ -38,7 +38,7 @@ public class Place {
     private static final String VISIT_STATE = "(CASE WHEN visibility = '없어진 촬영지' OR EXISTS ("
             + "SELECT 1 FROM place_status s WHERE s.place_id = id AND s.existence = '없어짐') THEN 'GONE'"
             + " WHEN " + ACCESS + " IN ('불가', '통제', '사유지') THEN 'BLOCKED'"
-            + " WHEN " + ACCESS + " IN ('자유', '유료·예약') AND " + LAST_CHECKED + " IS NOT NULL THEN 'OPEN'"
+            + " WHEN " + ACCESS + " IN ('자유', '유료·예약') THEN 'OPEN'"
             + " ELSE 'WAITING' END)";
 
     @Id
@@ -110,7 +110,7 @@ public class Place {
         return access == null ? "모름" : access;
     }
 
-    /** 리뷰로 마지막에 확인한 날. null이면 "확인 중"이다. */
+    /** 리뷰로 마지막에 확인한 날. 방문 가능한지와는 상관없다. 없으면 null이다. */
     public LocalDate getLastCheckedOn() {
         return locationOpen ? lastCheckedOn : null;
     }

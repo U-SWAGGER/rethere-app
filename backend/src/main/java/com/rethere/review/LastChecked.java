@@ -15,7 +15,7 @@ public class LastChecked {
         this.jdbc = jdbc;
     }
 
-    /** 반영한 확인 기록 가운데 가장 최근의 방문 날짜다. 하나도 없으면 비워서 "확인 중"이 된다 (docs/04 규칙 1). */
+    /** 반영한 확인 기록 가운데 가장 최근의 방문 날짜다. 하나도 없으면 비운다 (docs/04 규칙 1). */
     @Transactional(propagation = Propagation.MANDATORY)
     public void refresh(int placeId) {
         jdbc.sql("""

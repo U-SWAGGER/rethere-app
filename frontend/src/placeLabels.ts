@@ -2,7 +2,6 @@ import type { AdminPlace } from './api';
 
 // 운영 화면에서 서버의 값 대신 보여줄 글자
 
-/** 앞의 둘은 리뷰로 확인한 날이 있어야 "방문 가능"으로 보인다 */
 export const STATES: Record<AdminPlace['state'], string> = {
   자유: '방문 가능',
   '유료·예약': '방문 가능 (유료·예약)',

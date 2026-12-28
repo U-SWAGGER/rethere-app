@@ -35,7 +35,7 @@ class SearchController {
 
     /**
      * 위치를 공개하지 않는 장소는 허용 목록의 값만 있다. 찾기 화면에는 지도가 없어서 좌표는 주지 않는다.
-     * works는 자르지 않고 모두 준다 (docs/11). lastCheckedOn이 null이면 "확인 중"이다.
+     * works는 자르지 않고 모두 준다 (docs/11). lastCheckedOn이 null이면 확인한 날이 없다.
      */
     record SearchPlace(Integer placeId, String name, String address, VisitState visitState, String access,
             LocalDate lastCheckedOn, List<PlaceWork> works) {
