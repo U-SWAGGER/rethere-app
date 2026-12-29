@@ -18,15 +18,16 @@ import MyInfo from './pages/MyInfo';
 import NotFound from './pages/NotFound';
 import Notifications from './pages/Notifications';
 import Place from './pages/Place';
-import Preparing from './pages/Preparing';
-import Request from './pages/Request';
+import Privacy from './pages/Privacy';
 import Records from './pages/Records';
+import Request from './pages/Request';
 import Review, { ReviewEdit } from './pages/Review';
 import Rule from './pages/Rule';
 import Saved from './pages/Saved';
 import Search from './pages/Search';
 import Settlement from './pages/Settlement';
 import SharedTrip from './pages/SharedTrip';
+import Terms from './pages/Terms';
 import Trip from './pages/Trip';
 import TripLog from './pages/TripLog';
 import TripForm, { TripEdit } from './pages/TripForm';
@@ -72,6 +73,8 @@ export const router = createBrowserRouter([
       { path: '/rule', element: <Rule /> },
       { path: '/request', element: <Request /> },
       { path: '/help', element: <Help /> },
+      { path: '/terms', element: <Terms /> },
+      { path: '/privacy', element: <Privacy /> },
       {
         path: '/admin',
         element: <Admin />,
@@ -85,10 +88,6 @@ export const router = createBrowserRouter([
           { path: 'users', element: <AdminUsers /> },
         ],
       },
-
-      // 머리말과 꼬리말에 있지만 아직 만들지 않은 화면. 만들 때 하나씩 바꾼다
-      { path: '/terms', element: <Preparing title="이용약관" /> },
-      { path: '/privacy', element: <Preparing title="개인정보처리방침" /> },
 
       { path: '*', element: <NotFound /> },
     ],
