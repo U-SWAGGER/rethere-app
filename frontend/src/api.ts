@@ -37,16 +37,45 @@ export type Friends = {
   list: { id: number; nickname: string; state: 'RECEIVED' | 'SENT' | 'FRIEND' }[];
 };
 
-// GET /api/notifications. 최근 50개다. title은 여행이나 작품의 이름, actorName은 알림을 일으킨 사람이다
+// GET /api/notifications. 최근 50개다. title은 여행, 작품, 장소의 이름, actorName은 알림을 일으킨 사람이다
 export type Notification = {
   id: number;
-  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'TRIP_EDITED' | 'TRIP_HANDED_OVER' | 'ANNIVERSARY';
+  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'TRIP_EDITED' | 'TRIP_HANDED_OVER' | 'ANNIVERSARY' | 'REQUEST_DONE' | 'REQUEST_CLOSED';
   targetId: number;
   title: string | null;
   logKey: string | null; // 리뷰 요청에만 있다
   actorName: string | null;
   at: string;
   read: boolean;
+};
+
+// GET /api/requests. 찾는 중인 요청만 있다. mine은 나도 기다리는지다
+export type OpenRequest = {
+  id: number;
+  workTitle: string;
+  episode: string | null;
+  scene: string;
+  waiting: number;
+  mine: boolean;
+};
+
+// GET /api/me/requests. 올린 장소를 그 뒤에 숨겼으면 DONE이어도 placeId가 null이다
+export type MyRequest = {
+  id: number;
+  workTitle: string;
+  episode: string | null;
+  scene: string;
+  status: 'WAITING' | 'SEARCHING' | 'DONE' | 'CLOSED';
+  closeReason: 'NOT_FOUND' | 'HOME' | null;
+  placeId: number | null;
+  requestedAt: string;
+};
+
+// GET /api/admin/requests. 끝나지 않은 것만 있다
+export type AdminRequest = Omit<OpenRequest, 'mine'> & {
+  link: string | null;
+  status: 'WAITING' | 'SEARCHING';
+  createdAt: string;
 };
 
 // GET·PATCH /api/me/notification-settings. 바꿀 때는 바꿀 것만 보낸다

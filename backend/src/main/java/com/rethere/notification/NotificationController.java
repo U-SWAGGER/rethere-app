@@ -30,7 +30,7 @@ class NotificationController {
     }
 
     /**
-     * targetId가 무엇의 번호인지는 {@link NotificationType}에 있다. title은 여행이나 작품의 이름이고, 친구 요청이면 null이다.
+     * targetId가 무엇의 번호인지는 {@link NotificationType}에 있다. title은 여행, 작품, 장소의 이름이고, 친구 요청이면 null이다.
      * logKey는 리뷰 요청에만 있고, 그 여행의 내 기록 주소에 쓴다.
      */
     record Notification(Integer id, NotificationType type, Integer targetId, String title, String logKey,
@@ -41,13 +41,14 @@ class NotificationController {
     }
 
     /**
-     * 최근 것부터 준다. 눌러도 볼 수 없는 것은 뺀다: 지운 여행, 나갔거나 초대가 끝났거나 취소된 여행, 취소하거나 끊은 친구.
+     * 최근 것부터 준다. 눌러도 볼 수 없는 것은 뺀다: 지운 여행, 나갔거나 초대가 끝났거나 취소된 여행, 취소하거나 끊은 친구,
+     * 그 뒤에 숨긴 장소.
      * 그래서 볼 수 없게 된 여행의 이름도 나가지 않는다.
      */
     @GetMapping
     List<Notification> list() {
         return jdbc.sql("""
-                SELECT n.id, n.type, n.target_id, COALESCE(t.title, w.title) AS title, a.nickname AS actor_name,
+                SELECT n.id, n.type, n.target_id, COALESCE(t.title, w.title, p.name, r.work_title) AS title, a.nickname AS actor_name,
                        (SELECT m.record_key::text FROM trip_members m WHERE n.type = 'REVIEW_REQUEST'
                            AND m.trip_id = t.id AND m.user_id = n.user_id) AS log_key,
                        n.send_at AS at, n.read_at IS NOT NULL AS read
@@ -61,7 +62,10 @@ class NotificationController {
                 LEFT JOIN works w ON n.type = 'ANNIVERSARY' AND w.id = n.target_id
                 LEFT JOIN friendships f ON n.type = 'FRIEND_REQUEST' AND f.requester_id = n.actor_id
                     AND f.receiver_id = n.user_id
-                WHERE n.user_id = ? AND n.send_at <= now() AND COALESCE(t.id, w.id, f.id) IS NOT NULL
+                LEFT JOIN places p ON n.type = 'REQUEST_DONE' AND p.id = n.target_id AND p.visibility <> '숨김'
+                    AND (p.location_visibility = 'EXACT' OR COALESCE(p.notice, '') <> '')
+                LEFT JOIN place_requests r ON n.type = 'REQUEST_CLOSED' AND r.id = n.target_id
+                WHERE n.user_id = ? AND n.send_at <= now() AND COALESCE(t.id, w.id, f.id, p.id, r.id) IS NOT NULL
                 ORDER BY n.send_at DESC, n.id DESC LIMIT ?
                 """).params(currentUser.get().getId(), MAX).query(Notification.class).list();
     }
