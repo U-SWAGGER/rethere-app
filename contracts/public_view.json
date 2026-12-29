@@ -1516,7 +1516,7 @@
           "work_id": 178,
           "title": "킹덤",
           "type": "드라마",
-          "released_on": null,
+          "released_on": "2019-01-25",
           "notice": null,
           "scenes": []
         },
@@ -1688,7 +1688,7 @@
           "work_id": 23,
           "title": "그 해 우리는",
           "type": "드라마",
-          "released_on": null,
+          "released_on": "2021-12-06",
           "notice": null,
           "scenes": []
         },
@@ -2433,7 +2433,7 @@
           "work_id": 11,
           "title": "겨울연가",
           "type": "드라마",
-          "released_on": null,
+          "released_on": "2002-01-14",
           "notice": null,
           "scenes": []
         },
@@ -2442,7 +2442,7 @@
           "work_id": 23,
           "title": "그 해 우리는",
           "type": "드라마",
-          "released_on": null,
+          "released_on": "2021-12-06",
           "notice": null,
           "scenes": []
         },
@@ -2808,7 +2808,7 @@
           "work_id": 86,
           "title": "별에서 온 그대",
           "type": "드라마",
-          "released_on": null,
+          "released_on": "2013-12-18",
           "notice": null,
           "scenes": []
         },
@@ -3558,7 +3558,7 @@
           "work_id": 202,
           "title": "SKY 캐슬",
           "type": "드라마",
-          "released_on": null,
+          "released_on": "2018-11-23",
           "notice": null,
           "scenes": []
         }
@@ -4191,6 +4191,15 @@
           "released_on": "2018-07-07",
           "notice": null,
           "scenes": []
+        },
+        {
+          "id": 369,
+          "work_id": 178,
+          "title": "킹덤",
+          "type": "드라마",
+          "released_on": "2019-01-25",
+          "notice": null,
+          "scenes": []
         }
       ]
     },
@@ -4488,6 +4497,24 @@
           "released_on": "2018-07-07",
           "notice": null,
           "scenes": []
+        },
+        {
+          "id": 384,
+          "work_id": 202,
+          "title": "SKY 캐슬",
+          "type": "드라마",
+          "released_on": "2018-11-23",
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 403,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
+          "notice": null,
+          "scenes": []
         }
       ]
     },
@@ -4684,6 +4711,1809 @@
           "title": "응답하라 1994",
           "type": "드라마",
           "released_on": "2013-10-18",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "name": "스카이베이호텔 경포",
+      "address": "강원특별자치도 강릉시 해안로 476",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.804363,
+      "longitude": 128.90769,
+      "place_type": "숙박",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 348,
+          "work_id": 100,
+          "title": "사내맞선",
+          "type": "드라마",
+          "released_on": "2022-02-28",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "name": "켄싱턴호텔 설악",
+      "address": "강원특별자치도 속초시 설악산로 998",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 38.173235,
+      "longitude": 128.49847,
+      "place_type": "숙박",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 349,
+          "work_id": 100,
+          "title": "사내맞선",
+          "type": "드라마",
+          "released_on": "2022-02-28",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "name": "연남장",
+      "address": "서울특별시 서대문구 연희로5길 22",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.564338,
+      "longitude": 126.927572,
+      "place_type": "식당",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 350,
+          "work_id": 100,
+          "title": "사내맞선",
+          "type": "드라마",
+          "released_on": "2022-02-28",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "name": "추암해변",
+      "address": "강원특별자치도 동해시 촛대바위길 26",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.47755,
+      "longitude": 129.1595,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 351,
+          "work_id": 11,
+          "title": "겨울연가",
+          "type": "드라마",
+          "released_on": "2002-01-14",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "name": "남이섬",
+      "address": "강원특별자치도 춘천시 남산면 남이섬길 1",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.789935,
+      "longitude": 127.52581,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 352,
+          "work_id": 11,
+          "title": "겨울연가",
+          "type": "드라마",
+          "released_on": "2002-01-14",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "name": "외도 보타니아",
+      "address": "경상남도 거제시 일운면 외도길 17",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 34.769699,
+      "longitude": 128.70886,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 353,
+          "work_id": 11,
+          "title": "겨울연가",
+          "type": "드라마",
+          "released_on": "2002-01-14",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "name": "마로니에 공원",
+      "address": "서울특별시 종로구 대학로 104",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.580499,
+      "longitude": 127.00244,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 354,
+          "work_id": 11,
+          "title": "겨울연가",
+          "type": "드라마",
+          "released_on": "2002-01-14",
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 357,
+          "work_id": 206,
+          "title": "스물다섯 스물하나",
+          "type": "드라마",
+          "released_on": "2022-02-12",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "name": "동해 논골담길",
+      "address": "강원특별자치도 동해시 논골1길 2",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.5528045,
+      "longitude": 129.116572,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 355,
+          "work_id": 206,
+          "title": "스물다섯 스물하나",
+          "type": "드라마",
+          "released_on": "2022-02-12",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "name": "춘천대교",
+      "address": "강원특별자치도 춘천시 영서로 2553-17",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.88869,
+      "longitude": 127.7085,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 356,
+          "work_id": 206,
+          "title": "스물다섯 스물하나",
+          "type": "드라마",
+          "released_on": "2022-02-12",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "name": "한벽굴",
+      "address": "전북특별자치도 전주시 완산구 기린대로 2",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 35.8118781,
+      "longitude": 127.1608628,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 358,
+          "work_id": 206,
+          "title": "스물다섯 스물하나",
+          "type": "드라마",
+          "released_on": "2022-02-12",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "name": "쁘띠프랑스",
+      "address": "경기도 가평군 청평면 호반로 1063",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.714908,
+      "longitude": 127.490287,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 359,
+          "work_id": 86,
+          "title": "별에서 온 그대",
+          "type": "드라마",
+          "released_on": "2013-12-18",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "name": "일산호수공원",
+      "address": "경기도 고양시 일산동구 호수로 731",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.658769,
+      "longitude": 126.76252,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 360,
+          "work_id": 86,
+          "title": "별에서 온 그대",
+          "type": "드라마",
+          "released_on": "2013-12-18",
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 400,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "name": "장암저수지",
+      "address": "경기도 포천시 이동면 장암리",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 38.028088,
+      "longitude": 127.395624,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 361,
+          "work_id": 86,
+          "title": "별에서 온 그대",
+          "type": "드라마",
+          "released_on": "2013-12-18",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "name": "장사도 해상공원 까멜리아",
+      "address": "경상남도 통영시 한산면 장사도길 55",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 34.713673,
+      "longitude": 128.55885,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 362,
+          "work_id": 86,
+          "title": "별에서 온 그대",
+          "type": "드라마",
+          "released_on": "2013-12-18",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "name": "N서울타워",
+      "address": "서울특별시 용산구 남산공원길 105",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.551168,
+      "longitude": 126.98824,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 363,
+          "work_id": 86,
+          "title": "별에서 온 그대",
+          "type": "드라마",
+          "released_on": "2013-12-18",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "name": "학림",
+      "address": "서울특별시 종로구 대학로 119 2층",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.581892,
+      "longitude": 127.00167,
+      "place_type": "카페",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 364,
+          "work_id": 86,
+          "title": "별에서 온 그대",
+          "type": "드라마",
+          "released_on": "2013-12-18",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "name": "인천대학교 송도캠퍼스",
+      "address": "인천광역시 연수구 송도동 아카데미로 119",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.375106,
+      "longitude": 126.63314,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 365,
+          "work_id": 86,
+          "title": "별에서 온 그대",
+          "type": "드라마",
+          "released_on": "2013-12-18",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "name": "한국민속촌",
+      "address": "경기도 용인시 기흥구 민속촌로 90",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.260092,
+      "longitude": 127.12036,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 366,
+          "work_id": 178,
+          "title": "킹덤",
+          "type": "드라마",
+          "released_on": "2019-01-25",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "name": "용인 대장금 파크",
+      "address": "경기도 용인시 처인구 백암면 용천드라마길 25",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.1209396,
+      "longitude": 127.337296,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 367,
+          "work_id": 178,
+          "title": "킹덤",
+          "type": "드라마",
+          "released_on": "2019-01-25",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "name": "비둘기낭폭포",
+      "address": "경기도 포천시 영북면 대회산리 415-2",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 38.079827,
+      "longitude": 127.217505,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 368,
+          "work_id": 178,
+          "title": "킹덤",
+          "type": "드라마",
+          "released_on": "2019-01-25",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "name": "문경새재 도립공원",
+      "address": "경상북도 문경시 문경읍 새재로 932",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 36.761562,
+      "longitude": 128.076718,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 370,
+          "work_id": 178,
+          "title": "킹덤",
+          "type": "드라마",
+          "released_on": "2019-01-25",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "name": "창덕궁",
+      "address": "서울특별시 종로구 율곡로 99",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.582757,
+      "longitude": 126.991295,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 371,
+          "work_id": 178,
+          "title": "킹덤",
+          "type": "드라마",
+          "released_on": "2019-01-25",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "name": "창경궁",
+      "address": "서울특별시 종로구 창경궁로 185",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.578737,
+      "longitude": 126.99524,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 372,
+          "work_id": 178,
+          "title": "킹덤",
+          "type": "드라마",
+          "released_on": "2019-01-25",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "name": "신성리 갈대밭",
+      "address": "충청남도 서천군 한산면 신성리 125-1",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 36.068336,
+      "longitude": 126.86074,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 373,
+          "work_id": 178,
+          "title": "킹덤",
+          "type": "드라마",
+          "released_on": "2019-01-25",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "name": "백운시장",
+      "address": "서울특별시 도봉구 우이천로 481 1층 백운시장 상인회 사무실",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.65547,
+      "longitude": 127.015,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 374,
+          "work_id": 207,
+          "title": "오징어게임",
+          "type": "드라마",
+          "released_on": "2021-09-17",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "name": "양재시민의숲역",
+      "address": "서울특별시 서초구 매헌로 116",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.469784,
+      "longitude": 127.03846,
+      "place_type": "역",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 375,
+          "work_id": 207,
+          "title": "오징어게임",
+          "type": "드라마",
+          "released_on": "2021-09-17",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "name": "상봉버스터미널",
+      "address": "서울특별시 중랑구 상봉로 117",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.59597,
+      "longitude": 127.0928,
+      "place_type": "역",
+      "gone": true,
+      "can_add_to_trip": false,
+      "notice": "2023년 11월에 문을 닫아 지금은 볼 수 없어요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "없어짐",
+        "access": "해당 없음",
+        "business": "해당 없음"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 377,
+          "work_id": 207,
+          "title": "오징어게임",
+          "type": "드라마",
+          "released_on": "2021-09-17",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "name": "마이랜드",
+      "address": "인천광역시 제물포구 월미로234번길 7",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.474812,
+      "longitude": 126.59889,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 378,
+          "work_id": 207,
+          "title": "오징어게임",
+          "type": "드라마",
+          "released_on": "2021-09-17",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "name": "도비도항",
+      "address": "충청남도 당진시 석문면 난지3길 13",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.01805,
+      "longitude": 126.4613,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 379,
+          "work_id": 207,
+          "title": "오징어게임",
+          "type": "드라마",
+          "released_on": "2021-09-17",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "name": "한림대학교 동탄성심병원",
+      "address": "경기도 화성시 동탄구 큰재봉길 7",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.2166485,
+      "longitude": 127.079989,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": "진료 중인 병원이에요. 환자와 보호자에게 방해되지 않게 밖에서만 봐 주세요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 380,
+          "work_id": 86,
+          "title": "별에서 온 그대",
+          "type": "드라마",
+          "released_on": "2013-12-18",
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 383,
+          "work_id": 202,
+          "title": "SKY 캐슬",
+          "type": "드라마",
+          "released_on": "2018-11-23",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "name": "SKY 캐슬 주택 단지",
+      "address": "경기도 용인시 처인구 이동읍",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": null,
+      "longitude": null,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": false,
+      "notice": "갈 수 없는 곳이에요. 사람이 사는 집이라 정확한 위치는 알려 드리지 않아요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "모름",
+        "access": "불가",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 381,
+          "work_id": 202,
+          "title": "SKY 캐슬",
+          "type": "드라마",
+          "released_on": "2018-11-23",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "name": "동탄국제고등학교",
+      "address": "경기도 화성시 동탄구 동탄나루로 27",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.1891856,
+      "longitude": 127.078496,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": "학생들이 다니는 학교예요. 안에는 들어갈 수 없으니 밖에서만 봐 주세요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 382,
+          "work_id": 202,
+          "title": "SKY 캐슬",
+          "type": "드라마",
+          "released_on": "2018-11-23",
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 402,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "name": "파라다이스시티",
+      "address": "인천광역시 영종구 영종해안남로321번길 186",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.437623,
+      "longitude": 126.45597,
+      "place_type": "숙박",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 385,
+          "work_id": 202,
+          "title": "SKY 캐슬",
+          "type": "드라마",
+          "released_on": "2018-11-23",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "name": "양주시립장욱진미술관",
+      "address": "경기도 양주시 장흥면 권율로 193",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.732452,
+      "longitude": 126.948429,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 386,
+          "work_id": 208,
+          "title": "갯마을 차차차",
+          "type": "드라마",
+          "released_on": "2021-08-28",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "name": "석병1리방파제",
+      "address": "경상북도 포항시 남구 구룡포읍 석병리 745-2",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 36.0123413,
+      "longitude": 129.5789926,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 387,
+          "work_id": 208,
+          "title": "갯마을 차차차",
+          "type": "드라마",
+          "released_on": "2021-08-28",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "name": "청하공진시장",
+      "address": "경상북도 포항시 북구 청하면 청하로200번길 6",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 36.1969393,
+      "longitude": 129.3398209,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 388,
+          "work_id": 208,
+          "title": "갯마을 차차차",
+          "type": "드라마",
+          "released_on": "2021-08-28",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "name": "사방기념공원",
+      "address": "경상북도 포항시 북구 흥해읍 해안로 1801",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 36.1646885,
+      "longitude": 129.3956102,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 389,
+          "work_id": 208,
+          "title": "갯마을 차차차",
+          "type": "드라마",
+          "released_on": "2021-08-28",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "name": "지동벽화마을",
+      "address": "경기도 수원시 팔달구 지동",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": null,
+      "longitude": null,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": "주민이 사는 마을이라 동네까지만 알려 드려요. 조용히 둘러봐 주세요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 390,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": "2021-12-06",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "name": "고인돌공원",
+      "address": "경기도 오산시 수목원로 449",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.1728896,
+      "longitude": 127.0473349,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 391,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": "2021-12-06",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "name": "의정부미술도서관",
+      "address": "경기도 의정부시 민락로 248",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.7442371,
+      "longitude": 127.106934,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 392,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": "2021-12-06",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "name": "의정부음악도서관",
+      "address": "경기도 의정부시 장곡로 280",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.728508,
+      "longitude": 127.053616,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 393,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": "2021-12-06",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "name": "궁평항",
+      "address": "경기도 화성시 만세구 서신면 궁평항로 1049-24",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.116423,
+      "longitude": 126.68193,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 394,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": "2021-12-06",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "name": "소다미술관",
+      "address": "경기도 화성시 병점구 효행로707번길 30",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.201643,
+      "longitude": 127.006107,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 395,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": "2021-12-06",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "name": "온빛자연휴양림",
+      "address": "충청남도 논산시 벌곡면 황룡재로 480-113",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 36.2029503,
+      "longitude": 127.2520346,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 396,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": "2021-12-06",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "name": "천북 보리밭",
+      "address": "충청남도 보령시 천북면 하만리 176-6",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 36.479696,
+      "longitude": 126.531392,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 397,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": "2021-12-06",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "name": "트리플 스트리트",
+      "address": "인천광역시 연수구 송도과학로16번길 33-1",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 37.379962,
+      "longitude": 126.66073,
+      "place_type": "상점",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 398,
+          "work_id": 23,
+          "title": "그 해 우리는",
+          "type": "드라마",
+          "released_on": "2021-12-06",
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 409,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "name": "남산공원",
+      "address": "서울특별시 중구 삼일대로 231",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.551068,
+      "longitude": 126.990858,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 399,
+          "work_id": 207,
+          "title": "오징어게임",
+          "type": "드라마",
+          "released_on": "2021-09-17",
+          "notice": null,
+          "scenes": []
+        },
+        {
+          "id": 408,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
+          "notice": "백범광장과 한양도성 성곽길에서 촬영했어요. 지도의 핀과는 다른 곳이에요.",
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "name": "수원 화성",
+      "address": "경기도 수원시 장안구 영화동 320-2",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.2871264,
+      "longitude": 127.01196,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 401,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
+          "notice": "수원 화성의 남포루에서 촬영했어요. 지도의 핀과는 다른 곳이에요.",
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "name": "서울시립대학교",
+      "address": "서울특별시 동대문구 서울시립대로 163",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.583383,
+      "longitude": 127.059971,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 404,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "name": "녹사평 육교",
+      "address": "서울특별시 용산구 녹사평대로 195",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.534758,
+      "longitude": 126.98656,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 405,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "name": "G게스트하우스",
+      "address": "서울특별시 용산구 보광로60길 14-38",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.533208,
+      "longitude": 126.994944,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 406,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "name": "이태원세계음식거리",
+      "address": "서울특별시 용산구 이태원동 108-3",
+      "address_is_old": false,
+      "verified": true,
+      "latitude": 37.535005,
+      "longitude": 126.993082,
+      "place_type": "명소",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": "2022년 10·29 이태원 참사가 일어난 골목과 맞닿아 있는 거리예요. 희생된 분들을 기억하며 조용히 둘러봐 주세요.",
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 407,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
+          "notice": null,
+          "scenes": []
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "name": "게우지코지 카페",
+      "address": "제주특별자치도 서귀포시 보목포로 177",
+      "address_is_old": false,
+      "verified": false,
+      "latitude": 33.244093,
+      "longitude": 126.61812,
+      "place_type": "숙박",
+      "gone": false,
+      "can_add_to_trip": true,
+      "notice": null,
+      "closed_days": null,
+      "closed_days_checked": null,
+      "open_info": null,
+      "status": {
+        "existence": "있음",
+        "access": "모름",
+        "business": "모름"
+      },
+      "last_checked_on": null,
+      "appearances": [
+        {
+          "id": 410,
+          "work_id": 209,
+          "title": "이태원 클라쓰",
+          "type": "드라마",
+          "released_on": "2020-01-31",
           "notice": null,
           "scenes": []
         }
