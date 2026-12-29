@@ -2,6 +2,7 @@ package com.rethere.global.presentation;
 
 import com.rethere.global.domain.DomainRuleViolationException;
 import com.rethere.global.domain.InvalidValueException;
+import com.rethere.global.domain.LimitExceededException;
 import com.rethere.global.domain.NotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -26,6 +27,11 @@ class ApiExceptionHandler {
     @ExceptionHandler
     ResponseEntity<Object> violated(DomainRuleViolationException e) {
         return problem(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Object> exceeded(LimitExceededException e) {
+        return problem(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
     }
 
     private static ResponseEntity<Object> problem(HttpStatus status, String detail) {
