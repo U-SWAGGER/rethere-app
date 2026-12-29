@@ -49,7 +49,7 @@
 
 	# 화면 주소는 index.html을 주고 화면이 길을 찾는다. src/router.tsx에 주소를 더하면 여기에도 더한다.
 	# 빠뜨리면 test/caddy.test.ts가 실패한다
-	@screens path / /map /search /rule /join /login/done /me /friends /notifications /records /records/saved /records/trips /trips/* /shared/* /invites/* /logs/* /places/*/review /reviews/*/edit /admin /admin/checks /admin/places /admin/reports /admin/fixes /request /terms /privacy /help
+	@screens path / /map /search /rule /join /login/done /me /friends /notifications /records /records/saved /records/trips /trips/* /shared/* /invites/* /logs/* /places/*/review /reviews/*/edit /admin /admin/checks /admin/places /admin/reports /admin/fixes /admin/users /request /terms /privacy /help
 	handle @screens {
 		root * /srv
 		rewrite * /index.html

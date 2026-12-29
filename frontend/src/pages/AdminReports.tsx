@@ -172,6 +172,11 @@ function ReportForm({ report, onDone }: { report: AdminReport; onDone: (message:
             장소 자료 고치기
           </Link>
         )}
+        {report.reviewId !== null && (
+          <Link to={`/admin/users?q=${report.userId}`} className="txt">
+            쓴 사람의 계정
+          </Link>
+        )}
         {report.open && (
           <Link to={`/places/${report.placeId}`} className="txt">
             장소 보기

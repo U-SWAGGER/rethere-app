@@ -235,6 +235,14 @@ class TripEventsTest {
         next(lines, CLOSED);
     }
 
+    @Test
+    void 신호를_보낼_때_정지한_사람의_연결을_끊는다() throws Exception {
+        var lines = open(friend, trip);
+        jdbc.update("UPDATE users SET blocked_at = now(), blocked_reason = '지어낸 까닭' WHERE id = ?", friend);
+        events.keepAlive();
+        next(lines, CLOSED);
+    }
+
     /** 주석(":"으로 시작하는 줄)이면 화면의 코드가 볼 수 없어서 끊긴 것을 알지 못한다. */
     @Test
     void 살아_있다는_신호는_화면이_볼_수_있는_모양이다() throws Exception {

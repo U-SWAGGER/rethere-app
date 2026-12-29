@@ -7,6 +7,7 @@ const TABS = [
   { to: '/admin/reports', text: '리뷰 신고' },
   { to: '/admin/fixes', text: '고치기 요청' },
   { to: '/admin/places', text: '장소 자료' },
+  { to: '/admin/users', text: '계정' },
 ];
 
 // 운영 화면의 틀. 권한은 서버가 확인하고, 여기서는 관리자가 아니면 없는 화면으로 보인다
