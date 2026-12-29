@@ -41,6 +41,8 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
   const [title, setTitle] = useState('');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
+  // 새 여행의 며칠째에 담을지. 비어 있으면 날짜를 나중에 정한다
+  const [newDay, setNewDay] = useState('');
   const [added, setAdded] = useState<{ trip: Trip; day: number | null }>();
   const [asking, setAsking] = useState<{ trip: Trip; day: number | null; warnings: Warning[] }>();
   const [error, setError] = useState('');
@@ -73,8 +75,7 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
   };
 
   // 쉬는 날이나 사유지, 통제면 서버가 담지 않고 422를 준다. 물어보고 confirmed를 붙여 다시 보낸다
-  const add = async (trip: Trip, confirmed = false) => {
-    const day = days[trip.id] ? Number(days[trip.id]) : null;
+  const add = async (trip: Trip, day: number | null, confirmed = false) => {
     const body = { placeId: place.id, day, memo: memo || null, ...(confirmed && { confirmed }) };
     try {
       await api(`/api/trips/${trip.id}/places`, 'POST', body);
@@ -86,6 +87,16 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
     setAdded({ trip, day });
   };
 
+  // 날짜를 바꾸면 고른 날이 다른 날짜가 되거나 없어지므로 다시 고르게 한다
+  const changeDates = (from: string, to: string) => {
+    setStart(from);
+    setEnd(to);
+    setNewDay('');
+  };
+
+  const length = start && end ? countDays(start, end) : 1;
+  const canPickDay = length > 1 && length <= DAYS_MAX;
+
   const create = (e: FormEvent) => {
     e.preventDefault();
     setAdded(undefined);
@@ -93,6 +104,8 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
     if (!start) return setError('가는 날을 골라 주세요.');
     if (end && end < start) return setError('오는 날이 가는 날보다 빨라요.');
     if (end && countDays(start, end) > DAYS_MAX) return setError(`여행은 ${DAYS_MAX}일까지 만들 수 있어요.`);
+    // 하루 여행은 고를 날이 하나뿐이라 묻지 않는다
+    const day = canPickDay ? Number(newDay) || null : 1;
     void run(async () => {
       const trip = await api<Trip>('/api/trips', 'POST', { title, startDate: start, endDate: end || null });
       // 담기에 실패해도 만든 여행은 목록에 보여서, 또 만들지 않고 다시 담을 수 있다
@@ -100,7 +113,8 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
       setTitle('');
       setStart('');
       setEnd('');
-      await add(trip);
+      setNewDay('');
+      await add(trip, day);
     });
   };
 
@@ -187,18 +201,14 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
                 onChange={(e) => setDays({ ...days, [t.id]: e.target.value })}
               >
                 <option value="">날짜는 나중에</option>
-                {Array.from({ length: countDays(t.startDate, t.endDate) }, (_, i) => (
-                  <option key={i} value={i + 1}>
-                    {i + 1}일, {monthDay(dayOf(t.startDate, i + 1))}
-                  </option>
-                ))}
+                <DayOptions start={t.startDate} count={countDays(t.startDate, t.endDate)} />
               </select>
               <button
                 type="button"
                 className="btn sec2"
                 aria-label={`${t.title}에 담기`}
                 aria-disabled={busy}
-                onClick={() => run(() => add(t))}
+                onClick={() => run(() => add(t, days[t.id] ? Number(days[t.id]) : null))}
               >
                 담기
               </button>
@@ -221,15 +231,32 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
               <label className="lab" htmlFor="at-start">
                 가는 날
               </label>
-              <input id="at-start" type="date" className="fld" value={start} onChange={(e) => setStart(e.target.value)} />
+              <input id="at-start" type="date" className="fld" value={start} onChange={(e) => changeDates(e.target.value, end)} />
             </div>
             <div>
               <label className="lab" htmlFor="at-end">
                 오는 날 <span className="cap">선택</span>
               </label>
-              <input id="at-end" type="date" className="fld" value={end} onChange={(e) => setEnd(e.target.value)} />
+              <input id="at-end" type="date" className="fld" value={end} onChange={(e) => changeDates(start, e.target.value)} />
             </div>
           </div>
+          {canPickDay && (
+            <div>
+              <label className="lab" htmlFor="at-day">
+                담을 날
+              </label>
+              <select
+                id="at-day"
+                className="sel"
+                style={{ width: '100%' }}
+                value={newDay}
+                onChange={(e) => setNewDay(e.target.value)}
+              >
+                <option value="">날짜는 나중에</option>
+                <DayOptions start={start} count={length} />
+              </select>
+            </div>
+          )}
           <button className="btn pri" type="submit" aria-disabled={busy}>
             만들고 담기
           </button>
@@ -242,10 +269,17 @@ function AddDialog({ place, onClose }: { place: PlaceDetail; onClose: () => void
           date={asking.day === null ? null : dayOf(asking.trip.startDate, asking.day)}
           closedDays={place.closedDays}
           access={place.status.access}
-          onGo={() => run(() => add(asking.trip, true))}
+          onGo={() => run(() => add(asking.trip, asking.day, true))}
           onClose={() => setAsking(undefined)}
         />
       )}
     </>
   );
 }
+
+const DayOptions = ({ start, count }: { start: string; count: number }) =>
+  Array.from({ length: count }, (_, i) => (
+    <option key={i} value={i + 1}>
+      {i + 1}일, {monthDay(dayOf(start, i + 1))}
+    </option>
+  ));
