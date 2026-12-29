@@ -11,13 +11,16 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 지운 지 30일이 지난 것과, 로그인만 하고 30일 동안 가입하지 않은 사람을 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
+ * 지운 지 30일이 지난 것과, 로그인만 하고 24시간 안에 가입하지 않은 사람을 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
  */
 @Component
 public class TrashCleaner {
 
     /** 지운 뒤 되살릴 수 있는 날 수. */
     public static final int KEEP_DAYS = 30;
+
+    /** 로그인만 한 사람을 두는 시간. 카카오 운영정책 제1조가 24시간 안에 가입하지 않으면 지우라고 한다. 다른 로그인도 같게 한다. */
+    private static final int NOT_JOINED_HOURS = 24;
 
     private static final Logger log = LoggerFactory.getLogger(TrashCleaner.class);
 
@@ -63,14 +66,14 @@ public class TrashCleaner {
     private void cleanNotJoined() {
         // 먼저 잠근다. 그사이 가입을 끝냈으면 여기서 빠지고, 뒤에 가입하려고 하면 없는 사용자가 된다
         Integer[] ids = jdbc.sql("""
-                SELECT id FROM users WHERE joined_at IS NULL AND created_at <= now() - make_interval(days => ?)
+                SELECT id FROM users WHERE joined_at IS NULL AND created_at <= now() - make_interval(hours => ?)
                 ORDER BY id FOR UPDATE
-                """).param(KEEP_DAYS).query(Integer.class).list().toArray(Integer[]::new);
+                """).param(NOT_JOINED_HOURS).query(Integer.class).list().toArray(Integer[]::new);
         if (ids.length == 0) {
             return;
         }
         jdbc.sql("DELETE FROM user_logins WHERE user_id = ANY (:ids)").param("ids", ids).update();
         jdbc.sql("DELETE FROM users WHERE id = ANY (:ids)").param("ids", ids).update();
-        log.info("{}일 동안 가입하지 않은 {}명을 지웠다", KEEP_DAYS, ids.length);
+        log.info("{}시간 안에 가입하지 않은 {}명을 지웠다", NOT_JOINED_HOURS, ids.length);
     }
 }
