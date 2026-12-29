@@ -60,8 +60,8 @@ export default function MapBox(props: Props) {
           <div className="mpg">
             <strong>네이버 지도로 위치를 보여 드려요</strong>
             <p>
-              지도를 열면 IP 주소, 브라우저 정보, 지도에서 본 위치 같은 이용 정보가 네이버에 전달돼요. 동의하지 않아도 장소
-              정보는 모두 볼 수 있어요.
+              지도를 열면 IP 주소, 브라우저 정보, 지도에서 본 위치가 네이버와 네이버 클라우드에 전달돼 지도를 운영하고 품질을
+              높이는 데 쓰여요. 동의하지 않아도 장소 정보는 모두 볼 수 있어요.
             </p>
             <div>
               <button className="btn pri" onClick={() => choose('yes')}>

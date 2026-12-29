@@ -2,6 +2,7 @@ package com.rethere.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -25,7 +26,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** 계정 정지와 해제. */
+/** 계정 정지, 해제, 지우기. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -119,6 +120,39 @@ class AdminUserTest {
                 .andExpect(jsonPath("$[0].blockedAt").value((Object) null));
         list(" " + other + " ").andExpect(jsonPath("$[0].id").value(other));
         list("없는 이름").andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void 정지한_계정은_탈퇴한_것처럼_지우고_누가_지웠는지_남긴다() throws Exception {
+        jdbc.update("INSERT INTO user_logins VALUES ('KAKAO', ?, ?)", "k" + member, member);
+        jdbc.update("INSERT INTO user_consents VALUES (?, 'TERMS', now())", member);
+        block(member, "지어낸 까닭");
+
+        remove(admin, member).andExpect(status().isNoContent());
+
+        for (String table : new String[] {"users WHERE id", "user_logins WHERE user_id", "user_consents WHERE user_id"}) {
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + table + " = ?", Integer.class, member)).isZero();
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM change_logs WHERE table_name = 'users'"
+                + " AND column_name = 'deleted_at' AND row_id = ? AND user_id = ?", Integer.class, member, admin)).isOne();
+        remove(admin, member).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void 정지하지_않은_계정과_관리자는_지우지_못하고_관리자만_지운다() throws Exception {
+        remove(admin, member).andExpect(status().isConflict());
+        remove(admin, admin).andExpect(status().isConflict());
+        remove(admin, TestUsers.notJoined(jdbc)).andExpect(status().isNotFound());
+        block(member, "지어낸 까닭");
+        remove(TestUsers.member(jdbc), member).andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM users WHERE id IN (?, ?)", Integer.class, admin, member))
+                .isEqualTo(2);
+    }
+
+    private ResultActions remove(int user, int id) throws Exception {
+        ResultActions result = mvc.perform(delete("/api/admin/users/" + id).with(TestUsers.login(user)).with(csrf()));
+        entityManager.clear();
+        return result;
     }
 
     private ResultActions list(String q) throws Exception {

@@ -636,7 +636,7 @@ body { margin: 0; background: #efe9df; }
 .rule h2 { display:flex; align-items:center; gap:9px; }
 .rule .pl-sec > p, .rule .pl-sec > ul { margin-top:8px; font-size:16px; line-height:28px; }
 .rule .pl-sec > ul { padding-left:20px; list-style:disc; }
-/* 이용약관, 개인정보처리방침 */
+/* 이용약관, 개인정보 처리방침 */
 .legal strong { font-weight:700; }
 .legal h3 { margin-top:18px; font-size:16.500px; font-weight:650; line-height:26px; }
 .legal table { width:100%; margin-top:10px; border-collapse:collapse; font-size:15px; line-height:25px; }

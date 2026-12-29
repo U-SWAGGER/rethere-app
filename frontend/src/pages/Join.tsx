@@ -15,8 +15,9 @@ function MapText() {
   return (
     <section>
       <p>
-        지도를 열면 IP 주소, 브라우저 정보, 지도에서 본 위치 같은 이용 정보가 <strong>네이버에 전달됩니다.</strong> 촬영지의
-        위치를 네이버 지도로 보여 주는 데 필요합니다.
+        지도를 열면 IP 주소, 브라우저 정보, 지도에서 본 위치가{' '}
+        <strong>네이버 클라우드 주식회사와 네이버 주식회사에 전달됩니다.</strong> 두 회사는 지도를 운영하고 품질을 높이는 데
+        씁니다. 얼마나 보관하는지는 네이버의 지도 약관에 적혀 있지 않습니다.
       </p>
       <p>
         동의하지 않아도 가입할 수 있고 장소 정보는 모두 볼 수 있습니다. 나중에 지도를 열 때 동의하거나, 지도에 있는 “지도
@@ -26,7 +27,7 @@ function MapText() {
   );
 }
 
-// 개인정보에는 받는 정보, 쓰는 곳, 보관 기간을 그 자리에서 함께 알린다 (docs/17 3장)
+// 개인정보에는 받는 정보, 쓰는 곳, 보관 기간을 그 자리에서 함께 알린다 (docs/17 5장)
 const AGREEMENTS = [
   { key: 'ageOver14', required: true, text: '만 14세 이상이에요' },
   { key: 'terms', required: true, text: '이용약관 동의', title: '이용약관', Text: TermsText },
@@ -34,7 +35,7 @@ const AGREEMENTS = [
     key: 'privacy',
     required: true,
     text: '개인정보 수집과 이용 동의',
-    title: '개인정보처리방침',
+    title: '개인정보 처리방침',
     Text: PrivacyText,
     note: (
       <>

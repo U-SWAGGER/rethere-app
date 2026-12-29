@@ -110,7 +110,7 @@ export function TermsText() {
         <h2>제8조 탈퇴</h2>
         <p>
           <Link to="/me">내 정보</Link>에서 언제든 탈퇴할 수 있고, <strong>탈퇴하면 되돌릴 수 없습니다.</strong> 계정이 정지됐으면
-          고객센터로 요청해 주세요. 지워지는 것과 남는 것은 <Link to="/privacy">개인정보처리방침</Link>에 있습니다.
+          고객센터로 요청해 주세요. 지워지는 것과 남는 것은 <Link to="/privacy">개인정보 처리방침</Link>에 있습니다.
         </p>
       </section>
 
