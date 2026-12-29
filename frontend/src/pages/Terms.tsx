@@ -25,7 +25,7 @@ export function TermsText() {
         <h2>제1조 서비스</h2>
         <p>
           Re:There(리데어)는 드라마와 영화의 촬영지를 찾고, 여행 일정을 짜고, 다녀온 곳의 리뷰를 남기는 서비스입니다.{' '}
-          <Blank>운영하는 팀 이름</Blank>이 운영합니다.
+          U-SWAGGER 팀이 운영합니다.
         </p>
       </section>
 
