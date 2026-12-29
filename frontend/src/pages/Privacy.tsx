@@ -229,9 +229,7 @@ export function PrivacyText() {
 
       <section className="pl-sec">
         <h2>문의</h2>
-        <p>
-          개인정보 보호책임자: <Blank>이름 또는 담당 부서</Blank>
-        </p>
+        <p>개인정보 보호 업무와 불만을 처리하는 곳: U-SWAGGER 팀 문의 담당</p>
         <p>
           연락처: <a href={`mailto:${MAIL}`}>{MAIL}</a>
         </p>
