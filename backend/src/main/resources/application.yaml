@@ -59,7 +59,7 @@ spring:
 rethere:
   # 사진을 두는 폴더. 상대 경로면 서버를 켠 폴더가 기준이다. 배포할 때는 절대 경로를 적는다
   photo-dir: ${PHOTO_DIR:.photos}
-  # 탈퇴할 때 카카오와의 연결을 끊는다. 키가 없으면 끊지 않고 탈퇴한다
+  # 탈퇴할 때 카카오와의 연결을 끊고, 카카오가 보낸 웹훅이 맞는지 확인한다. 키가 없으면 끊지 않고 탈퇴하고, 웹훅은 받지 않는다
   kakao-admin-key: ${KAKAO_ADMIN_KEY:}
   kakao-unlink-uri: https://kapi.kakao.com/v1/user/unlink
   # 작품과 장소의 이름을 넣어 줄 화면. 개발할 때는 Vite가 켜 둔 것을 읽는다

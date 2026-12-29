@@ -32,6 +32,8 @@ public class CurrentUser {
         if (login == null || login instanceof AnonymousAuthenticationToken) {
             return Optional.empty();
         }
-        return users.findById(Integer.valueOf(login.getName())).filter(user -> !user.isBlocked());
+        return users.findById(Integer.valueOf(login.getName()))
+                // 카카오에서 끊은 사람은 다시 로그인해야 한다. 모르고 계속 쓰다가 기한이 지나 지워지지 않게 한다
+                .filter(user -> !user.isBlocked() && !user.isUnlinked());
     }
 }

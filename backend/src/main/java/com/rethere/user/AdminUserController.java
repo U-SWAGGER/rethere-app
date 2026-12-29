@@ -95,7 +95,9 @@ class AdminUserController {
                 INSERT INTO change_logs (user_id, table_name, row_id, column_name, old_value)
                 SELECT ?, 'users', id, 'blocked_at', blocked_at::text FROM users WHERE id = ?
                 """).params(currentUser.get().getId(), id).update();
-        jdbc.sql("UPDATE users SET blocked_at = NULL, blocked_reason = NULL WHERE id = ?").param(id).update();
+        jdbc.sql("UPDATE users SET blocked_at = NULL, blocked_reason = NULL,"
+                // 카카오에서 끊은 지 15일이 넘었으면 풀자마자 지워진다. 다시 로그인할 시간을 준다
+                + " unlinked_at = CASE WHEN unlinked_at IS NOT NULL THEN now() END WHERE id = ?").param(id).update();
     }
 
     /**
