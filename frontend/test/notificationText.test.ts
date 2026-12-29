@@ -13,6 +13,8 @@ test('알림: 종류마다 알맞은 화면으로 간다', () => {
   assert.equal(to('TRIP_HANDED_OVER'), '/trips/7');
   assert.equal(to('REVIEW_REQUEST'), '/logs/made-up');
   assert.equal(to('ANNIVERSARY'), '/works/7');
+  assert.equal(to('REQUEST_DONE'), '/places/7');
+  assert.equal(to('REQUEST_CLOSED'), '/me');
 });
 
 test('알림: 자정을 넘기면 지난 알림이다', () => {

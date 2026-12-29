@@ -167,7 +167,7 @@ class AdminPlaceController {
     }
 
     /** 앞뒤 공백을 뺀 한 줄. 보이는 글자가 없으면 null이다. 글자가 아니거나, DB에 넣을 수 없거나, 너무 길면 400이다. */
-    private static String clean(Object input, int max) {
+    static String clean(Object input, int max) {
         if (input != null && !(input instanceof String)) {
             throw bad("글자가 아니다");
         }

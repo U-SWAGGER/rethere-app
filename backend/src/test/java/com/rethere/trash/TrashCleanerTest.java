@@ -85,7 +85,7 @@ class TrashCleanerTest {
     }
 
     @Test
-    void 로그인만_하고_24시간_안에_가입하지_않은_사람만_지운다() {
+    void 로그인만_하고_24시간_동안_가입하지_않은_사람만_지운다() {
         int recent = firstLogin(TestUsers.notJoined(jdbc), "23 hours 59 minutes");
         int old = firstLogin(TestUsers.notJoined(jdbc), "24 hours");
         int member = firstLogin(TestUsers.member(jdbc), "90 days");

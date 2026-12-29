@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-// 팀 공용 메일 (#66). 바꾸면 docs/17도 고친다. 공개 저장소라 개인 메일은 적지 않는다
-const MAIL = 'eulji.stream@gmail.com';
+// 팀 공용 메일 (#66). 개인정보처리방침도 이것을 쓴다. 공개 저장소라 개인 메일은 적지 않는다
+export const MAIL = 'eulji.stream@gmail.com';
 
 // 지금 있는 기능만 적는다. 기능이 바뀌면 답도 고친다
 const QUESTIONS: { q: string; a: ReactNode }[] = [
