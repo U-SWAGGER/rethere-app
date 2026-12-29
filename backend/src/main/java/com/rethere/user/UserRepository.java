@@ -61,4 +61,20 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     @Modifying
     @Query(nativeQuery = true, value = "DELETE FROM user_consents WHERE user_id = :id AND item = 'NAVER_MAP'")
     void deleteMapConsent(Integer id);
+
+    @Query(nativeQuery = true, value = "SELECT EXISTS (SELECT 1 FROM user_consents"
+            + " WHERE user_id = :id AND item = 'USAGE')")
+    boolean hasUsageConsent(Integer id);
+
+    /** 이미 동의했으면 처음 동의한 때를 그대로 둔다. */
+    @Transactional
+    @Modifying
+    @Query(nativeQuery = true, value = "INSERT INTO user_consents (user_id, item, agreed_at)"
+            + " VALUES (:id, 'USAGE', :now) ON CONFLICT DO NOTHING")
+    void saveUsageConsent(Integer id, Instant now);
+
+    @Transactional
+    @Modifying
+    @Query(nativeQuery = true, value = "DELETE FROM user_consents WHERE user_id = :id AND item = 'USAGE'")
+    void deleteUsageConsent(Integer id);
 }

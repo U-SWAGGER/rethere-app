@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 지운 지 30일이 지난 것과, 로그인만 하고 24시간 동안 가입하지 않은 사람을 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
+ * 지운 지 30일이 지난 것, 로그인만 하고 24시간 동안 가입하지 않은 사람, 90일이 지난 방문 수를 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
  */
 @Component
 public class TrashCleaner {
@@ -20,6 +20,8 @@ public class TrashCleaner {
     public static final int KEEP_DAYS = 30;
     /** 처음 로그인하고 가입을 기다리는 시간. 카카오 운영정책에서 정한 만큼이다. */
     private static final int JOIN_HOURS = 24;
+    /** 화면의 방문 수를 두는 날 수 [결정, 병찬, 2026-12-29]. */
+    private static final int VISIT_DAYS = 90;
 
     private static final Logger log = LoggerFactory.getLogger(TrashCleaner.class);
 
@@ -59,6 +61,11 @@ public class TrashCleaner {
             log.info("지운 지 {}일이 지난 리뷰 {}개를 완전히 지웠다", KEEP_DAYS, reviews);
         }
         cleanNotJoined();
+        int visits = jdbc.sql("DELETE FROM screen_visits WHERE day <= (now() AT TIME ZONE 'Asia/Seoul')::date - ?")
+                .param(VISIT_DAYS).update();
+        if (visits > 0) {
+            log.info("{}일이 지난 방문 수 {}줄을 지웠다", VISIT_DAYS, visits);
+        }
     }
 
     /** 동의를 받기 전에 저장한 회원 번호를 오래 두지 않는다 [결정, 2026-12-29]. 다시 로그인하면 새로 만든다. */
