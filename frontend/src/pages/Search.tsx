@@ -180,7 +180,7 @@ function Idle({ onPick }: { onPick: (word: string) => void }) {
   );
 }
 
-// 촬영지 찾기 요청(#64)은 최종발표 범위라 그때 단추를 붙인다
+// 촬영지 찾기 요청(#64) 단추는 중간발표 뒤에 붙인다 [결정, 2026-12-28]
 function None({ q }: { q: string }) {
   return (
     <div className="snone">

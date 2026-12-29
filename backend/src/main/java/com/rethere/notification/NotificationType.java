@@ -15,5 +15,9 @@ public enum NotificationType {
     /** 대상은 여행. 만든 사람이 탈퇴해서 이어받았다. 탈퇴한 사람은 지워지므로 일으킨 사람이 없다 */
     TRIP_HANDED_OVER,
     /** 대상은 작품 */
-    ANNIVERSARY
+    ANNIVERSARY,
+    /** 대상은 장소. 찾아 달라고 한 곳을 올렸다 */
+    REQUEST_DONE,
+    /** 대상은 찾기 요청. 올리지 않고 닫았다 */
+    REQUEST_CLOSED
 }

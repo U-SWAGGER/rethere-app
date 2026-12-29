@@ -81,6 +81,17 @@ class Withdrawal {
                 .param(userId).update();
         // 신고와 고치기 요청은 이유만 남긴다. 보낸 사람은 외래 키가 비운다
         jdbc.sql("UPDATE reports SET note = NULL WHERE user_id = ? AND note IS NOT NULL").param(userId).update();
+        // 나만 기다리던 찾기 요청은 글까지 지운다. 함께 기다리는 사람이 있으면 남긴다.
+        // 먼저 잠가야 그사이 함께 기다리기 시작한 사람을 다음 문장에서 본다
+        jdbc.sql("""
+                SELECT id FROM place_requests WHERE id IN (SELECT request_id FROM place_request_waiters WHERE user_id = ?)
+                ORDER BY id FOR UPDATE
+                """).param(userId).query(Integer.class).list();
+        jdbc.sql("""
+                DELETE FROM place_requests r USING place_request_waiters me
+                WHERE me.request_id = r.id AND me.user_id = ? AND NOT EXISTS (
+                    SELECT 1 FROM place_request_waiters w WHERE w.request_id = r.id AND w.user_id <> me.user_id)
+                """).param(userId).update();
         jdbc.sql("DELETE FROM user_consents WHERE user_id = ?").param(userId).update();
         jdbc.sql("DELETE FROM user_logins WHERE user_id = ?").param(userId).update();
         jdbc.sql("DELETE FROM users WHERE id = ?").param(userId).update();
