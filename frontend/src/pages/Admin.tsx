@@ -6,6 +6,7 @@ const TABS = [
   { to: '/admin/checks', text: '달라진 곳' },
   { to: '/admin/reports', text: '리뷰 신고' },
   { to: '/admin/fixes', text: '고치기 요청' },
+  { to: '/admin/requests', text: '찾기 요청' },
   { to: '/admin/places', text: '장소 자료' },
   { to: '/admin/users', text: '계정' },
 ];

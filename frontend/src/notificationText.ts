@@ -33,6 +33,10 @@ export function notificationText({ type, targetId, title, logKey, actorName }: N
       return { title: `‘${title}’, 어땠나요?`, note: '다녀왔다면 지금 모습을 알려 주세요', to: `/logs/${logKey}` };
     case 'ANNIVERSARY':
       return { title: `‘${title}’ 기념일이에요`, note: '그 장소들은 지금 어떤 모습일까요?', to: `/works/${targetId}` };
+    case 'REQUEST_DONE':
+      return { title: '찾아 달라고 한 장소를 지도에 올렸어요', note: title ?? '', to: `/places/${targetId}` };
+    case 'REQUEST_CLOSED':
+      return { title: `‘${title}’ 찾기 요청을 마쳤어요`, note: '올리지 못한 까닭을 내 정보에서 볼 수 있어요', to: '/me' };
   }
 }
 
