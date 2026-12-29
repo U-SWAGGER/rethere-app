@@ -385,6 +385,7 @@ export type AdminReport = {
       reviewId: number;
       reason: ReviewReason;
       note: null;
+      userId: number;
       nickname: string;
       visitedOn: string;
       rating: number;
@@ -392,6 +393,16 @@ export type AdminReport = {
     }
   | { reviewId: null; reason: PlaceReason; note: string | null }
 );
+
+// GET /api/admin/users?q=. 관리자만 본다. q가 비어 있으면 정지한 계정만 온다. blockedAt과 blockedReason은 정지했을 때만 있다
+export type AdminUser = {
+  id: number;
+  nickname: string;
+  joinedAt: string;
+  admin: boolean;
+  blockedAt: string | null;
+  blockedReason: string | null;
+};
 
 // GET /api/admin/changes?placeId=. 최근에 고친 것이 앞이다. who는 고친 사람이고 탈퇴했으면 null이다.
 // masked는 위치를 숨기면서 지운 주소다

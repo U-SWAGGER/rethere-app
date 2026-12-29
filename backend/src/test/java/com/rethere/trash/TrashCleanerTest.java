@@ -84,6 +84,26 @@ class TrashCleanerTest {
                 .containsEntry("answer", "OTHER").containsEntry("note", null);
     }
 
+    @Test
+    void 로그인만_하고_30일_동안_가입하지_않은_사람만_지운다() {
+        int recent = firstLogin(TestUsers.notJoined(jdbc), "29 days 23 hours");
+        int old = firstLogin(TestUsers.notJoined(jdbc), "30 days");
+        int member = firstLogin(TestUsers.member(jdbc), "90 days");
+
+        cleaner.clean();
+
+        assertThat(jdbc.queryForList("SELECT id FROM users", Integer.class)).contains(recent, member).doesNotContain(old);
+        assertThat(jdbc.queryForList("SELECT user_id FROM user_logins", Integer.class))
+                .containsExactlyInAnyOrder(recent, member);
+    }
+
+    private int firstLogin(int user, String ago) {
+        jdbc.update("UPDATE users SET created_at = now() - ?::interval WHERE id = ?", ago, user);
+        jdbc.update("INSERT INTO user_logins (provider, provider_user_id, user_id) VALUES ('KAKAO', ?, ?)",
+                "지어낸 " + user, user);
+        return user;
+    }
+
     /** 탈퇴는 리뷰를 먼저 잠근다. 여기서 확인 기록을 먼저 잠그면 서로 기다리다 한쪽이 취소된다. */
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)

@@ -54,7 +54,11 @@ class SocialUserService extends DefaultOAuth2UserService {
             throw new OAuth2AuthenticationException("missing_member_id");
         }
         String provider = company.getRegistrationId().toUpperCase(Locale.ROOT);
-        return users.findIdByLogin(provider, memberId.toString())
+        Integer id = users.findIdByLogin(provider, memberId.toString())
                 .orElseGet(() -> users.createWithLogin(provider, memberId.toString()));
+        if (users.findById(id).filter(User::isBlocked).isPresent()) {
+            throw new BlockedException(id);
+        }
+        return id;
     }
 }

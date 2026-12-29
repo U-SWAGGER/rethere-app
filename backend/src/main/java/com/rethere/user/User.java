@@ -28,6 +28,8 @@ public class User {
 
     private String friendCode;
 
+    private Instant blockedAt;
+
     protected User() {
     }
 
@@ -47,6 +49,11 @@ public class User {
 
     public boolean isJoined() {
         return joinedAt != null;
+    }
+
+    /** 관리자가 정지한 계정이다. */
+    boolean isBlocked() {
+        return blockedAt != null;
     }
 
     public boolean isAdmin() {

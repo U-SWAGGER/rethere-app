@@ -167,6 +167,25 @@ class SocialLoginTest {
     }
 
     @Test
+    void 정지한_계정은_로그인되지_않고_계정_번호를_알려준다() throws Exception {
+        answer.set("{\"id\":5}");
+        HttpClient http = browser();
+        login(http, "kakao");
+        String id = id(http);
+        jdbc.update("UPDATE users SET blocked_at = now(), blocked_reason = '지어낸 까닭' WHERE id = ?", Integer.valueOf(id));
+
+        // 이미 로그인한 곳도 바로 막힌다
+        assertThat(get(http, "/api/me").statusCode()).isEqualTo(401);
+        HttpClient again = browser();
+        assertThat(location(login(again, "kakao"))).endsWith("/login/done?failed=blocked&account=" + id);
+        assertThat(get(again, "/api/me").statusCode()).isEqualTo(401);
+
+        jdbc.update("UPDATE users SET blocked_at = NULL, blocked_reason = NULL WHERE id = ?", Integer.valueOf(id));
+        assertThat(location(login(again, "kakao"))).endsWith("/login/done");
+        assertThat(id(again)).isEqualTo(id);
+    }
+
+    @Test
     void 취소하거나_state가_다르면_로그인되지_않는다() throws Exception {
         answer.set("{\"id\":3}");
         HttpClient cancelled = browser();
