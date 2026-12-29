@@ -19,11 +19,13 @@ class MeController {
     private final CurrentUser currentUser;
     private final UserRepository users;
     private final Withdrawal withdrawal;
+    private final KakaoUnlink kakao;
 
-    MeController(CurrentUser currentUser, UserRepository users, Withdrawal withdrawal) {
+    MeController(CurrentUser currentUser, UserRepository users, Withdrawal withdrawal, KakaoUnlink kakao) {
         this.currentUser = currentUser;
         this.users = users;
         this.withdrawal = withdrawal;
+        this.kakao = kakao;
     }
 
     /**
@@ -65,11 +67,17 @@ class MeController {
         users.rename(currentUser.get().getId(), SignupController.cleanNickname(request.nickname()));
     }
 
-    /** 탈퇴하고 로그아웃한다. 다른 기기의 로그인도 사용자가 없어져서 401이 된다. 그사이 여행이 바뀌었으면 409다. */
+    /**
+     * 탈퇴하고 로그아웃한다. 다른 기기의 로그인도 사용자가 없어져서 401이 된다. 그사이 여행이 바뀌었으면 409,
+     * 카카오 연결을 끊지 못했으면 502다. 둘 다 아무것도 지우지 않았으니 다시 부르면 된다.
+     */
     @DeleteMapping("/api/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void withdraw(HttpServletRequest request) throws ServletException {
-        withdrawal.withdraw(currentUser.get().getId());
+        int me = currentUser.get().getId();
+        // 여행과 사용자를 잠근 채로 카카오를 기다리지 않게 먼저 부른다
+        kakao.unlink(me);
+        withdrawal.withdraw(me);
         request.logout();
     }
 }

@@ -30,11 +30,13 @@ class AdminUserController {
     private final JdbcClient jdbc;
     private final CurrentUser currentUser;
     private final Withdrawal withdrawal;
+    private final KakaoUnlink kakao;
 
-    AdminUserController(JdbcClient jdbc, CurrentUser currentUser, Withdrawal withdrawal) {
+    AdminUserController(JdbcClient jdbc, CurrentUser currentUser, Withdrawal withdrawal, KakaoUnlink kakao) {
         this.jdbc = jdbc;
         this.currentUser = currentUser;
         this.withdrawal = withdrawal;
+        this.kakao = kakao;
     }
 
     /** blockedAt과 blockedReason은 정지했을 때만 있다. */
@@ -97,7 +99,8 @@ class AdminUserController {
     }
 
     /**
-     * 본인이 탈퇴한 것과 똑같이 지운다. 되돌릴 수 없어서 정지한 계정만 지운다 [제안]. 정지하지 않은 계정이면 409다.
+     * 본인이 탈퇴한 것과 똑같이 지운다. 되돌릴 수 없어서 정지한 계정만 지운다 [제안]. 정지하지 않은 계정이면 409,
+     * 카카오 연결을 끊지 못했으면 502다.
      * 만 14세 미만인 것을 알았거나, 정지된 사람이 지워 달라고 했을 때 쓴다 (docs/17).
      */
     @DeleteMapping("/{id}")
@@ -111,6 +114,8 @@ class AdminUserController {
         if (!blocked) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "정지한 계정이 아니다");
         }
+        // 아직 아무 줄도 잠그지 않아서 카카오를 기다려도 다른 사람을 막지 않는다
+        kakao.unlink(id);
         withdrawal.withdraw(id);
         jdbc.sql("""
                 INSERT INTO change_logs (user_id, table_name, row_id, column_name, new_value)
