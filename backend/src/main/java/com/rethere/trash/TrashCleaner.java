@@ -1,7 +1,6 @@
 package com.rethere.trash;
 
-import com.rethere.photo.PhotoStorage;
-import java.util.UUID;
+import com.rethere.review.application.usecase.ReviewCommandUseCase;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,11 +25,11 @@ public class TrashCleaner {
     private static final Logger log = LoggerFactory.getLogger(TrashCleaner.class);
 
     private final JdbcClient jdbc;
-    private final PhotoStorage photos;
+    private final ReviewCommandUseCase reviews;
 
-    TrashCleaner(JdbcClient jdbc, PhotoStorage photos) {
+    TrashCleaner(JdbcClient jdbc, ReviewCommandUseCase reviews) {
         this.jdbc = jdbc;
-        this.photos = photos;
+        this.reviews = reviews;
     }
 
     // 정해진 시각에 한 번만 돌면 그때 서버가 꺼져 있을 때 하루가 밀린다
@@ -43,22 +42,9 @@ public class TrashCleaner {
         if (trips > 0) {
             log.info("지운 지 {}일이 지난 여행 {}개를 완전히 지웠다", KEEP_DAYS, trips);
         }
-        // 탈퇴와 같이 리뷰를 번호 순서로 먼저 잠근다. 순서가 다르면 서로 기다리다 한쪽이 취소된다
-        jdbc.sql("SELECT id FROM reviews WHERE deleted_at <= now() - make_interval(days => ?) ORDER BY id FOR UPDATE")
-                .param(KEEP_DAYS).query(Integer.class).list();
-        // 확인 기록은 날짜와 응답만 남긴다. 탈퇴할 때와 같다
-        jdbc.sql("""
-                UPDATE status_checks SET note = NULL WHERE note IS NOT NULL AND review_id IN
-                    (SELECT id FROM reviews WHERE deleted_at <= now() - make_interval(days => ?))
-                """).param(KEEP_DAYS).update();
-        photos.deleteAfterCommit(jdbc.sql("""
-                DELETE FROM review_photos WHERE review_id IN
-                    (SELECT id FROM reviews WHERE deleted_at <= now() - make_interval(days => ?)) RETURNING file
-                """).param(KEEP_DAYS).query(UUID.class).list());
-        int reviews = jdbc.sql("DELETE FROM reviews WHERE deleted_at <= now() - make_interval(days => ?)")
-                .param(KEEP_DAYS).update();
-        if (reviews > 0) {
-            log.info("지운 지 {}일이 지난 리뷰 {}개를 완전히 지웠다", KEEP_DAYS, reviews);
+        int purged = reviews.purge(KEEP_DAYS);
+        if (purged > 0) {
+            log.info("지운 지 {}일이 지난 리뷰 {}개를 완전히 지웠다", KEEP_DAYS, purged);
         }
         cleanNotJoined();
         int visits = jdbc.sql("DELETE FROM screen_visits WHERE day <= (now() AT TIME ZONE 'Asia/Seoul')::date - ?")

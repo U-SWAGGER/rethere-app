@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.jayway.jsonpath.JsonPath;
 import com.rethere.TestPlaces;
+import com.rethere.place.LastChecked;
+import com.rethere.review.application.usecase.ReviewQueryUseCase;
 import com.rethere.user.TestUsers;
 import jakarta.persistence.EntityManager;
 import org.hamcrest.Matchers;
@@ -145,7 +147,7 @@ class PlaceReviewTest {
 
     @Test
     void 열_개씩_나누어_준다() throws Exception {
-        for (int i = 0; i < PlaceReviewController.PAGE_SIZE + 1; i++) {
+        for (int i = 0; i < ReviewQueryUseCase.PAGE_SIZE + 1; i++) {
             write("2026-05-01", "SAME");
         }
         list().andExpect(jsonPath("$.items", hasSize(10))).andExpect(jsonPath("$.total").value(11));

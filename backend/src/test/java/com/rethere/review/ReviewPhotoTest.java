@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.rethere.TestPlaces;
+import com.rethere.review.application.usecase.ReviewPhotoUseCase;
 import com.rethere.trash.TrashCleaner;
 import com.rethere.user.TestUsers;
 import java.awt.image.BufferedImage;
@@ -123,7 +124,7 @@ class ReviewPhotoTest {
                 image("gif", 5, 5), java.util.Arrays.copyOf(jpeg, 30), image("png", 16_001, 1_000))) {
             upload(review, me, bad).andExpect(status().isBadRequest());
         }
-        upload(review, me, new byte[ReviewPhotoController.MAX_BYTES + 1]).andExpect(status().isContentTooLarge());
+        upload(review, me, new byte[ReviewPhotoUseCase.MAX_BYTES + 1]).andExpect(status().isContentTooLarge());
         assertThat(files()).isEmpty();
     }
 
