@@ -37,13 +37,15 @@ export type Friends = {
   list: { id: number; nickname: string; state: 'RECEIVED' | 'SENT' | 'FRIEND' }[];
 };
 
-// GET /api/notifications. 최근 50개다. title은 여행, 작품, 장소의 이름, actorName은 알림을 일으킨 사람이다
+// GET /api/notifications. 최근 50개다. title은 여행, 작품, 장소의 이름이나 소식의 제목, actorName은 알림을 일으킨 사람이다
 export type Notification = {
   id: number;
-  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'TRIP_EDITED' | 'TRIP_HANDED_OVER' | 'ANNIVERSARY' | 'REQUEST_DONE' | 'REQUEST_CLOSED';
+  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'TRIP_EDITED' | 'TRIP_HANDED_OVER' | 'ANNIVERSARY' | 'REQUEST_DONE' | 'REQUEST_CLOSED' | 'NEWS' | 'NEWS_AGREED';
   targetId: number;
   title: string | null;
   logKey: string | null; // 리뷰 요청에만 있다
+  note: string | null; // note와 path는 새 소식에만 있다
+  path: string | null;
   actorName: string | null;
   at: string;
   read: boolean;
@@ -78,8 +80,16 @@ export type AdminRequest = Omit<OpenRequest, 'mine'> & {
   createdAt: string;
 };
 
-// GET·PATCH /api/me/notification-settings. 바꿀 때는 바꿀 것만 보낸다
-export type NotificationSettings = { reviewRequest: boolean; tripEdited: boolean };
+// GET /api/me/notification-settings. newsAgreedAt은 새 소식을 받겠다고 한 때이고, 받지 않으면 null이다
+export type NotificationSettings = { reviewRequest: boolean; tripEdited: boolean; newsAgreedAt: string | null };
+// PATCH /api/me/notification-settings. 바꿀 것만 보낸다
+export type NotificationChange = { reviewRequest?: boolean; tripEdited?: boolean; news?: boolean };
+
+// GET /api/admin/news. 관리자만 본다. agreed는 지금 보내면 받을 사람 수, people은 받은 사람 수다
+export type AdminNews = {
+  agreed: number;
+  sent: { id: number; title: string; note: string; path: string; sentAt: string; people: number }[];
+};
 
 // GET /api/me
 export type Me = {

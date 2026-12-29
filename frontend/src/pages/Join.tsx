@@ -50,9 +50,15 @@ const AGREEMENTS = [
     Text: MapText,
     note: '지도를 볼 때 이용 정보가 네이버에 전달돼요. 동의하지 않아도 가입할 수 있어요.',
   },
+  {
+    key: 'news',
+    required: false,
+    text: '새 소식 받기 (광고)',
+    note: '새 작품이나 이벤트 소식을 알림함으로 보내 드려요. 동의한 때는 끄거나 탈퇴할 때까지 보관하고, 내 정보에서 언제든 끌 수 있어요. 동의하지 않아도 가입할 수 있어요.',
+  },
 ] as const;
 
-const agreeAll = (on: boolean) => ({ ageOver14: on, terms: on, privacy: on, map: on });
+const agreeAll = (on: boolean) => ({ ageOver14: on, terms: on, privacy: on, map: on, news: on });
 
 // 가입. 처음 로그인한 사람만 본다. 약관에 동의한 다음 이름을 적는다
 export default function Join() {
@@ -92,13 +98,15 @@ export default function Join() {
     if (!name.trim()) return setError('이름을 적어 주세요.');
     setSaving(true);
     try {
-      const { map, ...required } = agreed;
+      const { map, news, ...required } = agreed;
       await api('/api/signup', 'POST', { nickname: name, ...required });
       if (map) {
         choose('yes');
         // 계정에 남기지 못해도 가입은 끝났다. 다른 기기에서는 지도를 열 때 다시 묻는다
         await api('/api/me/map-consent', 'PUT').catch(() => {});
       }
+      // 남기지 못하면 소식이 가지 않을 뿐이다. 내 정보에서 다시 켤 수 있다
+      if (news) await api('/api/me/notification-settings', 'PATCH', { news }).catch(() => {});
       // 이름을 머리말에 보여주려고 다시 읽는다. 실패해도 가입은 끝났으므로 넘어간다
       await reload().catch(() => {});
       navigate(takeReturnTo(), { replace: true });

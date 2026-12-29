@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import Layout from './components/Layout';
 import Admin from './pages/Admin';
 import AdminChecks from './pages/AdminChecks';
+import AdminNews from './pages/AdminNews';
 import AdminPlaces from './pages/AdminPlaces';
 import AdminReports from './pages/AdminReports';
 import AdminRequests from './pages/AdminRequests';
@@ -86,6 +87,7 @@ export const router = createBrowserRouter([
           { path: 'requests', element: <AdminRequests /> },
           { path: 'places', element: <AdminPlaces /> },
           { path: 'users', element: <AdminUsers /> },
+          { path: 'news', element: <AdminNews /> },
         ],
       },
 

@@ -57,6 +57,7 @@ class WithdrawalTest {
     void 사용자와_로그인_수단_동의_친구_알림이_지워진다() throws Exception {
         jdbc.update("INSERT INTO user_logins VALUES ('KAKAO', ?, ?), ('NAVER', ?, ?)", "k" + me, me, "n" + me, me);
         jdbc.update("INSERT INTO user_consents VALUES (?, 'TERMS', now()), (?, 'NAVER_MAP', now())", me, me);
+        jdbc.update("INSERT INTO notification_settings (user_id, news_agreed_at) VALUES (?, now())", me);
         jdbc.update("INSERT INTO friendships (requester_id, receiver_id, requested_at) VALUES (?, ?, now())", me, friend);
         jdbc.update("INSERT INTO notifications (user_id, type, target_id, actor_id, send_at)"
                 + " VALUES (?, 'FRIEND_REQUEST', ?, ?, now())", friend, me, me);

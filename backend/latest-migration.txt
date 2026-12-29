@@ -1,1 +1,1 @@
-V38__place_requests.sql
+V39__news.sql
