@@ -50,6 +50,8 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         .requestMatchers(HttpMethod.GET, PAGES).permitAll()
                         .requestMatchers(HttpMethod.HEAD, PAGES).permitAll()
+                        // 카카오의 서버가 부른다. 카카오인지는 컨트롤러가 키로 확인한다
+                        .requestMatchers(HttpMethod.POST, KakaoWebhookController.PATH).permitAll()
                         // 가입을 끝내지 않은 사람도 부르는 것은 이 둘뿐이다
                         .requestMatchers(HttpMethod.GET, "/api/me").access(only(currentUser, user -> true))
                         .requestMatchers(HttpMethod.POST, "/api/signup").access(only(currentUser, user -> true))
@@ -83,7 +85,7 @@ class SecurityConfig {
                             response.sendRedirect("/login/done?failed" + (cancelled ? "=cancelled" : ""));
                         }))
                 // 화면은 XSRF-TOKEN 쿠키의 값을 X-XSRF-TOKEN 머리말에 넣어 보낸다. GET에는 필요 없다
-                .csrf(csrf -> csrf.spa())
+                .csrf(csrf -> csrf.spa().ignoringRequestMatchers(KakaoWebhookController.PATH))
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
                         .deleteCookies("JSESSIONID")

@@ -210,6 +210,22 @@ class SocialLoginTest {
         assertThat(after.split(";")[0]).isNotEqualTo(before.split(";")[0]);
     }
 
+    @Test
+    void 카카오에서_연결을_끊었어도_다시_로그인하면_돌아온다() throws Exception {
+        answer.set("{\"id\":200}");
+        HttpClient http = browser();
+        login(http, "kakao");
+        String me = id(http);
+        jdbc.update("UPDATE users SET unlinked_at = now() WHERE id = ?", Integer.valueOf(me));
+        assertThat(get(http, "/api/me").statusCode()).isEqualTo(401);
+
+        HttpClient again = browser();
+        login(again, "kakao");
+        assertThat(id(again)).isEqualTo(me);
+        assertThat(jdbc.queryForObject("SELECT unlinked_at IS NULL FROM users WHERE id = ?", Boolean.class,
+                Integer.valueOf(me))).isTrue();
+    }
+
     private HttpResponse<String> login(HttpClient http, String company) throws Exception {
         return get(http, "/api/login/callback/" + company + "?code=c&state=" + state(http, company));
     }

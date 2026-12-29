@@ -56,6 +56,8 @@ class SocialUserService extends DefaultOAuth2UserService {
         String provider = company.getRegistrationId().toUpperCase(Locale.ROOT);
         Integer id = users.findIdByLogin(provider, memberId.toString())
                 .orElseGet(() -> users.createWithLogin(provider, memberId.toString()));
+        // 정지한 사람도 카카오에 다시 연결됐으므로 비운다
+        users.clearUnlinked(id);
         if (users.findById(id).filter(User::isBlocked).isPresent()) {
             throw new BlockedException(id);
         }

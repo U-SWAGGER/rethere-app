@@ -30,6 +30,19 @@ public interface UserRepository extends JpaRepository<User, Integer> {
             + " WHERE user_id = :id AND provider = 'KAKAO'")
     List<String> findKakaoIds(Integer id);
 
+    /** 카카오에서 연결을 끊었다. 이미 적었으면 처음 때를 둔다. 다른 회사로도 로그인할 수 있으면 적지 않는다. */
+    @Transactional
+    @Modifying
+    @Query(nativeQuery = true, value = "UPDATE users u SET unlinked_at = now() FROM user_logins l"
+            + " WHERE l.user_id = u.id AND l.provider = 'KAKAO' AND l.provider_user_id = :kakaoId AND u.unlinked_at IS NULL"
+            + " AND NOT EXISTS (SELECT 1 FROM user_logins o WHERE o.user_id = u.id AND o.provider <> 'KAKAO')")
+    void markUnlinked(String kakaoId);
+
+    @Transactional
+    @Modifying(clearAutomatically = true)
+    @Query(nativeQuery = true, value = "UPDATE users SET unlinked_at = NULL WHERE id = :id AND unlinked_at IS NOT NULL")
+    void clearUnlinked(Integer id);
+
     /** 이미 가입했으면 0을 돌려준다. 두 번 눌러 함께 들어와도 한 번만 된다. */
     @Modifying(clearAutomatically = true)
     @Query("UPDATE User u SET u.nickname = :nickname, u.friendCode = :friendCode, u.joinedAt = :now"
