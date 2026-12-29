@@ -47,11 +47,11 @@ public class TripAccess {
         return me.id();
     }
 
-    /** 이 여행을 볼 수 있는 사용자의 번호. 지운 여행이면 아무도 없다. 요청이 아니라 열어 둔 연결을 확인할 때 쓴다. */
+    /** 이 여행을 볼 수 있는 사용자의 번호. 정지한 사람은 뺀다. 지운 여행이면 아무도 없다. 요청이 아니라 열어 둔 연결을 확인할 때 쓴다. */
     Set<Integer> memberUserIds(int tripId) {
         return jdbc.sql("""
-                SELECT m.user_id FROM trip_members m JOIN trips t ON t.id = m.trip_id
-                WHERE t.id = ? AND t.deleted_at IS NULL AND m.status = 'JOINED'
+                SELECT m.user_id FROM trip_members m JOIN trips t ON t.id = m.trip_id JOIN users u ON u.id = m.user_id
+                WHERE t.id = ? AND t.deleted_at IS NULL AND m.status = 'JOINED' AND u.blocked_at IS NULL
                 """).param(tripId).query(Integer.class).set();
     }
 

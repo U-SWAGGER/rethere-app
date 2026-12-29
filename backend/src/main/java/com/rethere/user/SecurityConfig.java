@@ -66,6 +66,11 @@ class SecurityConfig {
                                 .oidcUserService(socialUsers::loadGoogleUser))
                         .successHandler((request, response, user) -> response.sendRedirect("/login/done"))
                         .failureHandler((request, response, error) -> {
+                            if (error instanceof BlockedException blocked) {
+                                // 이름은 겹칠 수 있어서, 문의할 때 알려 줄 계정 번호를 본인에게 보여준다
+                                response.sendRedirect("/login/done?failed=blocked&account=" + blocked.userId());
+                                return;
+                            }
                             // 오류 종류만 남긴다. 주소로 받은 값이라 줄바꿈 같은 글자는 바꾼다
                             String code = error instanceof OAuth2AuthenticationException e
                                     ? e.getError().getErrorCode().replaceAll("[^\\w-]", "_")

@@ -37,14 +37,14 @@ class AdminReportController {
     }
 
     /**
-     * @param reviewId 신고한 리뷰. 고치기 요청이면 null이고, nickname부터 content까지도 null이다
+     * @param reviewId 신고한 리뷰. 고치기 요청이면 null이고, userId부터 content까지도 null이다
      * @param reason 값은 V 파일의 reports에 있다
      * @param note 고치기 요청에 적은 글. 없으면 null이다
      * @param open 장소 화면이 열리는가. 숨겼거나, 위치를 공개하지 않는데 안내가 없으면 거짓이다
-     * @param nickname 리뷰를 쓴 사람
+     * @param nickname 리뷰를 쓴 사람. userId는 그 사람의 번호이고 계정을 정지할 때 쓴다
      */
     record Report(int id, Integer reviewId, String reason, String note, Instant createdAt, int placeId, String placeName,
-            boolean open, String nickname, LocalDate visitedOn, Integer rating, String content) {
+            boolean open, Integer userId, String nickname, LocalDate visitedOn, Integer rating, String content) {
     }
 
     private record Target(int placeId, boolean deleted) {
@@ -59,7 +59,7 @@ class AdminReportController {
         return jdbc.sql("""
                 SELECT p.id AS place_id, p.name AS place_name, t.id, t.review_id, t.reason, t.note, t.created_at,
                        p.visibility <> '숨김' AND (p.location_visibility = 'EXACT' OR COALESCE(p.notice, '') <> '') AS open,
-                       u.nickname, r.visited_on, r.rating, r.content
+                       u.id AS user_id, u.nickname, r.visited_on, r.rating, r.content
                 FROM reports t LEFT JOIN reviews r ON r.id = t.review_id LEFT JOIN users u ON u.id = r.user_id
                     JOIN places p ON p.id = COALESCE(t.place_id, r.place_id)
                 WHERE t.status = 'WAITING' AND r.deleted_at IS NULL ORDER BY t.id

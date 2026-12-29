@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 지운 지 30일이 지난 것을 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
+ * 지운 지 30일이 지난 것과, 로그인만 하고 30일 동안 가입하지 않은 사람을 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
  */
 @Component
 public class TrashCleaner {
@@ -56,5 +56,21 @@ public class TrashCleaner {
         if (reviews > 0) {
             log.info("지운 지 {}일이 지난 리뷰 {}개를 완전히 지웠다", KEEP_DAYS, reviews);
         }
+        cleanNotJoined();
+    }
+
+    /** 동의를 받기 전에 저장한 회원 번호를 오래 두지 않는다 [결정, 2026-12-29]. 다시 로그인하면 새로 만든다. */
+    private void cleanNotJoined() {
+        // 먼저 잠근다. 그사이 가입을 끝냈으면 여기서 빠지고, 뒤에 가입하려고 하면 없는 사용자가 된다
+        Integer[] ids = jdbc.sql("""
+                SELECT id FROM users WHERE joined_at IS NULL AND created_at <= now() - make_interval(days => ?)
+                ORDER BY id FOR UPDATE
+                """).param(KEEP_DAYS).query(Integer.class).list().toArray(Integer[]::new);
+        if (ids.length == 0) {
+            return;
+        }
+        jdbc.sql("DELETE FROM user_logins WHERE user_id = ANY (:ids)").param("ids", ids).update();
+        jdbc.sql("DELETE FROM users WHERE id = ANY (:ids)").param("ids", ids).update();
+        log.info("{}일 동안 가입하지 않은 {}명을 지웠다", KEEP_DAYS, ids.length);
     }
 }

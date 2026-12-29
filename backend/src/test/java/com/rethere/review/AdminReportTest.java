@@ -89,6 +89,7 @@ class AdminReportTest {
         list().andExpect(jsonPath(at(first) + ".reviewId").value(review))
                 .andExpect(jsonPath(at(first) + ".reason").value("AD"))
                 .andExpect(jsonPath(at(first) + ".nickname").value("지어낸 회원"))
+                .andExpect(jsonPath(at(first) + ".userId").value(writer))
                 .andExpect(jsonPath(at(first) + ".content").value("지어낸 글"))
                 .andExpect(jsonPath(at(first) + ".placeName").value("지어낸 장소"))
                 .andExpect(jsonPath(at(second) + ".reviewId").value((Object) null))
