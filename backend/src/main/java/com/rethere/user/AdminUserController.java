@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * 관리자가 계정을 정지하고 푼다 [결정, 2026-12-29]. 기한은 없고, 고객센터로 문의를 받으면 관리자가 판단해서 푼다.
+ * 관리자가 계정을 정지하고, 풀고, 지운다 [결정, 2026-12-29]. 기한은 없고, 고객센터로 문의를 받으면 관리자가 판단해서 푼다.
  * 관리자인지는 SecurityConfig가 /api/admin 전체에서 확인한다. 정지한 사람은 CurrentUser가 로그인하지 않은 것으로 다룬다.
  */
 @RestController
@@ -28,10 +29,12 @@ class AdminUserController {
 
     private final JdbcClient jdbc;
     private final CurrentUser currentUser;
+    private final Withdrawal withdrawal;
 
-    AdminUserController(JdbcClient jdbc, CurrentUser currentUser) {
+    AdminUserController(JdbcClient jdbc, CurrentUser currentUser, Withdrawal withdrawal) {
         this.jdbc = jdbc;
         this.currentUser = currentUser;
+        this.withdrawal = withdrawal;
     }
 
     /** blockedAt과 blockedReason은 정지했을 때만 있다. */
@@ -91,6 +94,28 @@ class AdminUserController {
                 SELECT ?, 'users', id, 'blocked_at', blocked_at::text FROM users WHERE id = ?
                 """).params(currentUser.get().getId(), id).update();
         jdbc.sql("UPDATE users SET blocked_at = NULL, blocked_reason = NULL WHERE id = ?").param(id).update();
+    }
+
+    /**
+     * 본인이 탈퇴한 것과 똑같이 지운다. 되돌릴 수 없어서 정지한 계정만 지운다 [제안]. 정지하지 않은 계정이면 409다.
+     * 만 14세 미만인 것을 알았거나, 정지된 사람이 지워 달라고 했을 때 쓴다 (docs/17).
+     */
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void delete(@PathVariable int id) {
+        // 탈퇴는 여행을 사용자보다 먼저 잠근다. 여기서 사용자를 먼저 잠그면 서로 기다리다 멈춘다
+        boolean blocked = jdbc.sql("SELECT blocked_at IS NOT NULL FROM users WHERE id = ? AND joined_at IS NOT NULL")
+                .param(id).query(Boolean.class).optional()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!blocked) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "정지한 계정이 아니다");
+        }
+        withdrawal.withdraw(id);
+        jdbc.sql("""
+                INSERT INTO change_logs (user_id, table_name, row_id, column_name, new_value)
+                VALUES (?, 'users', ?, 'deleted_at', now()::text)
+                """).params(currentUser.get().getId(), id).update();
     }
 
     private Target lock(int id) {

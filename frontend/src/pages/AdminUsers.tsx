@@ -9,7 +9,7 @@ import { ago, until } from '../dates';
 
 const REASON_MAX = 200;
 
-// 운영: 계정을 정지하고 푼다. 찾는 말이 없으면 정지한 계정이 나온다. 관리자인지는 틀(Admin)에서 본다
+// 운영: 계정을 정지하고, 풀고, 지운다. 찾는 말이 없으면 정지한 계정이 나온다. 관리자인지는 틀(Admin)에서 본다
 export default function AdminUsers() {
   // 리뷰 신고에서 쓴 사람의 번호를 달고 들어온다
   const [params, setParams] = useSearchParams();
@@ -112,18 +112,20 @@ export default function AdminUsers() {
 function UserForm({ user, onDone }: { user: AdminUser; onDone: (message: string) => void }) {
   const { openLogin } = useAuth();
   const [reason, setReason] = useState('');
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<'block' | 'delete'>();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
 
   const send = async () => {
-    setAsking(false);
+    const deleting = asking === 'delete';
+    setAsking(undefined);
     setSending(true);
     setError('');
     try {
-      if (user.blockedAt) await api(`/api/admin/users/${user.id}/unblock`, 'POST');
+      if (deleting) await api(`/api/admin/users/${user.id}`, 'DELETE');
+      else if (user.blockedAt) await api(`/api/admin/users/${user.id}/unblock`, 'POST');
       else await api(`/api/admin/users/${user.id}/block`, 'POST', { reason });
-      onDone(`${user.nickname}: ${user.blockedAt ? '정지를 풀었어요.' : '계정을 정지했어요.'}`);
+      onDone(`${user.nickname}: ${deleting ? '계정을 지웠어요.' : user.blockedAt ? '정지를 풀었어요.' : '계정을 정지했어요.'}`);
     } catch (e) {
       const status = e instanceof ApiError ? e.status : 0;
       if (status === 409 || status === 404) onDone('그사이 바뀌었거나 탈퇴한 계정이에요. 다시 불러왔어요.');
@@ -137,7 +139,7 @@ function UserForm({ user, onDone }: { user: AdminUser; onDone: (message: string)
   const ask = () => {
     if (!user.blockedAt && !reason.trim()) return setError('정지하는 까닭을 적어 주세요.');
     setError('');
-    setAsking(true);
+    setAsking('block');
   };
 
   return (
@@ -190,10 +192,24 @@ function UserForm({ user, onDone }: { user: AdminUser; onDone: (message: string)
             <button type="button" className="btn pri" disabled={sending} onClick={ask}>
               {user.blockedAt ? '정지 풀기' : '계정 정지'}
             </button>
+            {user.blockedAt && (
+              <button type="button" className="btn sec2" disabled={sending} onClick={() => setAsking('delete')}>
+                계정 지우기
+              </button>
+            )}
           </div>
         </>
       )}
-      {asking && (
+      {asking === 'delete' && (
+        <AskDialog
+          title="이 계정을 지울까요?"
+          text="되돌릴 수 없어요. 본인이 탈퇴한 것처럼 리뷰와 사진, 혼자 쓰던 여행까지 지워져요."
+          yes="지우기"
+          onYes={send}
+          onClose={() => setAsking(undefined)}
+        />
+      )}
+      {asking === 'block' && (
         <AskDialog
           title={user.blockedAt ? '정지를 풀까요?' : '이 계정을 정지할까요?'}
           text={
@@ -203,7 +219,7 @@ function UserForm({ user, onDone }: { user: AdminUser; onDone: (message: string)
           }
           yes={user.blockedAt ? '풀기' : '정지하기'}
           onYes={send}
-          onClose={() => setAsking(false)}
+          onClose={() => setAsking(undefined)}
         />
       )}
     </div>
