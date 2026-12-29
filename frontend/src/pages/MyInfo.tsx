@@ -7,6 +7,7 @@ import { useAuth, useMember } from '../auth';
 import MyRequests from '../components/MyRequests';
 import NotificationSettings from '../components/NotificationSettings';
 import QuitDialog from '../components/QuitDialog';
+import UsageSettings from '../components/UsageSettings';
 
 // 내 정보
 export default function MyInfo() {
@@ -120,6 +121,7 @@ export default function MyInfo() {
         </section>
         <NotificationSettings />
         <MyRequests />
+        <UsageSettings />
         <section className="mew">
           <h2 className="h2" style={{ fontSize: '23px' }}>
             친구

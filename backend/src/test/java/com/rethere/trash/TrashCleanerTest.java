@@ -97,6 +97,17 @@ class TrashCleanerTest {
                 .containsExactlyInAnyOrder(recent, member);
     }
 
+    @Test
+    void 센_지_90일이_지난_방문_수만_지운다() {
+        jdbc.update("INSERT INTO screen_visits SELECT (now() AT TIME ZONE 'Asia/Seoul')::date - ago, 'HOME', 1"
+                + " FROM unnest(ARRAY[0, 89, 90, 200]) ago");
+
+        cleaner.clean();
+
+        assertThat(jdbc.queryForList("SELECT (now() AT TIME ZONE 'Asia/Seoul')::date - day FROM screen_visits ORDER BY 1",
+                Integer.class)).containsExactly(0, 89);
+    }
+
     private int firstLogin(int user, String ago) {
         jdbc.update("UPDATE users SET created_at = now() - ?::interval WHERE id = ?", ago, user);
         jdbc.update("INSERT INTO user_logins (provider, provider_user_id, user_id) VALUES ('KAKAO', ?, ?)",

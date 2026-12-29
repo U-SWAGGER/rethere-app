@@ -7,6 +7,7 @@ import AdminPlaces from './pages/AdminPlaces';
 import AdminReports from './pages/AdminReports';
 import AdminRequests from './pages/AdminRequests';
 import AdminUsers from './pages/AdminUsers';
+import AdminVisits from './pages/AdminVisits';
 import Been from './pages/Been';
 import Friends from './pages/Friends';
 import Help from './pages/Help';
@@ -88,6 +89,7 @@ export const router = createBrowserRouter([
           { path: 'places', element: <AdminPlaces /> },
           { path: 'users', element: <AdminUsers /> },
           { path: 'news', element: <AdminNews /> },
+          { path: 'visits', element: <AdminVisits /> },
         ],
       },
 

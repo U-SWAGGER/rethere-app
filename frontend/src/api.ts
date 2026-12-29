@@ -1,5 +1,6 @@
 import type { PlaceReason, ReviewReason } from './report';
 import type { Answer, Tag } from './review';
+import type { Screen } from './screens';
 
 // API를 부른다. 성공이 아니면 상태 코드를 담은 ApiError를 던진다
 export class ApiError extends Error {
@@ -99,6 +100,13 @@ export type Me = {
   admin: boolean;
   providers: (keyof typeof PROVIDER)[];
   mapConsent: boolean;
+  usageConsent: boolean; // 이용 기록 분석에 동의했는가
+};
+
+// GET /api/admin/visits. 관리자만 본다. agreed는 지금 동의한 사람 수이고, 많이 본 화면이 앞이다
+export type AdminVisits = {
+  agreed: number;
+  screens: { screen: Screen; days7: number; days30: number; days90: number }[];
 };
 
 // GET /api/trips. 날짜는 "2027-01-14" 모양이고, 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지다.
