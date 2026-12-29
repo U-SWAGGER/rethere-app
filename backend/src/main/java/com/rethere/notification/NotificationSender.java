@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class NotificationSender {
 
+    /** 새 소식을 받는 사람. 동의한 지 2년이 지나면 다시 동의할 때까지 보내지 않는다 (정보통신망법 제50조 8항) */
+    static final String READS_NEWS = "news_agreed_at > CAST(:now AS TIMESTAMPTZ) - INTERVAL '2 years'";
+
     private final JdbcClient jdbc;
 
     NotificationSender(JdbcClient jdbc) {
@@ -26,6 +29,21 @@ public class NotificationSender {
     /** 서버가 정한 시각에 보이게 한다. 같은 것을 여러 번 넣어도 한 번만 간다. */
     public void schedule(int userId, NotificationType type, int targetId, Instant sendAt) {
         insert(userId, type, targetId, null, sendAt);
+    }
+
+    /** 새 소식을 받겠다고 한 사람 모두에게 바로 보낸다. 보낸 사람 수를 돌려준다. */
+    int sendNews(int newsId, Instant now) {
+        return jdbc.sql("""
+                INSERT INTO notifications (user_id, type, target_id, send_at)
+                SELECT user_id, 'NEWS', :news, CAST(:now AS TIMESTAMPTZ) FROM notification_settings
+                WHERE
+                """ + READS_NEWS)
+                .param("news", newsId).param("now", now.atOffset(ZoneOffset.UTC)).update();
+    }
+
+    int countNewsReaders(Instant now) {
+        return jdbc.sql("SELECT count(*) FROM notification_settings WHERE " + READS_NEWS)
+                .param("now", now.atOffset(ZoneOffset.UTC)).query(Integer.class).single();
     }
 
     private void insert(int userId, NotificationType type, int targetId, Integer actorId, Instant sendAt) {

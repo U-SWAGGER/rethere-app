@@ -1,7 +1,7 @@
 import type { Notification } from './api';
 
 /** 알림의 글과, 눌렀을 때 갈 주소. 여행 번호나 작품 번호는 targetId에 있다 */
-export function notificationText({ type, targetId, title, logKey, actorName }: Notification): {
+export function notificationText({ type, targetId, title, logKey, note, path, actorName }: Notification): {
   title: string;
   note: string;
   to: string;
@@ -37,6 +37,11 @@ export function notificationText({ type, targetId, title, logKey, actorName }: N
       return { title: '찾아 달라고 한 장소를 지도에 올렸어요', note: title ?? '', to: `/places/${targetId}` };
     case 'REQUEST_CLOSED':
       return { title: `‘${title}’ 찾기 요청을 마쳤어요`, note: '올리지 못한 까닭을 내 정보에서 볼 수 있어요', to: '/me' };
+    // 광고는 앞에 (광고)를 적는다 (정보통신망법 시행령 별표 6)
+    case 'NEWS':
+      return { title: `(광고) ${title}`, note: note ?? '', to: path ?? '/' };
+    case 'NEWS_AGREED':
+      return { title: '새 소식 받기에 동의했어요', note: 'U-SWAGGER 팀이 보내요. 내 정보에서 언제든 끌 수 있어요', to: '/me' };
   }
 }
 
