@@ -65,6 +65,7 @@ bash infra/smoke.sh
 | `POSTGRES_DB` | `rethere` | 쓰지 않는다. 아래 주소에 적는다 |
 | `SPRING_DATASOURCE_URL` | 확인용 DB | `jdbc:postgresql://<DB 주소>:5432/<DB 이름>?sslmode=require` |
 | `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET` | 켜지지만 로그인이 안 된다 | 카카오의 REST API 키와 클라이언트 시크릿 |
+| `KAKAO_ADMIN_KEY` | 켜지고 탈퇴도 되지만 카카오에 연결이 남는다 | 카카오의 어드민 키. 실제 사용자를 받기 전에 꼭 적는다 |
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 켜지지만 네이버 로그인이 안 된다 | 네이버 애플리케이션의 키 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 켜지지만 구글 로그인이 안 된다 | 구글 OAuth 클라이언트의 키 |
 | `SITE_ADDRESS` | `http://localhost` | 도메인만 적는다 (`example.com`). https가 저절로 켜진다 |
@@ -107,6 +108,8 @@ bash infra/smoke.sh
 네이버와 구글도 같다. 끝의 `kakao`를 `naver`, `google`로 바꿔 각 회사의 콘솔에 등록한다.
 
 배포용 구성을 PC에서 켠 `http://localhost`에서 카카오, 네이버, 구글 로그인이 모두 되는 것을 확인했다(2026-12-28). **서버 주소는 아직 등록하지 않았다.** 주소가 정해지면 세 콘솔에 더하고 다시 확인한다. 전에 등록한 주소는 지우지 않는다.
+
+탈퇴할 때 카카오와의 연결을 끊으려면 `.env`에 `KAKAO_ADMIN_KEY`도 적는다. 이 키로 누구의 연결이든 끊을 수 있으니 서버에만 둔다. **진짜 키로는 아직 확인하지 않았다.**
 
 주소를 등록하지 않으면 이렇게 보인다.
 

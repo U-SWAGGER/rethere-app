@@ -26,6 +26,10 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     @Query(nativeQuery = true, value = "SELECT provider FROM user_logins WHERE user_id = :id ORDER BY provider")
     List<String> findProviders(Integer id);
 
+    @Query(nativeQuery = true, value = "SELECT provider_user_id FROM user_logins"
+            + " WHERE user_id = :id AND provider = 'KAKAO'")
+    List<String> findKakaoIds(Integer id);
+
     /** 이미 가입했으면 0을 돌려준다. 두 번 눌러 함께 들어와도 한 번만 된다. */
     @Modifying(clearAutomatically = true)
     @Query("UPDATE User u SET u.nickname = :nickname, u.friendCode = :friendCode, u.joinedAt = :now"
