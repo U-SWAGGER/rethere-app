@@ -35,6 +35,7 @@ docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db d
 
 ```bash
 bash infra/smoke.sh
+bash infra/access-log-test.sh   # 접속 기록의 90일과 Caddy의 로그만. Caddy의 버전이나 설정을 고쳤을 때
 ```
 
 ## 구성
@@ -110,10 +111,17 @@ docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 git
    docker compose --env-file .env -f infra/compose.deploy.yaml up -d --build --wait
    ```
 
-5. 접속 기록을 남기고 90일이 지나면 지우게 한다. **아직 설정이 없다.** 처리방침(docs/17)에 적은 기간이라 공개하기 전에 넣는다.
+5. 접속 기록을 본다. 따로 켤 것은 없고 90일이 지나면 지워진다 ([docs/22](../docs/22-메트릭과로그.md) 5장). **`client_ip`가 내 진짜 IP인지 확인한다.** 앞에 CloudFront나 로드 밸런서를 두면 그것의 IP가 남는다.
+
+   ```bash
+   docker compose --env-file .env -f infra/compose.deploy.yaml exec web tail -n 3 /var/log/caddy/access.log
+   ```
+
 6. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. DB에 밖에서 접속되지 않는 것도 본다.
 
 인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다. 올린 사진이 모두 사라지고 되돌릴 수 없다.** 인증서도 다시 받아야 하는데, 자주 받으면 발급이 한동안 막힌다.
+
+접속 기록(`web_logs` 볼륨)도 `down -v`를 하면 사라진다. 전체 IP가 있으므로 다른 컨테이너에 연결하지 않고 백업에서 뺀다. web의 상태가 `unhealthy`이면 `logs web`에서 `access-log`를 본다. 지우는 일이 멈춘 것일 수 있다.
 
 사진은 그 서버의 디스크에만 있다. 서버를 지우거나 바꾸면 함께 사라지니 먼저 옮긴다. S3로 바꾸는 것과 이미 올린 사진을 옮기는 것은 #52에서 따로 한다.
 

@@ -85,6 +85,8 @@ logging:
     org.hibernate.orm.jdbc.error: off
     org.hibernate.orm.jdbc.warn: off
 rethere:
+  # 앞의 Caddy가 만든 요청 번호를 쓸지. 백엔드에 바로 요청할 수 있는 곳에서는 켜지 않는다. 배포용 구성만 켠다 (docs/22)
+  trust-request-id: ${TRUST_REQUEST_ID:false}
   # 사진을 두는 폴더. 상대 경로면 서버를 켠 폴더가 기준이다. 배포할 때는 절대 경로를 적는다
   photo-dir: ${PHOTO_DIR:.photos}
   # 탈퇴할 때 카카오와의 연결을 끊고, 카카오가 보낸 웹훅이 맞는지 확인한다. 키가 없으면 끊지 않고 탈퇴하고, 웹훅은 받지 않는다

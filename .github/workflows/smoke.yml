@@ -17,6 +17,8 @@ on:
       # 로그인 쿠키, CSRF, 돌아올 주소와 사진 폴더
       - backend/src/main/java/com/rethere/user/SecurityConfig.java
       - backend/src/main/java/com/rethere/photo/PhotoStorage.java
+      # 요청 번호와 로그의 칸
+      - backend/src/main/java/com/rethere/global/log/**
       - .github/workflows/smoke.yml
   push:
     branches: [main, develop]
@@ -42,3 +44,11 @@ jobs:
           cache-to: type=gha,mode=max
       # 비밀번호나 .env가 필요 없다. 컨테이너와 볼륨은 끝나면 스스로 지운다
       - run: bash infra/smoke.sh
+  access-log:
+    name: access log test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # 접속 기록이 90일 뒤에 지워지는지, Caddy의 로그에 비밀값이 없는지. Caddy의 버전을 올려도 여기서 걸린다
+      - run: bash infra/access-log-test.sh
