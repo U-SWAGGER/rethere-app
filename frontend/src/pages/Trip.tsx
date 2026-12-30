@@ -8,6 +8,7 @@ import JustJoined from '../components/JustJoined';
 import LoadTrip from '../components/LoadTrip';
 import { NEW_WRITING } from '../components/MessageComposer';
 import ShareTrip from '../components/ShareTrip';
+import TripChanges from '../components/TripChanges';
 import TripCosts from '../components/TripCosts';
 import TripCrumb from '../components/TripCrumb';
 import TripMembers from '../components/TripMembers';
@@ -29,6 +30,8 @@ export default function Trip() {
   const [dialog, setDialog] = useState<'share' | 'image' | 'invite'>();
   // 친구를 부르거나 내 이름을 연동하면 뒤에 있는 일행 목록을 새로 불러온다
   const [invited, setInvited] = useState(0);
+  // 메모를 바꾸면 아래의 변경 로그를 새로 불러온다
+  const [memoChanged, setMemoChanged] = useState(0);
 
   return (
     <LoadTrip>
@@ -123,7 +126,8 @@ export default function Trip() {
                   invited={invited}
                   onInvite={() => setDialog('invite')}
                 />
-                <TripMemos key={trip.id} tripId={trip.id} />
+                <TripMemos key={trip.id} tripId={trip.id} onChange={() => setMemoChanged((n) => n + 1)} />
+                <TripChanges key={`changes-${trip.id}`} tripId={trip.id} changed={memoChanged} />
               </div>
             )}
           </section>

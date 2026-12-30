@@ -37,11 +37,13 @@ class MemoController {
     private final JdbcClient jdbc;
     private final TripAccess access;
     private final TripLock lock;
+    private final TripChanges changes;
 
-    MemoController(JdbcClient jdbc, TripAccess access, TripLock lock) {
+    MemoController(JdbcClient jdbc, TripAccess access, TripLock lock, TripChanges changes) {
         this.jdbc = jdbc;
         this.access = access;
         this.lock = lock;
+        this.changes = changes;
     }
 
     /** authorName은 적은 사람이다. 다른 사람이 고쳐도 바뀌지 않는다. */
@@ -61,11 +63,13 @@ class MemoController {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Memo create(@PathVariable int tripId, @RequestBody Map<String, Object> body) {
         int me = lock.requireMember(tripId);
-        return jdbc.sql("""
+        Memo saved = jdbc.sql("""
                 WITH saved AS (
                     INSERT INTO trip_memos (trip_id, content, created_by, updated_by) VALUES (?, ?, ?, ?) RETURNING *)
                 """ + SELECT.formatted("saved")).params(tripId, clean(body.get("content")), me, me)
                 .query(Memo.class).single();
+        changes.record(tripId, me, TripChanges.Area.MEMO, TripChanges.Action.ADDED);
+        return saved;
     }
 
     /** 보낸 값만 바꾼다. 한 사람이 체크하고 다른 사람이 글을 고쳐도 둘 다 남는다. 두 값 모두 null로 비울 수 없다. */
@@ -81,7 +85,7 @@ class MemoController {
         if (body.containsKey("checked") && !(checked instanceof Boolean)) {
             throw bad("체크는 true나 false다");
         }
-        return jdbc.sql("""
+        Memo saved = jdbc.sql("""
                 WITH saved AS (
                     UPDATE trip_memos SET content = COALESCE(?, content), checked = COALESCE(?, checked),
                         updated_by = ?, updated_at = now()
@@ -89,16 +93,19 @@ class MemoController {
                 """ + SELECT.formatted("saved")).params(content, checked, me, id, tripId)
                 .query(Memo.class).optional()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        changes.record(tripId, me, TripChanges.Area.MEMO, TripChanges.Action.EDITED);
+        return saved;
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void remove(@PathVariable int tripId, @PathVariable int id) {
-        lock.requireMember(tripId);
+        int me = lock.requireMember(tripId);
         if (jdbc.sql("DELETE FROM trip_memos WHERE id = ? AND trip_id = ?").params(id, tripId).update() == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        changes.record(tripId, me, TripChanges.Area.MEMO, TripChanges.Action.REMOVED);
     }
 
     /** 앞뒤 공백을 뺀 한 줄. 글자가 아니거나, 보이는 글자가 없거나, 제어 문자나 DB에 넣을 수 없는 이모지 반쪽이 있거나, 너무 길면 400이다. */
