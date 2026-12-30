@@ -1,1 +1,1 @@
-V42__users_unlinked_at.sql
+V43__check_icon_official.sql

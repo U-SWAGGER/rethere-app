@@ -145,6 +145,8 @@ export type TripPlace = {
 };
 // CLOSED는 매주 쉬는 요일과 날짜가 겹치는 것, RESTRICTED는 사유지나 통제다
 export type Warning = 'CLOSED' | 'RESTRICTED';
+/** 확인 아이콘. 공식, 비공식(관리자 인증), 미분류다. 위치를 공개하지 않는 곳은 붙이지 않아서 null이다 */
+export type Check = 'OFFICIAL' | 'UNOFFICIAL' | 'UNVERIFIED';
 export type ClosedDays = { days: string; checked: string };
 // edited는 일정을 마지막으로 고친 때와 사람이다. 만든 뒤에 고치지 않았으면 null이고, 탈퇴한 사람이면 name이 null이다
 export type TripDetail = Trip & {
@@ -246,7 +248,7 @@ export type WorkPlace = {
   access: Access;
   lastCheckedOn: string | null;
   locationOpen: boolean;
-  checked: boolean;
+  check: Check | null;
   scenes: string[];
 };
 export type WorkDetail = {
@@ -270,7 +272,7 @@ export type PlaceDetail = {
   visitState: VisitState;
   addable: boolean;
   locationOpen: boolean;
-  checked: boolean; // 확인 아이콘. 장소마다 하나다
+  check: Check | null; // 확인 아이콘. 장소마다 하나다
   latitude: number | null;
   longitude: number | null;
   aliases: string[];
@@ -372,8 +374,8 @@ export type AdminPlace = {
   locationVisibility: 'EXACT' | 'AREA_ONLY' | 'HIDDEN';
   notice: string | null;
   hidden: boolean;
-  checked: boolean; // 확인 아이콘이 붙어 있는지
-  checkable: boolean; // 공식 출처가 있어서 붙일 수 있는지
+  check: Check;
+  hasOfficial: boolean; // 공식 자료가 있는지. 있으면 비공식을, 없으면 공식을 붙일 수 없다
 };
 
 // GET /api/admin/checks. 리뷰에서 "그대로예요"가 아닌 응답 가운데 아직 처리하지 않은 것이다. 먼저 들어온 것이 앞이다.

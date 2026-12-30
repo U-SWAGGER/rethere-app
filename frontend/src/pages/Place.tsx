@@ -75,7 +75,7 @@ function Detail({ placeId }: { placeId: string }) {
           <p className="pl-kick">SCENE → PLACE</p>
           <div className="wk-nm">
             <h1>{place.name}</h1>
-            {place.checked && <CheckMark />}
+            {place.check && <CheckMark check={place.check} />}
           </div>
           {works.length > 0 && (
             <p className="pl-lead">

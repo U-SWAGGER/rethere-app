@@ -27,10 +27,10 @@ class PlaceController {
 
     /**
      * locationOpen이 거짓이면 이름, 유형, 안내, 동까지의 주소, 현재 상태, 작품 이름만 있고 나머지는 null이거나 비어 있다.
-     * closedDays가 null이면 "휴무일 정보 없음"이다. checked는 확인 아이콘을 붙이는지다.
+     * closedDays가 null이면 "휴무일 정보 없음"이다. check는 확인 아이콘이다.
      */
     record PlaceDetail(Integer id, String name, String type, String notice, String address, boolean addressOld,
-            boolean gone, Place.VisitState visitState, boolean addable, boolean locationOpen, boolean checked, BigDecimal latitude, BigDecimal longitude,
+            boolean gone, Place.VisitState visitState, boolean addable, boolean locationOpen, Place.Check check, BigDecimal latitude, BigDecimal longitude,
             List<String> aliases, Status status, ClosedDays closedDays, List<PlaceWork> works) {
     }
 
@@ -63,7 +63,7 @@ class PlaceController {
         Place place = places.findVisible(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         boolean open = place.isLocationOpen();
         return new PlaceDetail(place.getId(), place.getName(), place.getPlaceType(), place.getNotice(),
-                place.getAddress(), place.isAddressOld(), place.isGone(), place.getVisitState(), place.isAddable(), open, place.isChecked(),
+                place.getAddress(), place.isAddressOld(), place.isGone(), place.getVisitState(), place.isAddable(), open, place.getCheck(),
                 place.getLatitude(), place.getLongitude(), open ? places.findAliases(id) : List.of(),
                 status(place),
                 place.getClosedDays() == null ? null
