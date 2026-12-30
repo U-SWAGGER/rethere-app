@@ -8,12 +8,15 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.spi.LoggingEventBuilder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
@@ -42,9 +45,18 @@ class RequestLogFilter extends OncePerRequestFilter {
     private static final String HEALTH = "/actuator/health";
     private static final Logger log = LoggerFactory.getLogger(RequestLogFilter.class);
 
+    // UUID.fromString은 "1-1-1-1-1"도 받아 준다
+    private static final Pattern REQUEST_ID = Pattern.compile("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+
+    private final boolean trustRequestId;
+
+    RequestLogFilter(@Value("${rethere.trust-request-id}") boolean trustRequestId) {
+        this.trustRequestId = trustRequestId;
+    }
+
     /** 요청 하나의 기록. 비동기 요청은 다른 스레드에서 끝난다. */
     private static final class Entry {
-        private final String id = UUID.randomUUID().toString();
+        private final String id;
         private final long startedAt = System.nanoTime();
         // 비동기 요청이 실패하면 Tomcat이 끝났다고 두 번 알리기도 한다
         private final AtomicBoolean finished = new AtomicBoolean();
@@ -53,6 +65,10 @@ class RequestLogFilter extends OncePerRequestFilter {
         private String method;
         private String route;
         private String feature;
+
+        private Entry(String id) {
+            this.id = id;
+        }
     }
 
     @Override
@@ -71,8 +87,7 @@ class RequestLogFilter extends OncePerRequestFilter {
         Entry entry = (Entry) request.getAttribute(ENTRY);
         boolean first = entry == null;
         if (first) {
-            // 밖에서 보낸 X-Request-Id는 읽지 않는다. 남의 번호를 흉내 내거나 아무 글이나 로그에 넣을 수 있다
-            entry = new Entry();
+            entry = new Entry(requestId(request));
             request.setAttribute(ENTRY, entry);
             response.setHeader(HEADER, entry.id);
         }
@@ -95,6 +110,20 @@ class RequestLogFilter extends OncePerRequestFilter {
                 }
             }
         }
+    }
+
+    /**
+     * 밖에서 보낸 X-Request-Id를 믿으면 남의 번호를 흉내 내거나 아무 글이나 로그에 넣을 수 있다. Caddy가 늘 덮어쓰는
+     * 배포용 구성에서만 읽고, 그때도 UUID 하나가 아니면 새로 만든다.
+     */
+    private String requestId(HttpServletRequest request) {
+        if (trustRequestId) {
+            List<String> sent = Collections.list(request.getHeaders(HEADER));
+            if (sent.size() == 1 && REQUEST_ID.matcher(sent.getFirst()).matches()) {
+                return sent.getFirst();
+            }
+        }
+        return UUID.randomUUID().toString();
     }
 
     private static void fail(Entry entry, Throwable e, HttpServletRequest request, HttpServletResponse response)
