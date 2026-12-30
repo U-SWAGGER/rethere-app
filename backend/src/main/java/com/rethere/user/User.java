@@ -28,6 +28,8 @@ public class User {
 
     private String friendCode;
 
+    private String tag;
+
     private Instant blockedAt;
 
     private Instant unlinkedAt;
