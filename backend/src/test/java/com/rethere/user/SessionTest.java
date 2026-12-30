@@ -2,6 +2,7 @@ package com.rethere.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.rethere.CopiedDb;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -22,7 +23,6 @@ import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 진짜 서버에 쿠키를 보내서 세션과 로그아웃을 본다. */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
@@ -31,7 +31,7 @@ class SessionTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     JdbcTemplate jdbc;

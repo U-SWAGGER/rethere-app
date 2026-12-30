@@ -11,7 +11,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 빈 PostgreSQL에 Flyway를 적용하고 서버를 켠다. 장소는 지어낸 값이다. */
 @SpringBootTest
@@ -21,7 +20,7 @@ class SchemaMigrationTest {
     // infra/compose.yaml과 같은 버전
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     JdbcTemplate jdbc;

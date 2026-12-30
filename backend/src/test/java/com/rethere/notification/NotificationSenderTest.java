@@ -2,6 +2,7 @@ package com.rethere.notification;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.rethere.CopiedDb;
 import com.rethere.user.TestUsers;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 대상 번호는 지어낸 값이다. */
 @SpringBootTest
@@ -22,7 +22,7 @@ class NotificationSenderTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     NotificationSender sender;

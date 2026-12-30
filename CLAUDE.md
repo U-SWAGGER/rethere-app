@@ -60,6 +60,10 @@
 - 위치를 공개하는지는 `location_visibility`로만 판단한다. 출입 상태로 짐작하지 않는다.
 - 받은 데이터 파일(`V…__seed.sql`, `V…__seed_changes.sql`, `contracts/`)은 직접 고치지 않는다. 틀린 값은 데이터 저장소에서 고쳐 다시 받는다. 방법은 `contracts/README.md`에 있다.
 
+## 백엔드 시험
+- 시험 클래스마다 PostgreSQL을 새로 켜지 않는다. 켜는 시간이 CI의 대부분이다.
+- 클래스에 `@Transactional`이 있고 모두 되돌리면 `@Import(SharedDb.class)`를 쓴다. 정말 저장하거나 설정이 다르면 `CopiedDb`를 쓴다.
+
 ## Git
 - 데이터 저장소의 원본, 검수 파일, 내부용 SQL, Git 이력을 여기로 옮기지 않는다.
 - 키와 비밀번호는 `.env`에만 둔다. 채팅이나 코드에 적어 달라고 하지 않는다.
