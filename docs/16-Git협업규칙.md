@@ -25,7 +25,7 @@ GitHub의 `protect-main`, `protect-develop`에 걸려 있다.
 | PR로만 합치기, 승인 1명 | 켬 | 켬 |
 | 마지막으로 올린 사람이 아닌 사람의 승인 | 켬 | 끔 |
 | 리뷰 대화를 모두 해결 | 켬 | 켬 |
-| CI `backend test`, `frontend build` 통과 | 켬 | 켬 |
+| CI `backend test`, `frontend build`, `secret scan` 통과 | 켬 | 켬 |
 | 합치기 전에 최신 상태로 맞추기 | 켬 | 끔 |
 | 강제 푸시와 삭제 막기 | 켬 | 켬 |
 | 합치는 방법 | Merge commit | Squash, Merge commit |
