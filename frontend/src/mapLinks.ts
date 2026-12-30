@@ -7,9 +7,35 @@ export type MapTarget = {
   longitude: number | null;
 };
 
-export function mapLinks(p: MapTarget): { label: string; href: string }[] {
+export type Phone = 'android' | 'ios';
+// fallback은 앱이 없을 때 갈 곳이다. 아이폰은 브라우저가 대신 보내 주지 않아서 openApp이 보낸다
+export type MapLink = { label: string; href: string; fallback?: string };
+
+/** 휴대폰이 아니면 undefined다. 아이패드는 PC로 알리는 일이 많아서 그때는 PC와 같다 */
+export function phoneOf(userAgent: string): Phone | undefined {
+  if (/Android/i.test(userAgent)) return 'android';
+  if (/iPhone|iPad|iPod/i.test(userAgent)) return 'ios';
+}
+
+/**
+ * 네이버 지도 앱의 대중교통 길찾기. 출발지를 적지 않으면 앱이 지금 위치를 쓴다. 도착지의 좌표와 appname(우리 주소)은 꼭 있어야 한다.
+ * https://guide.ncloud-docs.com/docs/application-maps-url-scheme-vpc
+ */
+function naverApp(phone: Phone, name: string, at: string[], site: string, fallback: string) {
+  const route = `route/public?dlat=${at[0]}&dlng=${at[1]}&dname=${name}&appname=${encodeURIComponent(site)}`;
+  if (phone === 'ios') return `nmap://${route}`;
+  return (
+    `intent://${route}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;` +
+    `package=com.nhn.android.nmap;S.browser_fallback_url=${encodeURIComponent(fallback)};end`
+  );
+}
+
+/** phone과 site(우리 주소)는 네이버 지도 앱을 열 때만 쓴다 */
+export function mapLinks(p: MapTarget, phone?: Phone, site = ''): MapLink[] {
   const name = encodeURIComponent(p.name);
   const at = p.latitude !== null && p.longitude !== null ? `${p.latitude},${p.longitude}` : null;
+  // PC 웹의 길찾기 주소는 공식 안내가 없어서 찾기 화면을 연다. 이름이 같은 다른 곳이 나오지 않게 주소로 찾는다
+  const naver = `https://map.naver.com/p/search/${p.address && !p.addressOld ? encodeURIComponent(p.address) : name}`;
   return [
     {
       label: '카카오맵',
@@ -18,16 +44,31 @@ export function mapLinks(p: MapTarget): { label: string; href: string }[] {
         ? `https://map.kakao.com/link/to/${encodeURIComponent(p.name.replaceAll(',', ' '))},${at}`
         : `https://map.kakao.com/link/search/${name}`,
     },
-    {
-      label: '네이버 지도',
-      // PC 웹의 길찾기 주소는 공식 안내가 없어서 찾기 화면을 연다. 이름이 같은 다른 곳이 나오지 않게 주소로 찾는다
-      href: `https://map.naver.com/p/search/${p.address && !p.addressOld ? encodeURIComponent(p.address) : name}`,
-    },
+    phone && at
+      ? { label: '네이버 지도', href: naverApp(phone, name, at.split(','), site, naver), fallback: naver }
+      : { label: '네이버 지도', href: naver },
     {
       label: '구글 지도',
       href: `https://www.google.com/maps/dir/?api=1&destination=${at ? encodeURIComponent(at) : name}`,
     },
   ];
+}
+
+/** 아이폰에서 앱을 연다. 앱이 열리면 이 화면이 가려지므로, 가려지지 않았으면 앱이 없는 것으로 보고 fallback으로 보낸다 */
+export function openApp(href: string, fallback: string) {
+  const timer = setTimeout(() => {
+    stop();
+    window.location.href = fallback;
+  }, 2_000);
+  const hidden = () => document.hidden && stop();
+  const stop = () => {
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', hidden);
+    window.removeEventListener('pagehide', stop);
+  };
+  document.addEventListener('visibilitychange', hidden);
+  window.addEventListener('pagehide', stop);
+  window.location.href = href;
 }
 
 /** 주차장의 위치를 카카오맵에서 연다 */
