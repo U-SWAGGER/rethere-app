@@ -36,14 +36,16 @@ class TripPlaceController {
     private final PlaceRepository places;
     private final TripPlaces tripPlaces;
     private final TripEvents events;
+    private final TripChanges changes;
 
     TripPlaceController(JdbcClient jdbc, TripLock lock, PlaceRepository places, TripPlaces tripPlaces,
-            TripEvents events) {
+            TripEvents events, TripChanges changes) {
         this.jdbc = jdbc;
         this.lock = lock;
         this.places = places;
         this.tripPlaces = tripPlaces;
         this.events = events;
+        this.changes = changes;
     }
 
     /**
@@ -86,6 +88,7 @@ class TripPlaceController {
                 .param("name", name).param("kind", kind).param("memo", memo).param("confirmed", confirmed)
                 .query(Integer.class).single();
         events.edited(tripId, me);
+        changes.record(tripId, me, TripChanges.Area.PLAN, TripChanges.Action.ADDED);
         return ResponseEntity.status(HttpStatus.CREATED).body(item(tripId, id));
     }
 
@@ -144,6 +147,7 @@ class TripPlaceController {
             move(tripId, id, day, order == null ? Integer.MAX_VALUE : (Integer) order);
         }
         events.edited(tripId, me);
+        changes.record(tripId, me, TripChanges.Area.PLAN, TripChanges.Action.EDITED);
         return ResponseEntity.ok(item(tripId, id));
     }
 
@@ -179,6 +183,7 @@ class TripPlaceController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
         events.edited(tripId, me);
+        changes.record(tripId, me, TripChanges.Area.PLAN, TripChanges.Action.REMOVED);
     }
 
     private Integer day(int tripId, Object value) {

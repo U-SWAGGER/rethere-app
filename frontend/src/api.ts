@@ -200,6 +200,15 @@ export type TripLog = {
 // GET /api/trips/{id}/memos. 먼저 적은 것이 앞이다
 export type Memo = { id: number; content: string; checked: boolean; authorName: string };
 
+// GET /api/trips/{id}/changes. 나중에 한 것부터 30줄까지다. 탈퇴한 사람이면 name이 null이다
+export type TripChange = {
+  id: number;
+  name: string | null;
+  area: 'PLAN' | 'MEMO' | 'EXPENSE';
+  action: 'ADDED' | 'EDITED' | 'REMOVED';
+  at: string;
+};
+
 // GET /api/trips/{id}/members. id는 사용자가 아니라 일행의 번호다. inSettlement가 참인 사람만 낸 사람으로 고를 수 있다
 export type TripMember = {
   id: number;

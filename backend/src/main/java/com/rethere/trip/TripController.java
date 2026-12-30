@@ -46,9 +46,10 @@ class TripController {
     private final TripPlaces places;
     private final TripCreator creator;
     private final TripEvents events;
+    private final TripChanges changes;
 
     TripController(JdbcClient jdbc, CurrentUser currentUser, TripAccess access, TripLock lock, TripPlaces places,
-            TripCreator creator, TripEvents events) {
+            TripCreator creator, TripEvents events, TripChanges changes) {
         this.jdbc = jdbc;
         this.currentUser = currentUser;
         this.access = access;
@@ -56,6 +57,7 @@ class TripController {
         this.places = places;
         this.creator = creator;
         this.events = events;
+        this.changes = changes;
     }
 
     /** 날짜는 "2027-01-14" 모양이다. 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지, placeCount는 담은 촬영지의 수다. */
@@ -135,6 +137,7 @@ class TripController {
                 WHERE p.id = r.id
                 """).params(id, days).update();
         events.edited(id, me);
+        changes.record(id, me, TripChanges.Area.PLAN, TripChanges.Action.EDITED);
         return find(id);
     }
 
