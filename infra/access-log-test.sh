@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 접속 기록이 90일 뒤에 지워지는지, Caddy의 로그에 비밀값이 없는지 본다 (docs/22의 5장). 1분 남짓 걸린다: bash infra/access-log-test.sh
+# 접속 기록이 석 달을 채운 뒤에 지워지는지, Caddy의 로그에 비밀값이 없는지 본다 (docs/22의 5장). 1분 남짓 걸린다: bash infra/access-log-test.sh
 # 화면과 백엔드를 만들지 않고 web 이미지의 Caddy, Caddyfile, web-start.sh만 쓴다. Caddy의 버전이나 이 세 파일을 고치면 다시 돌린다.
 # 볼륨, 컨테이너, 네트워크는 모두 이름이 rethere-log-test로 시작하고 끝나면 지운다. 값은 모두 지어낸 것이다
 set -euo pipefail
@@ -32,7 +32,7 @@ until_ok() { # 몇 초까지, 명령
 
 docker build -q --target server -t "$P" ../frontend >/dev/null
 
-# ---------------------------------------------------------------- 90일
+# ---------------------------------------------------------------- 보관 기간
 # 컨테이너 안에서 쓰는 함수. file <이름의 때> <첫 줄의 때> <까닭> [끝] : 며칠 전인지로 적는다
 PLANT='
 L=/var/log/caddy; now=$(date +%s)
@@ -49,15 +49,16 @@ retention() { # 전에 쓰던 볼륨을 오래 껐다 켜고, 요청은 보내�
   plant old '
     chmod 755 $L
     gzip $(file 10000 10010 time)                  # 100일
-    file 9001 9100 time                            # 90일을 막 넘었다
-    file 9100 9110 size 001; file 9100 9105 size 002; file 9100 9102 size 003 # 하루에 여러 번 나눴다
-    file 1000 9500 time                            # 이름은 10일 전인데 95일 된 줄이 있다
+    file 9201 9300 time                            # 마지막 줄까지 92일을 막 넘었다
+    file 9300 9310 size 001; file 9300 9305 size 002; file 9300 9302 size 003 # 하루에 여러 번 나눴다
+    f=$(file 9700 9710 time); mv $f $L/access-$(at -30000 %Y-%m-%dT%H-%M-%S).000-time.log # 시계가 틀려 이름이 앞날이다
     f=$(file 9900 9910 time); touch $f             # 복사해서 고친 시각이 지금이다
     f=$(file 9800 9810 time); gzip $f; mv $f.gz $f.gz.tmp # 압축하다 꺼졌다
     { line 10000; line 9900; } >$L/access.log      # 꺼지기 전에 쓰던 파일. 고친 시각은 지금이다
     mkdir -p /tmp/keep; cd $L
-    k() { mv "$1" "${1%-*}-$2.log"; }
-    file 8950 8960 time; file 500 510 size 001; file 500 505 size 002; file 500 502 size 003
+    file 9150 9250 time                            # 첫 줄은 92일을 넘었지만 마지막 줄은 아니다
+    file 1000 9600 time                            # 석 달이 지난 줄과 새 줄이 섞였다
+    file 500 510 size 001; file 500 505 size 002; file 500 502 size 003
     f=$(file 400 410 time); touch -d "@$((now - 200 * 86400))" $f # 고친 시각만 오래됐다
     echo 1 >notes.txt; echo 1 >access-old.log
     ln -s /etc/caddy/Caddyfile access-2020-01-01T00-00-00.000-time.log
@@ -66,11 +67,14 @@ retention() { # 전에 쓰던 볼륨을 오래 껐다 켜고, 요청은 보내�
   run -d --name "$P-old" -v "$P-old:/var/log/caddy" -e SITE_ADDRESS=http://localhost -e ACCESS_LOG_EVERY=2 "$P" >/dev/null
   until_ok 15 docker exec "$P-old" web-start check || fail "켜지지 않았다"
   listing old >"$tmp/old.txt"
-  [ "$(grep -c '^access-2' "$tmp/old.txt")" = 6 ] && [ "$(grep -c -- '-size.log$' "$tmp/old.txt")" = 3 ] ||
+  [ "$(grep -c '^access-2' "$tmp/old.txt")" = 7 ] && [ "$(grep -c -- '-size.log$' "$tmp/old.txt")" = 3 ] ||
     fail "남아야 할 것만 남지 않았다: $(tr '\n' ' ' <"$tmp/old.txt")"
-  [ "$(docker exec "$P-old" sh -c 'cat /var/log/caddy/access-*-*.log 2>/dev/null | grep -cE "\"mark\":\"(9[0-9]{3}|10[0-9]{3})\""' || true)" = 0 ] ||
-    fail "90일이 지난 줄이 남았다"
-  ok "오래 껐다 켜면 요청이 없어도 90일이 지난 줄이 없다. 압축한 것, 하루에 여러 번 나눈 것, 쓰던 파일도 같다"
+  [ "$(docker exec "$P-old" sh -c 'cat /var/log/caddy/access-*-*.log 2>/dev/null | grep -cE "\"mark\":\"(9201|93[0-9]{2}|97[0-9]{2}|9[89][0-9]{2}|10[0-9]{3})\""' || true)" = 0 ] ||
+    fail "석 달이 지난 파일이 남았다"
+  ok "오래 껐다 켜면 요청이 없어도 석 달이 지난 파일이 없다. 압축한 것, 하루에 여러 번 나눈 것, 쓰던 파일도 같다"
+  docker exec "$P-old" sh -c 'cat /var/log/caddy/access-*-time.log | grep -c -e "\"mark\":\"9150\"" -e "\"mark\":\"1000\""' | grep -qx 2 || fail "석 달을 채우지 못한 줄을 지웠다"
+  docker logs "$P-old" 2>&1 | grep '섞여 있어' >/dev/null || fail "날짜가 섞인 파일을 알리지 않는다"
+  ok "마지막 줄이 92일을 채우지 못했으면 지우지 않는다"
   grep -qx notes.txt "$tmp/old.txt" && grep -qx access-old.log "$tmp/old.txt" && grep -q '^access-2020' "$tmp/old.txt" &&
     docker exec "$P-old" test -s /etc/caddy/Caddyfile || fail "다른 파일이나 링크를 건드렸다"
   ok "다른 파일과 링크, 링크가 가리키는 파일은 지우지 않는다"
@@ -91,9 +95,9 @@ retention() { # 전에 쓰던 볼륨을 오래 껐다 켜고, 요청은 보내�
   ok "끄면 Caddy와 지우는 일이 함께 끝난다"
 }
 
-restart() { # 50일 동안 꺼 뒀다. 옛 줄이 오늘의 파일로 넘어가면 90일을 더 산다
+restart() { # 50일 동안 꺼 뒀다. 옛 줄이 오늘의 파일로 넘어가면 석 달을 더 산다
   volume off
-  plant off '{ line 5000; line 4990; } >$L/access.log' >/dev/null
+  plant off '{ line 5010; line 5000; } >$L/access.log' >/dev/null
   run -d --name "$P-off" -v "$P-off:/var/log/caddy" -e SITE_ADDRESS=http://localhost "$P" >/dev/null
   until_ok 15 docker exec "$P-off" web-start check || fail "켜지지 않았다"
   docker exec "$P-off" wget -qO /dev/null --header 'Host: localhost' http://127.0.0.1/robots.txt

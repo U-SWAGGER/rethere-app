@@ -35,7 +35,7 @@ docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db d
 
 ```bash
 bash infra/smoke.sh
-bash infra/access-log-test.sh   # 접속 기록의 90일과 Caddy의 로그만. Caddy의 버전이나 설정을 고쳤을 때
+bash infra/access-log-test.sh   # 접속 기록의 보관 기간과 Caddy의 로그만. Caddy의 버전이나 설정을 고쳤을 때
 ```
 
 ## 구성
@@ -111,7 +111,7 @@ docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 git
    docker compose --env-file .env -f infra/compose.deploy.yaml up -d --build --wait
    ```
 
-5. 접속 기록을 본다. 따로 켤 것은 없고 90일이 지나면 지워진다 ([docs/22](../docs/22-메트릭과로그.md) 5장). **`client_ip`가 내 진짜 IP인지 확인한다.** 앞에 CloudFront나 로드 밸런서를 두면 그것의 IP가 남는다.
+5. 접속 기록을 본다. 따로 켤 것은 없고 석 달이 지나면 지워진다 ([docs/22](../docs/22-메트릭과로그.md) 5장). **`client_ip`가 내 진짜 IP인지 확인한다.** 앞에 CloudFront나 로드 밸런서를 두면 그것의 IP가 남는다.
 
    ```bash
    docker compose --env-file .env -f infra/compose.deploy.yaml exec web tail -n 3 /var/log/caddy/access.log

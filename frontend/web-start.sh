@@ -1,5 +1,5 @@
 #!/bin/sh
-# web 컨테이너를 켠다. Caddy와 함께, 90일이 지난 접속 기록을 지우는 일을 돌린다. 까닭은 docs/22의 5장에 있다.
+# web 컨테이너를 켠다. Caddy와 함께, 석 달이 지난 접속 기록을 지우는 일을 돌린다. 까닭은 docs/22의 5장에 있다.
 #   web-start         켜기
 #   web-start clean   한 번 지우기
 #   web-start check   지우는 일이 잘 돌고 있는지. compose의 healthcheck가 부른다
@@ -9,7 +9,7 @@ umask 077
 # 지우는 범위를 바꿀 수 없게 폴더와 기간은 설정으로 받지 않는다
 DIR=/var/log/caddy
 CURRENT=$DIR/access.log
-KEEP=$((90 * 86400))
+KEEP=$((92 * 86400)) # 석 달은 길면 92일이다. 법이 석 달 "이상"이라서 하루치의 마지막 줄까지 채운다
 STATE=/run/access-log
 EVERY=${ACCESS_LOG_EVERY:-3600} # 초. 시험할 때만 줄인다
 
@@ -18,24 +18,30 @@ say() { printf '{"level":"%s","logger":"access-log","msg":"%s"}\n' "$1" "$2" >&2
 
 seconds() { date -u -d "$1" +%s 2>/dev/null; }
 
-# 파일에서 가장 오래된 줄의 시각. 파일을 고친 시각은 복사하거나 이어 쓰면 바뀌어서 믿지 않는다
-first_line() {
-  case $1 in *.gz | *.gz.tmp) zcat "$1" ;; *) cat "$1" ;; esac 2>/dev/null |
-    grep -m1 '^{"time":"[0-9-]\{10\}T[0-9:]\{8\}' | cut -c10-28 | tr T ' '
-}
+# 줄에 적힌 시각. 파일을 고친 시각은 복사하거나 이어 쓰면 바뀌어서 믿지 않는다
+LINE='^{"time":"[0-9-]\{10\}T[0-9:]\{8\}'
+lines() { case $1 in *.gz | *.gz.tmp) zcat "$1" ;; *) cat "$1" ;; esac 2>/dev/null; }
+first_line() { lines "$1" | grep -m1 "$LINE" | cut -c10-28 | tr T ' '; }
+last_line() { lines "$1" | grep "$LINE" | tail -n 1 | cut -c10-28 | tr T ' '; }
 
-# access-2026-12-30T00-00-00.000-time.log -> 2026-12-30 00:00:00. 나눈 때이므로 안의 줄보다 늦다
+# access-2026-12-30T00-00-00.000-time.log -> 2026-12-30 00:00:00. 마지막 줄과 같거나 그보다 하루 안에서 늦다
 name_time() {
   n=${1##*/access-}
   t=${n#*T}
   echo "${n%%T*} $(echo "${t%%.*}" | tr - :)"
 }
 
-# 둘 가운데 이른 것. 서버의 시계가 틀렸거나 줄을 읽지 못해도 오래 남지 않는 쪽을 고른다
-oldest() {
-  named=$(seconds "$(name_time "$1")") || return 1
-  written=$(seconds "$(first_line "$1")") || written=$named
-  [ "$written" -lt "$named" ] && echo "$written" || echo "$named"
+# 마지막 줄까지 석 달이 지났으면 0, 아니면 1, 날짜를 읽지 못하면 2
+expired() {
+  named=$(seconds "$(name_time "$1")") || return 2
+  [ $((now - named)) -lt "$KEEP" ] || return 0
+  # 이름은 새것인데 첫 줄이 너무 오래됐으면 시계가 틀렸거나 날짜가 섞인 파일이다. 그때만 마지막 줄까지 읽는다
+  first=$(seconds "$(first_line "$1")") || return 1
+  [ $((now - first)) -ge $((KEEP + 2 * 86400)) ] || return 1
+  last=$(seconds "$(last_line "$1")") || return 1
+  [ $((now - last)) -lt "$KEEP" ] || return 0
+  say warn "석 달이 지난 줄과 새 줄이 섞여 있어 아직 지우지 않는다: ${1##*/}"
+  return 1
 }
 
 # Caddy가 나눈 파일과 우리가 옮긴 파일만 다룬다. 지금 쓰는 access.log는 여기에 맞지 않는다
@@ -66,16 +72,19 @@ clean() {
       say warn "모르는 파일이라 지우지 않는다: $(echo "${f##*/}" | tr -cd 'A-Za-z0-9._-')"
       continue
     fi
-    if ! from=$(oldest "$f"); then
-      say error "날짜를 읽지 못했다: ${f##*/}"
-      result=failed
-      continue
-    fi
-    [ $((now - from)) -ge "$KEEP" ] || continue
+    expired "$f"
+    case $? in
+      1) continue ;;
+      2)
+        say error "날짜를 읽지 못했다: ${f##*/}"
+        result=failed
+        continue
+        ;;
+    esac
     if rm -f -- "$f" 2>/dev/null && [ ! -e "$f" ]; then
-      say info "90일이 지나 지웠다: ${f##*/}"
+      say info "석 달이 지나 지웠다: ${f##*/}"
     else
-      say error "90일이 지났는데 지우지 못했다: ${f##*/}"
+      say error "석 달이 지났는데 지우지 못했다: ${f##*/}"
       result=failed
     fi
   done
@@ -102,7 +111,7 @@ check() {
 # 꺼지기 전에 쓰던 파일을 따로 둔다. 그대로 두면 Caddy가 이어 써서 옛 줄이 오늘의 파일로 넘어간다
 set_aside() {
   [ -s "$CURRENT" ] || return 0
-  from=$(seconds "$(first_line "$CURRENT")") || from=$(stat -c %Y "$CURRENT")
+  from=$(seconds "$(last_line "$CURRENT")") || from=$(stat -c %Y "$CURRENT")
   i=0
   while [ $i -lt 1000 ]; do
     to=$DIR/access-$(date -u -d "@$from" +%Y-%m-%dT%H-%M-%S).$(printf %03d $i)-start.log
