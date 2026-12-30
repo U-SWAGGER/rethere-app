@@ -21,6 +21,8 @@ out/
 !.vscode/extensions.json
 .DS_Store
 CLAUDE.local.md
+# VS Code가 백엔드를 열 때 만드는 폴더
+/backend/bin/
 
 # 데이터 저장소의 파일. 실수로 복사해도 올라가지 않게 한다. 이것만 믿지 말고 커밋 전에 git diff --cached를 본다
 /data/
