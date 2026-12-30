@@ -73,8 +73,8 @@ class SettlementQueryService implements SettlementQueryUseCase {
                     expenses.findByTrip(tripId).stream()
                             .map(expense -> new Settlement.Expense(expense.amount(), expense.payerId())).toList());
         } catch (DomainRuleViolationException e) {
-            // 우리 API로는 생기지 않는다
-            log.warn("정산을 계산할 수 없다. 여행 {}: {}", tripId, e.getMessage());
+            // 우리 API로는 생기지 않는다. 생기면 사람이 지출을 고쳐야 한다. 까닭은 예외가 생긴 줄로 안다
+            log.error("정산을 계산할 수 없다. 여행 {}", tripId, e);
             throw e;
         }
     }
