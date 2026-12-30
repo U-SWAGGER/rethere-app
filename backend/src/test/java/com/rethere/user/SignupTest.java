@@ -1,6 +1,7 @@
 package com.rethere.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
@@ -101,6 +103,37 @@ class SignupTest {
     }
 
     @Test
+    void 닉네임이_같아도_가입되고_태그로_구분된다() throws Exception {
+        int first = TestUsers.notJoined(jdbc);
+        int second = TestUsers.notJoined(jdbc);
+
+        signup(first, "민지", true, true, true).andExpect(status().isNoContent());
+        signup(second, "민지", true, true, true).andExpect(status().isNoContent());
+
+        assertThat(tag(first)).matches("[A-HJ-NP-Z2-9]{6}").isNotEqualTo(tag(second));
+        assertThat(tag(second)).matches("[A-HJ-NP-Z2-9]{6}");
+    }
+
+    @Test
+    void 닉네임을_바꿔도_태그는_그대로다() throws Exception {
+        int me = TestUsers.member(jdbc);
+        String before = tag(me);
+
+        rename(me, "새 이름").andExpect(status().isNoContent());
+
+        assertThat(tag(me)).isEqualTo(before);
+    }
+
+    @Test
+    void 다른_회원과_같은_태그는_DB가_막는다() {
+        int me = TestUsers.member(jdbc);
+        String taken = tag(TestUsers.member(jdbc));
+
+        assertThatThrownBy(() -> jdbc.update("UPDATE users SET tag = ? WHERE id = ?", taken, me))
+                .isInstanceOf(DuplicateKeyException.class);
+    }
+
+    @Test
     void 가입을_끝내지_않으면_이름을_고칠_수_없다() throws Exception {
         rename(TestUsers.notJoined(jdbc), "새 이름").andExpect(status().isForbidden());
     }
@@ -170,6 +203,10 @@ class SignupTest {
         return jdbc.queryForObject("SELECT nickname FROM users WHERE id = ?", String.class, id);
     }
 
+    private String tag(int id) {
+        return jdbc.queryForObject("SELECT tag FROM users WHERE id = ?", String.class, id);
+    }
+
     private ResultActions signup(int id, String nickname, boolean age, boolean terms, boolean privacy) throws Exception {
         return send(id, "{\"nickname\":\"%s\",\"ageOver14\":%b,\"terms\":%b,\"privacy\":%b}"
                 .formatted(nickname, age, terms, privacy));
@@ -181,7 +218,7 @@ class SignupTest {
     }
 
     private void assertNotJoined(int id) {
-        assertThat(jdbc.queryForObject("SELECT joined_at IS NULL AND friend_code IS NULL FROM users WHERE id = ?",
+        assertThat(jdbc.queryForObject("SELECT joined_at IS NULL AND friend_code IS NULL AND tag IS NULL FROM users WHERE id = ?",
                 Boolean.class, id)).isTrue();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM user_consents WHERE user_id = ?", Integer.class, id)).isZero();
     }

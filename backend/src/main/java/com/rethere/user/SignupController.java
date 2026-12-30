@@ -2,6 +2,7 @@ package com.rethere.user;
 
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,9 +17,11 @@ class SignupController {
 
     static final int NICKNAME_MAX = 12;
 
-    // 헷갈리는 0, O, 1, I를 뺀 32자. 여덟 자리면 약 1조 가지라 추측하기 어렵다
+    // 헷갈리는 0, O, 1, I를 뺀 32자. 친구 코드는 여덟 자리면 약 1조 가지라 추측하기 어렵다
     private static final String CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    private static final int CODE_LENGTH = 8;
+    private static final int FRIEND_CODE_LENGTH = 8;
+    /** 닉네임이 같은 사람을 구분하는 태그. 남에게도 보이므로 친구 코드와 따로 만든다. */
+    private static final int TAG_LENGTH = 6;
 
     private final SecureRandom random = new SecureRandom();
     private final CurrentUser currentUser;
@@ -42,7 +45,9 @@ class SignupController {
         }
         Integer id = currentUser.get().getId();
         Instant now = Instant.now();
-        if (users.join(id, nickname, newFriendCode(), now) == 0) {
+        String friendCode = newCode(FRIEND_CODE_LENGTH, users::existsByFriendCode);
+        String tag = newCode(TAG_LENGTH, users::existsByTag);
+        if (users.join(id, nickname, friendCode, tag, now) == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 가입했다");
         }
         users.saveConsents(id, now);
@@ -58,12 +63,13 @@ class SignupController {
         return name;
     }
 
-    private String newFriendCode() {
+    /** 다른 회원과 겹치면 다시 만든다. */
+    private String newCode(int length, Predicate<String> taken) {
         String code;
         do {
-            code = random.ints(CODE_LENGTH, 0, CODE_LETTERS.length())
+            code = random.ints(length, 0, CODE_LETTERS.length())
                     .mapToObj(i -> CODE_LETTERS.substring(i, i + 1)).collect(Collectors.joining());
-        } while (users.existsByFriendCode(code));
+        } while (taken.test(code));
         return code;
     }
 }
