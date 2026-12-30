@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.rethere.CopiedDb;
 import com.rethere.TestPlaces;
 import com.rethere.review.domain.model.Report;
 import com.rethere.trash.TrashCleaner;
@@ -32,7 +33,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 리뷰 신고와 고치기 요청. 동시에 보내는 것과 외래 키를 진짜로 보려고 시험마다 되돌리지 않는다. 장소와 리뷰는 지어낸 것이다. */
 @SpringBootTest
@@ -42,7 +42,7 @@ class ReportTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     MockMvc mvc;

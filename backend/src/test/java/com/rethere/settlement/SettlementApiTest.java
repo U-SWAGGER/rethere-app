@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import com.rethere.CopiedDb;
 import com.rethere.user.TestUsers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,7 +26,6 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 나누는 계산은 {@link SettlementTest}가 본다. 여기서는 DB에서 무엇을 읽어 무엇을 내보내는지 본다. */
 @SpringBootTest
@@ -36,7 +36,7 @@ class SettlementApiTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     MockMvc mvc;

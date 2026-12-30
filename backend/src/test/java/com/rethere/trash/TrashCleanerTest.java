@@ -2,6 +2,7 @@ package com.rethere.trash;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.rethere.CopiedDb;
 import com.rethere.TestPlaces;
 import com.rethere.user.TestUsers;
 import java.util.concurrent.CompletableFuture;
@@ -17,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest
 @Testcontainers
@@ -26,7 +26,7 @@ class TrashCleanerTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     TrashCleaner cleaner;

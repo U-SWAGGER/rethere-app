@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.rethere.CopiedDb;
 import com.rethere.TestPlaces;
 import com.rethere.review.application.usecase.ReviewPhotoUseCase;
 import com.rethere.trash.TrashCleaner;
@@ -44,7 +45,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 리뷰 사진. 파일은 저장이 끝난 뒤에 지우므로 시험마다 되돌리지 않고, 사람과 리뷰를 새로 만든다. 위치는 지어낸 글자다. */
 @SpringBootTest
@@ -56,7 +56,7 @@ class ReviewPhotoTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @TempDir
     static Path temp;

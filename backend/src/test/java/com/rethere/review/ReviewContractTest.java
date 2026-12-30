@@ -4,6 +4,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.rethere.CopiedDb;
 import com.rethere.TestPlaces;
 import com.rethere.user.TestUsers;
 import java.awt.image.BufferedImage;
@@ -32,7 +33,6 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 응답과 오류의 모양, 무엇을 먼저 보는지를 통째로 본다. 구조를 옮겨도(#160) 그대로여야 한다. 장소와 작품은 지어낸 것이다. */
 @SpringBootTest
@@ -46,7 +46,7 @@ class ReviewContractTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @TempDir
     static Path temp;

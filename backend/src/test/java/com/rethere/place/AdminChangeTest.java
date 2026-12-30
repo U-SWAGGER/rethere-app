@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import com.rethere.CopiedDb;
 import com.rethere.TestPlaces;
 import com.rethere.user.TestUsers;
 import java.util.Map;
@@ -26,7 +27,6 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 바뀐 기록과 되돌리기. 저장할 때마다 시각이 달라야 해서 시험을 한 트랜잭션으로 묶지 않는다. 장소는 지어낸 값이다. */
 @SpringBootTest
@@ -36,7 +36,7 @@ class AdminChangeTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     MockMvc mvc;
