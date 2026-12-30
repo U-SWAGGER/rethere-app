@@ -39,6 +39,8 @@ services:
       PHOTO_DIR: /photos
       # 작품과 장소의 이름을 넣어 줄 화면. web이 컨테이너끼리만 여는 포트다
       INDEX_HTML: http://web:8081/index.html
+      # 로그를 한 줄에 하나씩 JSON으로 남긴다. 예외의 글처럼 개인정보가 들어갈 수 있는 것은 빠진다 (docs/22)
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
     volumes:
       # 올린 사진. 지우면 되돌릴 수 없다. 백엔드에만 연결한다
       - photos:/photos

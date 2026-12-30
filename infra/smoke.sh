@@ -99,6 +99,17 @@ ok "포트는 web만 연다"
 if dc logs 2>&1 | grep -qF "$POSTGRES_PASSWORD"; then fail "로그에 비밀번호가 있다"; fi
 ok "로그에 비밀번호가 없다"
 
+# 로그 한 줄이 JSON 하나이고, 답에 적힌 요청 번호로 찾을 수 있고, 주소의 열쇠는 없다 (docs/22)
+key="smoke-key-$(openssl rand -hex 8)"
+id=$(get -D - -o /dev/null "$HTTP/api/shared/$key" | tr -d '\r' | grep -i '^x-request-id: ' | cut -d' ' -f2) || true
+[ -n "$id" ] || fail "답에 요청 번호가 없다"
+sleep 1 # 답을 보낸 뒤에 적는다
+logs=$(dc logs --no-log-prefix --no-color backend 2>/dev/null | tr -d '\r')
+if echo "$logs" | grep -v '^{.*}$' >/dev/null; then fail "백엔드 로그에 JSON이 아닌 줄이 있다"; fi
+echo "$logs" | grep -F "\"requestId\":\"$id\"" | grep -F '"route":"/api/shared/{key}"' >/dev/null || fail "요청 번호로 로그를 찾을 수 없다"
+if echo "$logs" | grep -F "$key" >/dev/null; then fail "백엔드 로그에 주소의 열쇠가 있다"; fi
+ok "백엔드 로그는 JSON이고 요청 번호가 있고 열쇠가 없다"
+
 # 사진 볼륨. 올리는 API(#36)가 없어 백엔드를 켠 사용자로 파일을 직접 넣어 본다
 in_backend() { dc exec -T backend sh -c "$1"; }
 in_backend '[ "$(id -u)" != 0 ]' || fail "백엔드가 root로 켜져 있다"

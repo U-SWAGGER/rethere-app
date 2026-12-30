@@ -1,5 +1,6 @@
 package com.rethere.trip;
 
+import com.rethere.global.log.RequestId;
 import com.rethere.notification.NotificationSender;
 import com.rethere.notification.NotificationType;
 import com.rethere.user.CurrentUser;
@@ -91,7 +92,9 @@ public class TripEvents {
      * 나갔거나 내보내진 사람의 연결과 지운 여행의 연결은 이때 끊는다.
      */
     public void changed(int tripId) {
-        Runnable send = () -> sender.execute(() -> push(tripId, SseEmitter.event().data("changed")));
+        // 다른 스레드에서 보내다 실패해도 어느 요청이었는지 알 수 있게 번호를 함께 넘긴다
+        Runnable push = RequestId.carry(() -> push(tripId, SseEmitter.event().data("changed")));
+        Runnable send = () -> sender.execute(push);
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
