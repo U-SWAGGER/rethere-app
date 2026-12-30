@@ -510,6 +510,8 @@ body { margin: 0; background: #efe9df; }
 .rs .wk-scn h3 { font-size:18px; font-weight:600; line-height:27px; }
 .wk-scn h3 a { text-decoration:none; }
 .wk-scn h3 a::after { content:''; position:absolute; inset:0; }
+/* 칸 전체로 넓힌 위의 링크가 “이 장면 보기”를 덮지 않게 한다 */
+.wk-scn details { position:relative; }
 .wk-scn p { color:var(--ink-2); font-size:15px; line-height:25px; }
 .rs .wk-scn .pl-stat { margin-top:3px; font-size:14px; }
 .wk-scn .pl-stat strong::before { width:9px; height:9px; }
