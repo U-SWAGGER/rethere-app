@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import com.rethere.SharedDb;
 import com.rethere.TestPlaces;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -14,25 +15,18 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 로그인하지 않고 찾는다. 작품, 장소, 별칭, 주소는 지어낸 값이다. 초기 데이터와 섞이지 않게 지어낸 말로 찾는다. */
 @SpringBootTest
+@Import(SharedDb.class)
 @AutoConfigureMockMvc
-@Testcontainers
 @Transactional
 class SearchTest {
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
 
     @Autowired
     MockMvc mvc;
