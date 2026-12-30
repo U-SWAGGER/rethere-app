@@ -33,14 +33,14 @@
 		}
 	}
 	# 접속 기록. IP는 여기에만 있다. 날마다 나누고, 지우는 것은 web-start.sh가 한다.
-	# roll_keep을 적지 않으면 10개만 남는다. roll_keep_for는 web-start.sh가 멈췄을 때를 위한 것이다
+	# roll_keep을 적지 않으면 10개만 남는다. roll_keep_for는 web-start.sh가 멈췄을 때를 위한 것이라 조금 길다
 	log access {
 		include http.log.access
 		output file /var/log/caddy/access.log {
 			mode 0600
 			roll_at 00:00
 			roll_keep 10000
-			roll_keep_for 90d
+			roll_keep_for 94d
 		}
 		format filter {
 			wrap json {

@@ -50,5 +50,5 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      # 접속 기록이 90일 뒤에 지워지는지, Caddy의 로그에 비밀값이 없는지. Caddy의 버전을 올려도 여기서 걸린다
+      # 접속 기록이 석 달 뒤에 지워지는지, Caddy의 로그에 비밀값이 없는지. Caddy의 버전을 올려도 여기서 걸린다
       - run: bash infra/access-log-test.sh

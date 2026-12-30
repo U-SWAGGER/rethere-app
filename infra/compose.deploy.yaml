@@ -79,7 +79,7 @@ services:
       backend:
         condition: service_healthy
     healthcheck:
-      # Caddy의 관리 주소(컨테이너 안에서만 열린다)와, 90일이 지난 접속 기록을 지우는 일
+      # Caddy의 관리 주소(컨테이너 안에서만 열린다)와, 석 달이 지난 접속 기록을 지우는 일
       test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:2019/config/ && web-start check"]
       interval: 5s
       timeout: 5s
