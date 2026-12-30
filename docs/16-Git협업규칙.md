@@ -30,6 +30,8 @@ GitHub의 `protect-main`, `protect-develop`에 걸려 있다.
 | 강제 푸시와 삭제 막기 | 켬 | 켬 |
 | 합치는 방법 | Merge commit | Squash, Merge commit |
 
+**백엔드와 상관없는 PR은 백엔드 시험을 건너뛴다.** `backend test`는 바로 통과로 나온다. `main`과 `develop`에 합쳐질 때는 항상 모두 돌린다. 어떤 파일이 바뀌면 돌리는지는 `.github/workflows/ci.yml`에 적혀 있다. 백엔드 시험이 `backend` 밖의 파일을 새로 읽으면 거기에도 적는다.
+
 **다섯 명이 모두 관리자지만, 규칙을 끄거나 우회해서 합치지 않는다.** 규칙이 개발을 막으면 끄지 말고 팀에 알린 뒤 규칙을 고친다.
 
 ## 3. 리뷰
