@@ -1,0 +1,140 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 56px 32px 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+.page h1 {
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.lead {
+  margin-top: 10px;
+  color: var(--color-brown-dark);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.tools {
+  margin: 48px 0 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'count search' 'chips sort';
+  align-items: center;
+  gap: 20px 16px;
+}
+.count {
+  grid-area: count;
+  min-height: 36px;
+  font-size: 22px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.count::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  margin-right: 12px;
+  background: var(--color-line);
+}
+.search {
+  grid-area: search;
+  width: 320px;
+  padding: 0 16px;
+  border: 1px solid var(--color-brown);
+  border-radius: 999px;
+  color: var(--color-brown);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.search:focus-within {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--color-ink);
+  font-size: 17px;
+  font-weight: 500;
+}
+.search input::placeholder {
+  color: var(--color-brown);
+  opacity: 1;
+}
+.chips {
+  grid-area: chips;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.sort {
+  grid-area: sort;
+  justify-self: end;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 30px;
+}
+
+@media (max-width: 960px) {
+  .list {
+    gap: 16px;
+  }
+}
+@media (max-width: 860px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .page {
+    padding: 24px 20px 0;
+  }
+  .page h1 {
+    font-size: 28px;
+  }
+  .lead {
+    margin-top: 4px;
+    font-size: 16px;
+  }
+  .tools {
+    margin: 16px 0 12px;
+    grid-template-areas: 'search search' 'chips chips' 'count sort';
+    gap: 14px 12px;
+  }
+  .search {
+    width: auto;
+  }
+  .count {
+    min-height: 0;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .count::after {
+    display: none;
+  }
+  .list {
+    gap: 12px;
+  }
+}

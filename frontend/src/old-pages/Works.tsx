@@ -1,51 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { api } from '../api';
-import type { WorkList } from '../api';
-import FilterInput from '../components/FilterInput';
+import { Link } from 'react-router';
+import { DECADES, filterQuery, pageNumbers, SORTS, TYPES, useWorks } from '@/pages/works';
+import type { Filter } from '@/pages/works';
+import { FilterInput } from '@/shared/ui';
 import WorkCard from '../components/WorkCard';
-import { DECADES, filterQuery, pageNumbers, readFilter, SORTS, TYPES } from '../workFilter';
-import type { Filter } from '../workFilter';
 
-// 마지막으로 본 목록. 작품을 보고 뒤로 오면 바로 그려서, 보던 자리로 돌아갈 수 있게 한다. 새로고침하면 사라진다
-let last: { query: string; list: WorkList } | undefined;
-
-// 작품 목록. 고른 조건과 쪽은 주소에만 둔다. 그래서 새로고침하거나 뒤로 가도 그대로다
+// 옛 작품 목록. 새 화면은 pages/works에 있다. 되돌릴 때를 위해 남겼고 다음 PR에서 지운다
 export default function Works() {
-  const [params, setParams] = useSearchParams();
-  const filter = readFilter(params);
-  const query = filterQuery(filter);
-  const [list, setList] = useState(() => (last?.query === query ? last.list : undefined));
-  const [failed, setFailed] = useState(false);
-  const [tries, setTries] = useState(0);
-
-  useEffect(() => {
-    let old = false;
-    setFailed(false);
-    api<WorkList>(`/api/works?${query}`)
-      // 조건을 빨리 바꾸면 앞의 답이 늦게 올 수 있다
-      .then((found) => {
-        if (old) return;
-        last = { query, list: found };
-        setList(found);
-      })
-      .catch(() => !old && setFailed(true));
-    return () => {
-      old = true;
-    };
-  }, [query, tries]);
-
-  // 조건을 바꾸면 첫 쪽부터 본다. 화면을 맨 위로 올리지 않는다
-  const change = (part: Partial<Filter>, replace = false) =>
-    setParams(filterQuery({ ...filter, page: 1, ...part }), { replace, preventScrollReset: true });
-
-  // 작품이 줄어 없어진 쪽을 열었으면 마지막 쪽으로 옮긴다
-  const pages = list?.pages ?? 0;
-  useEffect(() => {
-    if (list && list.items.length === 0 && pages > 0) change({ page: pages }, true);
-  }, [list]);
-
-  const picked = filter.q.trim() || filter.type || filter.decade;
+  const { filter, list, failed, pages, picked, change, clear, retry } = useWorks();
 
   return (
     <div className="wk wrap">
@@ -93,7 +54,7 @@ export default function Works() {
         <div className="empty" role="alert">
           <p className="h3">작품을 불러오지 못했어요</p>
           <p className="sub">잠시 뒤에 다시 시도해 주세요.</p>
-          <button className="btn sec2" onClick={() => setTries(tries + 1)}>
+          <button className="btn sec2" onClick={retry}>
             다시 불러오기
           </button>
         </div>
@@ -107,7 +68,7 @@ export default function Works() {
               <div className="empty">
                 <p className="h3">조건에 맞는 작품이 없어요</p>
                 <p className="sub">이름을 짧게 적거나 조건을 줄여 보세요.</p>
-                <button className="btn sec2" onClick={() => change({ q: '', type: '', decade: '' })}>
+                <button className="btn sec2" onClick={clear}>
                   조건 지우기
                 </button>
               </div>

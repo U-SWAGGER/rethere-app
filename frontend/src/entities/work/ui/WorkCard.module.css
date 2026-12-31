@@ -1,0 +1,78 @@
+.card {
+  position: relative;
+  height: 100%;
+  min-height: 158px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--color-card);
+  color: var(--color-ink);
+  display: grid;
+  grid-template-columns: minmax(0, 12fr) minmax(0, 13fr);
+}
+.year {
+  background: var(--color-paper-deep);
+  color: transparent;
+  -webkit-text-stroke: 1.4px var(--color-brown);
+  font-size: 72px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  display: grid;
+  place-items: center;
+}
+.text {
+  min-width: 0;
+  padding: 18px 20px 18px 24px;
+  align-self: center;
+  font-size: 17px;
+}
+.text h2 {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.text a {
+  text-decoration: none;
+}
+.text a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.card:hover a {
+  color: var(--color-hover);
+}
+.text p {
+  margin-top: 4px;
+  color: var(--color-brown-dark);
+}
+.text .places {
+  margin-top: 10px;
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 700px) {
+  .card {
+    min-height: 116px;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+  }
+  .year {
+    font-size: 46px;
+    -webkit-text-stroke-width: 1.1px;
+  }
+  .text {
+    padding: 12px 14px;
+    font-size: 16px;
+  }
+  .text h2 {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .text .places {
+    margin-top: 6px;
+  }
+}

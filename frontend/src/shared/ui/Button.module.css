@@ -1,0 +1,20 @@
+.button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.line {
+  background: none;
+  color: var(--color-ink);
+}
+.ink {
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

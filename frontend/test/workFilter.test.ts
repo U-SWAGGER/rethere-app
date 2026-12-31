@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filterQuery, pageNumbers, readFilter } from '../src/workFilter.ts';
+import { filterQuery, pageNumbers, readFilter } from '../src/pages/works/model/workFilter.ts';
 
 const read = (query: string) => readFilter(new URLSearchParams(query));
 
