@@ -11,6 +11,8 @@ test('알림: 종류마다 알맞은 화면으로 간다', () => {
   assert.equal(to('TRIP_JOINED'), '/trips/7');
   assert.equal(to('TRIP_EDITED'), '/trips/7');
   assert.equal(to('TRIP_HANDED_OVER'), '/trips/7');
+  assert.equal(to('EDIT_REQUESTED'), '/trips/7?tab=mem');
+  assert.equal(to('EDIT_APPROVED'), '/trips/7');
   assert.equal(to('REVIEW_REQUEST'), '/logs/made-up');
   assert.equal(to('ANNIVERSARY'), '/works/7');
   assert.equal(to('REQUEST_DONE'), '/places/7');

@@ -40,14 +40,16 @@ class InviteController {
     private final CurrentUser currentUser;
     private final TripAccess access;
     private final TripLock lock;
+    private final TripJoin trips;
     private final NotificationSender notifications;
 
     InviteController(JdbcClient jdbc, CurrentUser currentUser, TripAccess access, TripLock lock,
-            NotificationSender notifications) {
+            TripJoin trips, NotificationSender notifications) {
         this.jdbc = jdbc;
         this.currentUser = currentUser;
         this.access = access;
         this.lock = lock;
+        this.trips = trips;
         this.notifications = notifications;
     }
 
@@ -207,31 +209,15 @@ class InviteController {
         mine(tripId);
         jdbc.sql("SELECT id FROM trips WHERE id = ? FOR NO KEY UPDATE").param(tripId).query(Integer.class).optional();
         mine(tripId);
-        return join(tripId, currentUser.get().getId());
+        int me = currentUser.get().getId();
+        if (trips.join(tripId, me)) {
+            notifications.send(trips.owner(tripId), NotificationType.TRIP_JOINED, tripId, me);
+        }
+        return new Accepted(tripId);
     }
 
     private String status(int tripId, int userId) {
         return jdbc.sql("SELECT status FROM trip_members WHERE trip_id = ? AND user_id = ?").params(tripId, userId)
                 .query(String.class).single();
-    }
-
-    /**
-     * 여행의 줄을 잠근 뒤에 부른다. 이미 일행이면 아무것도 바꾸지 않는다. 나갔던 사람은 있던 줄로 돌아와서 적어 둔 지출과 메모가 이어진다.
-     * 참여한 일행은 모두 똑같이 나누므로, 정산에서 빠졌던 사람도 다시 들어간다.
-     */
-    private Accepted join(int tripId, int me) {
-        int joined = jdbc.sql("""
-                INSERT INTO trip_members (trip_id, user_id, status, joined_at, record_key)
-                VALUES (?, ?, 'JOINED', now(), gen_random_uuid())
-                ON CONFLICT (trip_id, user_id) DO UPDATE SET status = 'JOINED', joined_at = now(), left_at = NULL, reinvited_until = NULL,
-                    in_settlement = true
-                WHERE trip_members.status <> 'JOINED'
-                """).params(tripId, me).update();
-        if (joined > 0) {
-            int owner = jdbc.sql("SELECT user_id FROM trip_members WHERE trip_id = ? AND role = 'OWNER'").param(tripId)
-                    .query(Integer.class).single();
-            notifications.send(owner, NotificationType.TRIP_JOINED, tripId, me);
-        }
-        return new Accepted(tripId);
     }
 }

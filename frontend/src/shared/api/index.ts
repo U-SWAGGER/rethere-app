@@ -26,8 +26,10 @@ export type {
 export type { MyRequest, OpenRequest } from './dto/request';
 export type { Answer, PlaceReason, PlaceReviews, ReviewReason, Tag } from './dto/review';
 export type {
+  EditRequest,
   Expense,
   Memo,
+  MyEditRequest,
   SharedPlace,
   SharedTrip,
   Trip,

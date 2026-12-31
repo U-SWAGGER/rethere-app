@@ -65,6 +65,16 @@ export type SharedPlace = Pick<
 
 export type SharedTrip = Pick<Trip, 'title' | 'startDate' | 'endDate'> & { places: SharedPlace[] };
 
+// GET, POST /api/shared/{키}/edit-request. 보기 링크로 들어온 사람의 편집 요청. tripId는 이미 일행일 때만 있다
+export type MyEditRequest = {
+  state: 'NONE' | 'PENDING' | 'REJECTED' | 'JOINED';
+  canAsk: boolean;
+  tripId?: number;
+};
+
+// GET /api/trips/{id}/edit-requests. 만든 사람만 본다. id는 사용자가 아니라 요청의 번호다
+export type EditRequest = { id: number; nickname: string; requestedAt: string };
+
 // GET /api/logs/{키}. 로그인하지 않아도 본다. 먼저 방문한 것부터 온다. 다른 사람에게는 mine이 null이고,
 // 리뷰가 하나도 없으면 title만 있다. then은 보고 온 작품의 장면 설명이다
 export type TripLog = {
