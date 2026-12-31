@@ -44,11 +44,11 @@ class WorkController {
     }
 
     /**
-     * checked는 확인 아이콘을 붙이는지다. scenes는 다듬은 장면 설명이다. lastCheckedOn이 null이면 확인한 날이 없다.
+     * check는 확인 아이콘이다. scenes는 다듬은 장면 설명이다. lastCheckedOn이 null이면 확인한 날이 없다.
      * 위치를 공개하지 않는 장소는 locationOpen이 거짓이고 이 세 가지와 좌표가 비어 있다.
      */
     record WorkPlace(Integer id, String name, String address, BigDecimal latitude, BigDecimal longitude,
-            Place.VisitState visitState, String access, LocalDate lastCheckedOn, boolean locationOpen, boolean checked, List<String> scenes) {
+            Place.VisitState visitState, String access, LocalDate lastCheckedOn, boolean locationOpen, Place.Check check, List<String> scenes) {
     }
 
     /**
@@ -95,7 +95,7 @@ class WorkController {
     private static WorkPlace place(Appearance a, List<SceneRow> scenes) {
         Place p = a.getPlace();
         return new WorkPlace(p.getId(), p.getName(), p.getAddress(), p.getLatitude(), p.getLongitude(),
-                p.getVisitState(), p.getAccess(), p.getLastCheckedOn(), p.isLocationOpen(), p.isChecked(),
+                p.getVisitState(), p.getAccess(), p.getLastCheckedOn(), p.isLocationOpen(), p.getCheck(),
                 scenes.stream().filter(s -> s.getAppearanceId().equals(a.getId())).map(SceneRow::getDescription)
                         .toList());
     }

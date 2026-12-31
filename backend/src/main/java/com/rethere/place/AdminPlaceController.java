@@ -1,6 +1,7 @@
 package com.rethere.place;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -29,11 +30,10 @@ class AdminPlaceController {
     private static final String SELECT = """
             SELECT p.id, p.name, p.address, %s AS state,
                    s.last_checked_on, p.location_visibility, p.notice, p.visibility = '숨김' AS hidden,
-                   p.check_icon <> '없음' AS checked, EXISTS (
-                       SELECT 1 FROM appearances a JOIN sources o ON o.appearance_id = a.id
-                       WHERE a.place_id = p.id AND a.visibility <> '숨김' AND o.is_official) AS checkable
+                   CASE p.check_icon WHEN '자동' THEN 'OFFICIAL' WHEN '관리자' THEN 'UNOFFICIAL' ELSE 'UNVERIFIED' END AS "check",
+                   %s AS has_official
             FROM places p LEFT JOIN place_status s ON s.place_id = p.id
-            """.formatted(PlaceEdits.STATE);
+            """.formatted(PlaceEdits.STATE, PlaceEdits.HAS_OFFICIAL);
 
     private static final String EXACT = "EXACT";
     private static final String AREA_ONLY = "AREA_ONLY";
@@ -54,11 +54,11 @@ class AdminPlaceController {
      * @param lastCheckedOn 리뷰로 확인한 날. 없으면 null이고, 방문 가능한지와는 상관없다
      * @param locationVisibility EXACT, AREA_ONLY, HIDDEN 가운데 하나. EXACT일 때만 PATCH로 주소를 고친다
      * @param notice 안내. EXACT가 아닌데 비어 있으면 장소가 화면에 나오지 않는다
-     * @param checked 확인 아이콘이 붙어 있는가. 위치를 공개하지 않는 동안에는 붙어 있어도 다른 화면에 나오지 않는다
-     * @param checkable 확인 아이콘을 붙일 수 있는가. 공식 출처가 하나라도 있어야 한다 (docs/04 규칙 3)
+     * @param check 확인 아이콘. 위치를 공개하지 않는 동안에는 붙어 있어도 다른 화면에 나오지 않는다
+     * @param hasOfficial 공식 자료가 있는가. 있으면 비공식을, 없으면 공식을 붙일 수 없다 (docs/04 규칙 3)
      */
     record AdminPlace(Integer id, String name, String address, String state, LocalDate lastCheckedOn,
-            String locationVisibility, String notice, boolean hidden, boolean checked, boolean checkable) {
+            String locationVisibility, String notice, boolean hidden, Place.Check check, boolean hasOfficial) {
     }
 
     /** address는 AREA_ONLY일 때만, notice는 EXACT가 아닐 때만 쓴다. */
@@ -73,14 +73,14 @@ class AdminPlaceController {
     }
 
     /**
-     * name, address, state, checked 가운데 보낸 값만 고친다. 지금과 같은 값은 기록도 남기지 않는다.
-     * 주소를 고쳐도 좌표는 그대로다. 촬영 사실도 바뀌지 않는다. checked는 확인 아이콘을 붙일지다. 떼면 "없음"이 되고 이력으로만 자동과 구분한다.
+     * name, address, state, check 가운데 보낸 값만 고친다. 지금과 같은 값은 기록도 남기지 않는다.
+     * 주소를 고쳐도 좌표는 그대로다. 촬영 사실도 바뀌지 않는다. check는 확인 아이콘이다.
      */
     @PatchMapping("/{id}")
     @Transactional
     public AdminPlace update(@PathVariable int id, @RequestBody Map<String, Object> body) {
         edits.lock(id);
-        if (!Set.of("name", "address", "state", "checked").containsAll(body.keySet()) || body.isEmpty()) {
+        if (!Set.of("name", "address", "state", "check").containsAll(body.keySet()) || body.isEmpty()) {
             throw bad("이름, 주소, 상태, 확인 아이콘만 고칠 수 있다");
         }
         AdminPlace now = find(id);
@@ -106,17 +106,14 @@ class AdminPlaceController {
         if (body.containsKey("state")) {
             edits.changeState(id, body.get("state"));
         }
-        if (body.containsKey("checked")) {
-            if (!(body.get("checked") instanceof Boolean checked)) {
-                throw bad("확인 아이콘은 true나 false다");
+        if (body.containsKey("check")) {
+            Place.Check check = Arrays.stream(Place.Check.values()).filter(c -> c.name().equals(body.get("check")))
+                    .findFirst().orElseThrow(() -> bad("없는 확인 아이콘이다"));
+            // 기사나 블로그의 수는 서버가 세지 않는다. 관리자가 직접 보고 정한다
+            if (check != now.check() && !PlaceEdits.allowed(check, now.hasOfficial())) {
+                throw bad("공식 자료가 있으면 공식, 없으면 비공식만 붙일 수 있다");
             }
-            // 이미 자동으로 붙은 것을 다시 붙여도 자동 그대로다
-            if (checked != now.checked()) {
-                if (checked && !now.checkable()) {
-                    throw bad("공식 출처가 없는 장소에는 확인 아이콘을 붙일 수 없다");
-                }
-                edits.set("places", "check_icon", id, checked ? "관리자" : "없음");
-            }
+            edits.set("places", "check_icon", id, check.icon);
         }
         return find(id);
     }

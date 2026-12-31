@@ -46,12 +46,12 @@ class WorkDetailTest {
                 .containsEntry("year", 2016);
         assertThat(places(work)).singleElement().satisfies(p -> assertThat(p)
                 .containsOnlyKeys("id", "name", "address", "latitude", "longitude", "visitState", "access",
-                        "lastCheckedOn", "locationOpen", "checked", "scenes")
+                        "lastCheckedOn", "locationOpen", "check", "scenes")
                 .containsEntry("latitude", 1.5).containsEntry("longitude", 2.5)
                 .containsEntry("id", place).containsEntry("name", "지어낸 장소")
                 .containsEntry("address", "지어낸시 가짜동").containsEntry("visitState", "OPEN")
                 .containsEntry("access", "자유").containsEntry("lastCheckedOn", "2026-05-01")
-                .containsEntry("locationOpen", true).containsEntry("checked", true)
+                .containsEntry("locationOpen", true).containsEntry("check", "OFFICIAL")
                 // 다듬지 않은 장면은 없다
                 .containsEntry("scenes", List.of("금지-장면")));
     }
@@ -67,7 +67,7 @@ class WorkDetailTest {
                 .containsEntry("address", locationVisibility.equals("HIDDEN") ? null : "지어낸시 가짜동")
                 .containsEntry("latitude", null).containsEntry("longitude", null)
                 .containsEntry("lastCheckedOn", null).containsEntry("locationOpen", false)
-                .containsEntry("checked", false).containsEntry("scenes", List.of()));
+                .containsEntry("check", null).containsEntry("scenes", List.of()));
     }
 
     @Test

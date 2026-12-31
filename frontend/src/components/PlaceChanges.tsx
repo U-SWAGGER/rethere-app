@@ -17,7 +17,7 @@ const FIELDS: Record<PlaceChange['field'], string> = {
 function show(field: PlaceChange['field'], value: string | null) {
   if (value === null) return '없음';
   if (field === 'STATE') return STATES[value as AdminPlace['state']] ?? value;
-  if (field === 'CHECK') return { 자동: '자동으로 붙음', 관리자: '관리자가 붙임' }[value] ?? value;
+  if (field === 'CHECK') return { 자동: '공식', 관리자: '비공식', 없음: '미분류' }[value] ?? value;
   if (field === 'LOCATION') return LEVELS[value as AdminPlace['locationVisibility']] ?? value;
   return value;
 }

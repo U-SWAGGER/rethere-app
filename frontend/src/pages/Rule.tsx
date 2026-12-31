@@ -9,17 +9,29 @@ export default function Rule() {
       <p className="pl-lead">촬영지와 지금 모습을 이렇게 확인해요</p>
 
       <section className="pl-sec">
-        <h2>
-          확인 표시 <CheckMark />
-        </h2>
-        <p>지자체나 제작사의 발표 같은 공식 자료로 확인된 촬영지에 붙어요. 작품마다가 아니라 장소마다 하나씩 붙어요.</p>
-        <ul>
-          <li>2022년 공공데이터에 있는 곳은 공식 자료가 하나 더 있으면 붙어요.</li>
-          <li>공공데이터에 없는 곳은 서로 다른 공식 자료가 두 개 있으면 붙어요.</li>
-          <li>같은 보도자료를 옮긴 기사는 여러 개여도 하나로 세요.</li>
-          <li>공식 자료가 하나뿐인 곳은 관리자가 살펴보고 붙일 수 있어요.</li>
+        <h2>확인 표시</h2>
+        <p>이곳에서 촬영했다는 것을 무엇으로 확인했는지 알려드려요. 작품마다가 아니라 장소마다 하나씩 붙어요.</p>
+        <ul className="cks">
+          <li>
+            <CheckMark check="OFFICIAL" />
+            <span>
+              <strong>공식</strong> 지자체나 제작사의 발표 같은 공식 자료가 하나 이상 있어요.
+            </span>
+          </li>
+          <li>
+            <CheckMark check="UNOFFICIAL" />
+            <span>
+              <strong>비공식 (관리자 인증)</strong> 공식 자료는 없지만, 언론 기사 하나나 서로 다른 블로그 두 개를 관리자가 확인했어요.
+            </span>
+          </li>
+          <li>
+            <CheckMark check="UNVERIFIED" />
+            <span>
+              <strong>미분류</strong> 아직 확인하지 못했어요.
+            </span>
+          </li>
         </ul>
-        <p>표시가 없으면 공식 자료로 아직 확인하지 못한 곳이에요.</p>
+        <p>같은 보도자료를 옮긴 기사는 여러 개여도 하나로 세요. 정확한 위치를 공개하지 않는 곳에는 표시를 붙이지 않아요.</p>
       </section>
 
       <section className="pl-sec">
