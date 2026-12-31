@@ -4,7 +4,7 @@ import { useParams } from 'react-router';
 import { api, ApiError } from '../api';
 import type { TripDetail } from '../api';
 import { useMember } from '../auth';
-import NotFound from '../pages/NotFound';
+import NotFound from '../old-pages/NotFound';
 
 // 주소의 여행을 불러와 children에 넘긴다. reload는 화면을 비우지 않고 다시 불러온다.
 // 볼 수 없는 여행이면 "찾는 화면이 없어요"를 보여준다
