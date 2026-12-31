@@ -15,7 +15,7 @@ import PinLayer from '../components/PinLayer';
 import PlaceReviews from '../components/PlaceReviews';
 import { useReport } from '../components/ReportDialog';
 import SaveButton from '../components/SaveButton';
-import { mapLinks } from '../mapLinks';
+import { mapLinks, openApp, phoneOf } from '../mapLinks';
 import { useSaved } from '../useSaved';
 import { STATE_TONE, stateText } from '../visitState';
 import NotFound from './NotFound';
@@ -65,6 +65,7 @@ function Detail({ placeId }: { placeId: string }) {
 
   const { status, works, locationOpen, latitude, longitude } = place;
   const gone = place.visitState === 'GONE';
+  const phone = phoneOf(navigator.userAgent);
 
   return (
     <div className="wk wrap">
@@ -165,8 +166,19 @@ function Detail({ placeId }: { placeId: string }) {
             <nav className="pl-nav" aria-labelledby="pl-nav">
               <h3 id="pl-nav">길찾기</h3>
               <div>
-                {mapLinks(place).map((m) => (
-                  <a key={m.label} href={m.href} target="_blank" rel="noopener noreferrer">
+                {mapLinks(place, phone, window.location.origin).map((m) => (
+                  <a
+                    key={m.label}
+                    href={m.href}
+                    // 앱을 새 창에서 열면 빈 창이 남는다
+                    target={m.fallback ? undefined : '_blank'}
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      if (phone !== 'ios' || !m.fallback) return;
+                      e.preventDefault();
+                      openApp(m.href, m.fallback);
+                    }}
+                  >
                     {m.label}
                   </a>
                 ))}

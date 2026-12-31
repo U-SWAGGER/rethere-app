@@ -12,6 +12,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     boolean existsByFriendCode(String friendCode);
 
+    boolean existsByTag(String tag);
+
     @Query(nativeQuery = true, value = "SELECT user_id FROM user_logins"
             + " WHERE provider = :provider AND provider_user_id = :providerUserId")
     Optional<Integer> findIdByLogin(String provider, String providerUserId);
@@ -45,9 +47,9 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     /** 이미 가입했으면 0을 돌려준다. 두 번 눌러 함께 들어와도 한 번만 된다. */
     @Modifying(clearAutomatically = true)
-    @Query("UPDATE User u SET u.nickname = :nickname, u.friendCode = :friendCode, u.joinedAt = :now"
-            + " WHERE u.id = :id AND u.joinedAt IS NULL")
-    int join(Integer id, String nickname, String friendCode, Instant now);
+    @Query("UPDATE User u SET u.nickname = :nickname, u.friendCode = :friendCode, u.tag = :tag,"
+            + " u.joinedAt = :now WHERE u.id = :id AND u.joinedAt IS NULL")
+    int join(Integer id, String nickname, String friendCode, String tag, Instant now);
 
     @Transactional
     @Modifying(clearAutomatically = true)

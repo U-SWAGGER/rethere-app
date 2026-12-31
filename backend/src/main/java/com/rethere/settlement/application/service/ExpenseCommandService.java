@@ -7,9 +7,12 @@ import com.rethere.settlement.application.command.ChangeExpenseCommand;
 import com.rethere.settlement.application.port.TripPort;
 import com.rethere.settlement.application.usecase.ExpenseCommandUseCase;
 import com.rethere.settlement.application.usecase.ExpenseView;
+import com.rethere.settlement.domain.event.ExpenseChanged;
+import com.rethere.settlement.domain.event.ExpenseChanged.Action;
 import com.rethere.settlement.domain.model.Expense;
 import com.rethere.settlement.domain.repository.ExpenseRepository;
 import java.time.Clock;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,11 +23,13 @@ class ExpenseCommandService implements ExpenseCommandUseCase {
 
     private final ExpenseRepository expenses;
     private final TripPort trips;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
-    ExpenseCommandService(ExpenseRepository expenses, TripPort trips, Clock clock) {
+    ExpenseCommandService(ExpenseRepository expenses, TripPort trips, ApplicationEventPublisher events, Clock clock) {
         this.expenses = expenses;
         this.trips = trips;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -34,13 +39,15 @@ class ExpenseCommandService implements ExpenseCommandUseCase {
         int me = trips.lockAsMember(command.tripId());
         Expense expense = Expense.write(command.tripId(), command.values());
         lockPayer(expense);
-        return view(expenses.add(expense, me, clock.instant()));
+        Expense saved = expenses.add(expense, me, clock.instant());
+        events.publishEvent(new ExpenseChanged(command.tripId(), me, Action.ADDED));
+        return view(saved);
     }
 
     @Override
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public ExpenseView change(ChangeExpenseCommand command) {
-        trips.lockAsMember(command.tripId());
+        int me = trips.lockAsMember(command.tripId());
         Expense.requireChange(command.values());
         Expense expense = expenses.findForUpdate(command.tripId(), command.id()).orElseThrow(NotFoundException::new);
         expense.change(command.values());
@@ -48,16 +55,18 @@ class ExpenseCommandService implements ExpenseCommandUseCase {
             lockPayer(expense);
         }
         expenses.update(expense, clock.instant());
+        events.publishEvent(new ExpenseChanged(command.tripId(), me, Action.EDITED));
         return view(expense);
     }
 
     @Override
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void remove(int tripId, int id) {
-        trips.lockAsMember(tripId);
+        int me = trips.lockAsMember(tripId);
         if (!expenses.remove(tripId, id)) {
             throw new NotFoundException();
         }
+        events.publishEvent(new ExpenseChanged(tripId, me, Action.REMOVED));
     }
 
     @Override

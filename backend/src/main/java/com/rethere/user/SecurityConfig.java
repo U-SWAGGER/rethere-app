@@ -1,6 +1,7 @@
 package com.rethere.user;
 
 import jakarta.servlet.DispatcherType;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +27,15 @@ import org.springframework.security.web.savedrequest.NullRequestCache;
 class SecurityConfig {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
+
+    // 로그에 적는 로그인 오류. 회사가 주소로 보내는 OAuth 2.0의 코드와 Spring Security가 정한 코드다
+    private static final Set<String> LOGIN_ERRORS = Set.of("access_denied", "invalid_request",
+            "unauthorized_client", "unsupported_response_type", "invalid_scope", "server_error",
+            "temporarily_unavailable", "invalid_client", "invalid_grant", "unsupported_grant_type", "invalid_token",
+            "insufficient_scope", "authorization_request_not_found", "invalid_state_parameter",
+            "invalid_redirect_uri", "client_registration_not_found", "invalid_token_response",
+            "invalid_user_info_response", "missing_user_info_uri", "missing_user_name_attribute", "invalid_id_token",
+            "invalid_nonce");
 
     // 로그인 없이 보는 것. 여기에 적은 주소는 누구나 부른다
     private static final String[] PUBLIC_GET = {
@@ -73,9 +83,9 @@ class SecurityConfig {
                                 response.sendRedirect("/login/done?failed=blocked&account=" + blocked.userId());
                                 return;
                             }
-                            // 오류 종류만 남긴다. 주소로 받은 값이라 줄바꿈 같은 글자는 바꾼다
+                            // 오류 종류만 남긴다. 주소로 받은 값이라 아는 것이 아니면 적지 않는다
                             String code = error instanceof OAuth2AuthenticationException e
-                                    ? e.getError().getErrorCode().replaceAll("[^\\w-]", "_")
+                                    ? LOGIN_ERRORS.contains(e.getError().getErrorCode()) ? e.getError().getErrorCode() : "other"
                                     : error.getClass().getSimpleName();
                             // 세 회사 모두 사용자가 취소하면 access_denied를 보낸다
                             boolean cancelled = code.equals("access_denied");

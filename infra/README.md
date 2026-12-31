@@ -35,6 +35,7 @@ docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db d
 
 ```bash
 bash infra/smoke.sh
+bash infra/access-log-test.sh   # 접속 기록의 보관 기간과 Caddy의 로그만. Caddy의 버전이나 설정을 고쳤을 때
 ```
 
 ## 구성
@@ -76,6 +77,27 @@ bash infra/smoke.sh
 
 **비밀값:** `docker compose config`와 `docker inspect`는 비밀번호를 그대로 보여준다. 결과를 채팅이나 이슈에 붙이지 않는다. Dockerfile의 `ARG`와 `ENV`에도 비밀값을 넣지 않는다. 이미지에 남는다.
 
+## 키가 올라갔을 때
+
+CI의 `secret scan`이 PR의 모든 커밋에서 키를 찾는다. **걸렸다면 이미 GitHub에 올라간 뒤다.** 커밋을 지우는 것만으로는 부족하다. PR의 커밋은 브랜치를 지워도 GitHub에 남고, 공개 저장소의 키는 올린 직후에 수집되기도 한다.
+
+1. **키를 먼저 폐기하고 새로 만든다.** 그 키를 만든 콘솔(카카오, 네이버, 구글, 공공데이터포털, AWS 등)에서 한다. DB 비밀번호는 DB에서 바꾼다. 새 키는 `.env`에만 적는다.
+2. **팀에 알린다.** 어떤 키가, 언제, 어느 PR에 올라갔는지만 적는다. 키는 적지 않는다.
+3. **쓰인 흔적을 본다.** 콘솔의 사용량과 접속 기록, 비용에 모르는 것이 있는지 본다.
+4. **폐기한 뒤에 검사를 통과시킨다.** 다음 커밋에서 지우면 앞의 커밋에 남아 계속 실패한다. 둘 가운데 하나를 한다.
+   - 내 작업 브랜치면 그 커밋을 빼고 `git push --force-with-lease`로 다시 올린다. `main`과 `develop`에는 하지 않는다.
+   - 이미 합쳤거나 뺄 수 없으면, 검사 기록에 나온 `Fingerprint` 한 줄을 저장소 맨 위의 `.gitleaksignore`에 적는다. 폐기했다는 것을 PR에 적는다.
+
+**키가 아닌데 걸렸으면** `.gitleaks.toml`의 `allowlists`에 까닭과 함께 그 값만 적는다. 규칙을 지우거나 폴더를 통째로 빼지 않는다. 두 저장소의 파일을 똑같이 고친다.
+
+올리기 전에 PC에서 보려면 커밋한 뒤 저장소 맨 위에서 실행한다. Git Bash에서는 앞에 `MSYS_NO_PATHCONV=1`을 붙인다.
+
+```bash
+docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 git . --redact -v
+```
+
+**AWS는 오래 쓰는 액세스 키를 만들지 않는다** [제안]. EC2는 IAM 역할을, GitHub Actions는 OIDC를 쓴다.
+
 ## 서버에 올리는 순서
 
 **아직 해 보지 않았다.** #72의 두 번째 PR에서 해 보고 고친다. 돈이 드는 것을 만들기 전에 한 달 비용을 팀에 알리고 동의를 받는다.
@@ -89,10 +111,17 @@ bash infra/smoke.sh
    docker compose --env-file .env -f infra/compose.deploy.yaml up -d --build --wait
    ```
 
-5. 접속 기록을 남기고 90일이 지나면 지우게 한다. **아직 설정이 없다.** 처리방침(docs/17)에 적은 기간이라 공개하기 전에 넣는다.
+5. 접속 기록을 본다. 따로 켤 것은 없고 석 달이 지나면 지워진다 ([docs/22](../docs/22-메트릭과로그.md) 5장). **`client_ip`가 내 진짜 IP인지 확인한다.** 앞에 CloudFront나 로드 밸런서를 두면 그것의 IP가 남는다.
+
+   ```bash
+   docker compose --env-file .env -f infra/compose.deploy.yaml exec web tail -n 3 /var/log/caddy/access.log
+   ```
+
 6. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. DB에 밖에서 접속되지 않는 것도 본다.
 
 인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다. 올린 사진이 모두 사라지고 되돌릴 수 없다.** 인증서도 다시 받아야 하는데, 자주 받으면 발급이 한동안 막힌다.
+
+접속 기록(`web_logs` 볼륨)도 `down -v`를 하면 사라진다. 전체 IP가 있으므로 다른 컨테이너에 연결하지 않고 백업에서 뺀다. web의 상태가 `unhealthy`이면 `logs web`에서 `access-log`를 본다. 지우는 일이 멈춘 것일 수 있다.
 
 사진은 그 서버의 디스크에만 있다. 서버를 지우거나 바꾸면 함께 사라지니 먼저 옮긴다. S3로 바꾸는 것과 이미 올린 사진을 옮기는 것은 #52에서 따로 한다.
 

@@ -45,4 +45,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           SLACK_MEMBERS: ${{ secrets.SLACK_MEMBERS }}
+          REQUIRED_CHECKS: backend test,frontend build,secret scan
         run: if [ -f .github/notify/notify.mjs ]; then node .github/notify/notify.mjs; fi

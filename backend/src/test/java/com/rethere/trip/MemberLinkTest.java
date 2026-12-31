@@ -1,7 +1,6 @@
 package com.rethere.trip;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -227,13 +226,13 @@ class MemberLinkTest {
     /** 이름만 적은 줄을 가리키는 메모를 억지로 넣어 마지막 단계가 실패하게 한다. API로는 생기지 않는다. */
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    void 옮기다_실패하면_모두_되돌아간다() {
+    void 옮기다_실패하면_모두_되돌아간다() throws Exception {
         try {
             spend(9000, nameOnly);
             jdbc.update("INSERT INTO trip_memos (trip_id, content, created_by, updated_by) VALUES (?, '지어낸 메모', ?, ?)",
                     trip, nameOnly, nameOnly);
             long revision = revision();
-            assertThat(catchThrowable(() -> link(owner, nameOnly, friendRow))).isNotNull();
+            link(owner, nameOnly, friendRow).andExpect(status().isInternalServerError());
 
             assertThat(rows()).containsExactly(ownerRow, friendRow, nameOnly);
             assertThat(jdbc.queryForObject("SELECT payer_id FROM expenses WHERE trip_id = ?", Integer.class, trip))
