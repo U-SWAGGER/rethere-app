@@ -13,6 +13,8 @@ export SITE_ADDRESS="http://localhost, https://localhost"
 HTTP=http://localhost:$HTTP_PORT
 HTTPS=https://localhost:$HTTPS_PORT
 export VITE_SITE_URL=$HTTP
+# web 컨테이너 안에서 보낸 요청만 CloudFront가 보낸 것으로 본다. 밖에서 보낸 것은 믿지 않는 요청이다
+export TRUSTED_PROXIES=127.0.0.1/32
 
 dc() { docker compose -p rethere-smoke -f compose.deploy.yaml --profile local-db "$@"; }
 cleanup() {
@@ -100,6 +102,26 @@ comes_back "$HTTPS" "$HTTPS/api/login/kakao"
 comes_back https://localhost -H 'Host: localhost' "$HTTPS/api/login/kakao" # 서버처럼 443으로 열었을 때
 ok "로그인하고 돌아올 주소"
 
+# CloudFront는 https로 받아 http로 넘긴다. 그래도 사용자가 https로 연 것으로 알아야 한다 (#72)
+viewer=203.0.113.7 # 지어낸 사용자의 IP. 그 앞의 것은 사용자가 지어낸 값이다
+from_cloudfront() { # 주소, 사용자가 연 방식
+  dc exec -T web sh -c "{ printf 'GET $1 HTTP/1.1\r\nHost: localhost\r\nCloudFront-Forwarded-Proto: $2\r\nX-Forwarded-For: 198.51.100.1,$viewer\r\nX-Forwarded-Host: evil.example\r\nX-Forwarded-Proto: ftp\r\nX-Forwarded-Port: 9999\r\nConnection: close\r\n\r\n'; sleep 1; } | nc -w 10 127.0.0.1 80" | tr -d '\r'
+}
+callback() { grep -i '^location: ' | grep -o 'redirect_uri=[^&]*' | sed 's/%3A/:/g; s/%2F/\//g'; }
+for path in /api/me /works/1; do # 백엔드로 넘기는 곳이 Caddyfile에 두 군데다
+  from_cloudfront $path https | grep -i '^set-cookie: XSRF-TOKEN=.*; *secure' >/dev/null || fail "CloudFront를 거친 $path 의 쿠키에 Secure가 없다"
+done
+if from_cloudfront /api/me http | grep -qi '^set-cookie: .*; *secure'; then fail "CloudFront에 http로 연 쿠키에 Secure가 있다"; fi
+got=$(from_cloudfront /api/login/kakao https | callback) || true
+[ "$got" = "redirect_uri=https://localhost/api/login/callback/kakao" ] || fail "CloudFront를 거쳐 로그인하고 돌아올 주소가 틀렸다: $got"
+from_cloudfront /sitemap.xml https | grep -F '<loc>https://localhost/works/1</loc>' >/dev/null || fail "CloudFront를 거친 sitemap.xml의 주소가 틀렸다"
+from_cloudfront /robots.txt https | grep -F 'Sitemap: https://localhost/sitemap.xml' >/dev/null || fail "CloudFront를 거친 robots.txt의 주소가 틀렸다"
+ok "CloudFront를 거쳐도 돌아올 주소와 Secure 쿠키가 맞고, 사용자가 지어낸 주소를 쓰지 않는다"
+fake=(-H 'CloudFront-Forwarded-Proto: https' -H 'X-Forwarded-Proto: https' -H 'X-Forwarded-Host: evil.example' -H "X-Forwarded-For: 198.51.100.2")
+if get "${fake[@]}" -D - -o /dev/null "$HTTP/api/me" | grep -qi '^set-cookie: .*; *secure'; then fail "CloudFront가 아닌 곳에서 https라고 한 것을 믿었다"; fi
+comes_back "$HTTP" "${fake[@]}" "$HTTP/api/login/kakao"
+ok "CloudFront가 아닌 곳에서 보낸 같은 머리말은 믿지 않는다"
+
 published=$(docker ps --filter label=com.docker.compose.project=rethere-smoke --format '{{.Label "com.docker.compose.service"}} {{.Ports}}' | grep -e '->' | cut -d' ' -f1)
 [ "$published" = web ] || fail "web이 아닌 것도 포트를 열었다: $published"
 ok "포트는 web만 연다"
@@ -149,6 +171,9 @@ no_leak "백엔드가 켜졌을 때"
 [ "$(in_web "grep -c '\"status\":404,\"method\":\"GET\",\"route\":\"/api/shared\",\"requestId\":\"$id\"' /var/log/caddy/access.log")" = 1 ] || fail "접속 기록에 같은 요청 번호가 없다"
 ok "답, 백엔드 로그, 접속 기록의 요청 번호가 같고 밖에서 보낸 것이 아니다"
 if in_web 'cat /var/log/caddy/access.log' | grep -E '"route":"(/assets|/actuator)' >/dev/null; then fail "빼기로 한 주소가 접속 기록에 있다"; fi
+in_web 'cat /var/log/caddy/access.log' | grep -F "\"client_ip\":\"$viewer\"" >/dev/null || fail "CloudFront를 거친 사용자의 IP가 접속 기록에 없다"
+if in_web 'cat /var/log/caddy/access.log' | grep -F 198.51.100. >/dev/null; then fail "사용자가 지어낸 IP가 접속 기록에 있다"; fi
+ok "접속 기록에 CloudFront를 거친 사용자의 IP가 남고, 지어낸 IP는 남지 않는다"
 [ "$(in_web 'stat -c %a:%u /var/log/caddy /var/log/caddy/access.log | tr "\n" " "')" = "700:0 600:0 " ] || fail "root가 아닌 사용자도 접속 기록을 읽을 수 있다"
 dc exec -T backend sh -c '[ ! -e /var/log/caddy ]' || fail "백엔드에서 접속 기록이 보인다"
 ok "접속 기록은 web의 root만 읽는다"

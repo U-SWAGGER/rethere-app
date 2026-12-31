@@ -216,6 +216,31 @@ request_ids() {
   [ "$(docker exec "$n-w" grep -c "$id" /var/log/caddy/access.log)" = 1 ] || fail "접속 기록의 요청 번호가 다르다"
   ok "밖에서 두 개를 보내도 Caddy가 만든 요청 번호 하나만 백엔드, 답, 접속 기록에 있다"
 }
+cloudfront() { # 앞에 CloudFront가 있을 때 누구의 IP가 남는지. 믿는 범위를 적은 것과 비운 것을 견준다 (#72)
+  local n=$P-cf w ip
+  docker network create --internal --label "$P" "$n" >/dev/null
+  run -d --name "$n-yes" --network "$n" -e SITE_ADDRESS=http://web -e TRUSTED_PROXIES="192.0.2.0/24 private_ranges" "$P" >/dev/null
+  run -d --name "$n-no" --network "$n" -e SITE_ADDRESS=http://web "$P" >/dev/null
+  for w in yes no; do until_ok 15 docker exec "$n-$w" web-start check || fail "켜지지 않았다"; done
+  run --name "$n-v" --network "$n" -e BAD="$BAD" -e N="$n" "$P" sh -c '
+    hostname -i
+    for w in yes no; do for ip in "$BAD, 198.51.100.1, 203.0.113.7" "198.51.100.1,2001:db8::7" "$BAD"; do
+      wget -q -T 5 -O /dev/null --header "Host: web" --header "X-Forwarded-For: $ip" --header "CloudFront-Viewer-Address: $BAD" "http://$N-$w/robots.txt"
+    done; done' | tr -d '\r' >"$tmp/cf.me"
+  sleep 1
+  ip=$(cat "$tmp/cf.me")
+  for w in yes no; do
+    docker logs "$n-$w" >"$tmp/cf-$w.log" 2>&1
+    docker exec "$n-$w" cat /var/log/caddy/access.log >"$tmp/cf-$w.access"
+    printf '%s\n' "$ip" 203.0.113.7 2001:db8::7 198.51.100.1 >"$tmp/cf-$w.ip"
+    is_clean "cf-$w" || fail "CloudFront를 거칠 때 있으면 안 되는 값이나 칸이 있다. $tmp/cf-$w.*"
+    grep -o '"client_ip":"[^"]*' "$tmp/cf-$w.access" | cut -d'"' -f4 | tr '\n' ' ' >"$tmp/cf-$w.seen"
+  done
+  [ "$(cat "$tmp/cf-yes.seen")" = "203.0.113.7 2001:db8::7 $ip " ] || fail "사용자의 IP가 남지 않는다: $(cat "$tmp/cf-yes.seen")"
+  ok "앞에 CloudFront가 있으면 그것이 붙인 사용자의 IP가 남는다. 사용자가 지어낸 앞의 값은 쓰지 않는다"
+  [ "$(cat "$tmp/cf-no.seen")" = "$ip $ip $ip " ] || fail "믿지 않는 곳에서 보낸 IP를 적었다: $(cat "$tmp/cf-no.seen")"
+  ok "TRUSTED_PROXIES를 비우면 X-Forwarded-For를 믿지 않는다"
+}
 has() { grep -E "$2" "$tmp/$1" >/dev/null || fail "시험하려던 일이 일어나지 않았다: $1 $2"; }
 on() {
   clean_case on "백엔드가 켜졌을 때. 404, 실시간 연결과 답이 끊긴 것, 모르는 Host" on http://web
@@ -238,7 +263,7 @@ raised() {
   has raised.log '"logger":"http.log.error".*"status":502'
 }
 
-cases=(retention restart broken rolls on off raised
+cases=(retention restart broken rolls on off raised cloudfront
   "clean_case domain '도메인 주소. http는 https로 보낸다' off site.example.com"
   "caught_case nofilter '오류 로그의 request' on '/^\t\t\trequest delete/d'"
   "caught_case nomsg '오류 로그의 msg' off '/^\thandle_errors {/,/^\t}/d; s/message_key \"\"/message_key msg/; /msg delete/d'"
