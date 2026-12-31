@@ -113,6 +113,8 @@ export type TripMember = {
   me: boolean;
   // 이 사람이 자기라고 한, 이름만 적은 사람의 번호. 만든 사람의 확인을 기다릴 때만 있다
   linkToId?: number;
+  // 나갔지만 정산에 남은 사람을 다시 불러서 답을 기다릴 때만 있다
+  reinvited?: true;
 };
 
 // GET /api/trips/{id}/expenses의 items. 나중에 적은 것이 앞이다. payerId는 일행의 번호다

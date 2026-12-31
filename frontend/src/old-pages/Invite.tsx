@@ -2,23 +2,29 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError } from '../api';
 import mapPin from '../assets/map-pin.webp';
-import { rememberPage, useAuth, useMember } from '../auth';
+import { useAuth, useMember } from '../auth';
 import { until } from '../dates';
 
 type InviteInfo = { title: string; inviterName: string; expiresAt: string | null };
 
-// 초대 링크를 받은 사람. 로그인하지 않아도 열린다
+// 전에 보낸 초대 링크. 링크로 들어오는 것은 없앴고(#224) 안내만 한다
 export default function Invite() {
-  const { key } = useParams();
   return (
-    <Accept
-      path={`/api/invites/${encodeURIComponent(key!)}`}
-      ended="기간이 끝났거나 링크가 바뀌었어요. 보낸 사람에게 새 링크를 받아 주세요."
-    />
+    <section className="wrap" style={{ paddingTop: '104px', paddingBottom: '40px', textAlign: 'center' }}>
+      <title>일행 초대 | Re:There</title>
+      <meta name="robots" content="noindex" />
+      <h1 className="h1">쓸 수 없는 초대예요</h1>
+      <p className="sub" style={{ margin: '10px 0 28px' }}>
+        이제 링크로는 초대하지 않아요. 보낸 사람에게 내 친구 코드를 알려 주고 다시 초대해 달라고 해 주세요.
+      </p>
+      <Link to="/friends" className="btn sec2">
+        내 친구 코드 보기
+      </Link>
+    </section>
   );
 }
 
-// 친구 초대를 받은 사람. 그 사람만 볼 수 있어서 로그인해야 한다
+// 초대를 받은 사람. 그 사람만 볼 수 있어서 로그인해야 한다
 export function FriendInvite() {
   const { tripId } = useParams();
   if (!useMember()) return null;
@@ -32,7 +38,7 @@ export function FriendInvite() {
 
 // 일행 초대 수락. 수락하기 전에는 여행 제목과 초대한 사람만 보인다
 function Accept({ path, ended: endedText }: { path: string; ended: string }) {
-  const { me, openLogin } = useAuth();
+  const { openLogin } = useAuth();
   const navigate = useNavigate();
   const [invite, setInvite] = useState<InviteInfo>();
   const [ended, setEnded] = useState(false);
@@ -60,12 +66,6 @@ function Accept({ path, ended: endedText }: { path: string; ended: string }) {
   }, [path, openLogin]);
 
   const accept = async () => {
-    if (!me) return openLogin();
-    if (!me.joined) {
-      // 가입을 끝내면 이 초대로 돌아온다
-      rememberPage();
-      return navigate('/join');
-    }
     setBusy(true);
     setError('');
     try {
@@ -109,7 +109,7 @@ function Accept({ path, ended: endedText }: { path: string; ended: string }) {
               수락하면 일정을 함께 수정하고 정산과 메모를 같이 쓸 수 있어요.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
-              <button type="button" className="btn pri" style={{ minWidth: '160px' }} disabled={busy || me === undefined} onClick={accept}>
+              <button type="button" className="btn pri" style={{ minWidth: '160px' }} disabled={busy} onClick={accept}>
                 수락하기
               </button>
               <Link to="/" className="btn sec2">

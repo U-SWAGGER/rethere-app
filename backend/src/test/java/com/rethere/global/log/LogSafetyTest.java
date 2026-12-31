@@ -123,8 +123,8 @@ class LogSafetyTest {
                     .header("Cookie", "JSESSIONID=" + COOKIE).header("User-Agent", COOKIE));
             routes.add(logs.end(id(response)).get("route"));
         }
-        assertThat(routes).startsWith("/api/shared/{key}", "/api/invites/{key}", "/api/logs/{key}")
-                .contains("unmatched", "/api/search", "/api/places", "/api/works");
+        assertThat(routes).startsWith("/api/shared/{key}", "unmatched", "/api/logs/{key}")
+                .contains( "/api/search", "/api/places", "/api/works");
         var users = send(request("/api/admin/users?q=" + encode(NICKNAME)).header("X-Test-User", "" + admin));
         assertThat(users.statusCode()).isEqualTo(200);
         assertThat(logs.end(id(users))).containsEntry("route", "/api/admin/users").containsEntry("feature", "user");

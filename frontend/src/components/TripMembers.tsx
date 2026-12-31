@@ -17,7 +17,7 @@ const label = (m: TripMember) =>
         JOINED: '일행',
         INVITED: '아직 수락하지 않은 사람',
         NAME_ONLY: '이름만 적은 사람',
-        LEFT: '나간 사람. 정산에는 남아 있어요',
+        LEFT: m.reinvited ? '나간 사람. 다시 초대했어요' : '나간 사람. 정산에는 남아 있어요',
       }[m.status];
 
 // 정산에서도 뺀 사람은 보이지 않는다. 서버에는 줄이 남아 있다
@@ -48,6 +48,8 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
   const fail = (text: string) => setMessage({ text, error: true });
 
   useEffect(() => {
+    // 새로 부르면 "내보냈어요" 같은 전의 안내를 지운다
+    setMessage(undefined);
     load().catch(() => fail('일행을 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.'));
   }, [load, invited]);
 
@@ -88,8 +90,9 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
     }, '같은 이름이 있어요. 다르게 적어 주세요.');
   };
 
-  // 참여한 사람은 나가거나 내보내고, 나간 사람과 이름만 적은 사람은 정산에서 뺀다
-  const out = (m: TripMember) => m.status === 'JOINED' || m.status === 'INVITED';
+  // 참여한 사람은 나가거나 내보내고, 부른 사람은 초대를 취소하고, 나간 사람과 이름만 적은 사람은 정산에서 뺀다
+  const waiting = (m: TripMember) => m.status === 'INVITED' || !!m.reinvited;
+  const out = (m: TripMember) => m.status === 'JOINED' || waiting(m);
   const remove = (m: TripMember) =>
     save(
       async () => {
@@ -103,7 +106,7 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
         const stays = list.some((x) => x.id === m.id);
         setMessage({
           text:
-            m.status === 'INVITED'
+            waiting(m)
               ? `${m.name} 님의 초대를 취소했어요.`
               : out(m)
                 ? `${m.name} 님을 내보냈어요.${stays ? ' 정산에서는 계속 나눠요.' : ''}`
@@ -146,16 +149,16 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
           text: '바로 여행을 볼 수 없게 돼요. 지출이 있으면 정산에서는 계속 나눠요. 다시 들어오려면 초대를 받아야 해요.',
           action: '나가기',
         }
-      : m.status === 'INVITED'
+      : waiting(m)
         ? {
             title: `${m.name} 님의 초대를 취소할까요?`,
-            text: '더는 수락할 수 없게 돼요. 전에 보낸 초대 링크도 끝나요.',
+            text: '더는 수락할 수 없게 돼요.',
             action: '초대 취소',
           }
         : out(m)
           ? {
               title: `${m.name} 님을 내보낼까요?`,
-              text: '바로 여행을 볼 수 없게 돼요. 지출이 있으면 정산에서는 계속 나눠요. 전에 보낸 초대 링크도 끝나요.',
+              text: '바로 여행을 볼 수 없게 돼요. 지출이 있으면 정산에서는 계속 나눠요. 다시 부르려면 새로 초대해야 해요.',
               action: '내보내기',
             }
           : {
@@ -244,7 +247,7 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
                   <button
                     type="button"
                     className="ib"
-                    aria-label={`${m.name} ${m.status === 'INVITED' ? '초대 취소' : out(m) ? '내보내기' : '정산에서 빼기'}`}
+                    aria-label={`${m.name} ${waiting(m) ? '초대 취소' : out(m) ? '내보내기' : '정산에서 빼기'}`}
                     onClick={() => setAsking(m)}
                   >
                     <svg

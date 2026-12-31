@@ -168,17 +168,15 @@ class MemberManageTest {
     }
 
     @Test
-    void 내보내면_초대_링크가_끝나고_스스로_나가면_남는다() throws Exception {
-        String key = link();
-        remove(friend, friendRow).andExpect(status().isNoContent());
-        accept(key).andExpect(status().isOk());
-        assertRow(friendRow, "JOINED", true);
-
+    void 내보낸_사람은_전에_받은_초대로_들어오지_못하고_다시_불러야_한다() throws Exception {
+        jdbc.update("UPDATE trip_members SET invited_until = now() + interval '7 days' WHERE id = ?", friendRow);
         remove(owner, friendRow).andExpect(status().isNoContent());
-        accept(key).andExpect(status().isNotFound());
+        accept().andExpect(status().isNotFound());
         assertRow(friendRow, "LEFT", false);
-        // 새 링크를 보내면 다시 들어온다
-        accept(link()).andExpect(status().isOk());
+
+        invite().andExpect(status().isOk());
+        accept().andExpect(status().isOk());
+        assertRow(friendRow, "JOINED", true);
     }
 
     @Test
@@ -254,13 +252,34 @@ class MemberManageTest {
 
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    void 내보내는_동안_받아_둔_링크로_들어오지_못한다() throws Exception {
+    void 초대를_취소하는_동안_수락해도_들어오지_못한다() throws Exception {
         try {
-            String key = link();
+            remove(friend, friendRow);
+            invite().andExpect(status().isOk());
             during(() -> remove(owner, friendRow).andExpect(status().isNoContent()),
-                    () -> accept(key).andExpect(status().isNotFound()));
+                    () -> accept().andExpect(status().isNotFound()));
             assertRow(friendRow, "LEFT", false);
         } finally {
+            clean();
+        }
+    }
+
+    /** 잠그지 않으면 한꺼번에 보내서 하루 한도를 넘을 수 있다. */
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void 한꺼번에_틀린_코드를_적어도_하루_한도를_넘지_않는다() throws Exception {
+        int other = jdbc.queryForObject("INSERT INTO trips (title, start_date, days) VALUES ('다른 여행', '2027-01-30', 2)"
+                + " RETURNING id", Integer.class);
+        try {
+            jdbc.update("INSERT INTO trip_members (trip_id, user_id, role, status, joined_at, record_key)"
+                    + " VALUES (?, ?, 'OWNER', 'JOINED', now(), gen_random_uuid())", other, owner);
+            for (int i = 0; i < 9; i++) {
+                invite(trip, "ZZZZ9999").andExpect(status().isNotFound());
+            }
+            during(() -> invite(trip, "ZZZZ9999").andExpect(status().isNotFound()),
+                    () -> invite(other, "ZZZZ9999").andExpect(status().isTooManyRequests()));
+        } finally {
+            jdbc.update("DELETE FROM trips WHERE id = ?", other);
             clean();
         }
     }
@@ -313,13 +332,18 @@ class MemberManageTest {
         return mvc.perform(delete(url("/" + row + "/settlement")).with(TestUsers.login(user)).with(csrf()));
     }
 
-    private String link() throws Exception {
-        return JsonPath.read(mvc.perform(post("/api/trips/" + trip + "/invites").with(TestUsers.login(owner)).with(csrf()))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$.key");
+    private ResultActions invite() throws Exception {
+        jdbc.update("UPDATE users SET friend_code = 'ABCD2345' WHERE id = ?", friend);
+        return invite(trip, "ABCD2345");
     }
 
-    private ResultActions accept(String key) throws Exception {
-        return mvc.perform(post("/api/invites/" + key + "/accept").with(TestUsers.login(friend)).with(csrf()));
+    private ResultActions invite(int trip, String code) throws Exception {
+        return mvc.perform(post("/api/trips/" + trip + "/invites").with(TestUsers.login(owner)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"" + code + "\"}"));
+    }
+
+    private ResultActions accept() throws Exception {
+        return mvc.perform(post("/api/trips/" + trip + "/invites/me/accept").with(TestUsers.login(friend)).with(csrf()));
     }
 
     private void spendByApi(int payer) throws Exception {

@@ -1,1 +1,1 @@
-V45__check_icon_official.sql
+V46__invite_by_code.sql

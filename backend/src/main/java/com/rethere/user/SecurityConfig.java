@@ -42,7 +42,7 @@ class SecurityConfig {
         "/api/works", "/api/works/*",
         "/api/places", "/api/places/*", "/api/places/*/nearby", "/api/places/*/reviews", "/api/places/*/parking",
         "/api/search",
-        "/api/shared/*", "/api/invites/*", "/api/logs/*", "/api/photos/*",
+        "/api/shared/*", "/api/logs/*", "/api/photos/*",
     };
 
     // 검색엔진도 읽는 화면(PageController). HEAD로 먼저 물어보는 곳이 있어서 함께 연다
