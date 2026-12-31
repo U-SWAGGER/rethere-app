@@ -14,6 +14,10 @@ public enum NotificationType {
     TRIP_EDITED,
     /** 대상은 여행. 만든 사람이 탈퇴해서 이어받았다. 탈퇴한 사람은 지워지므로 일으킨 사람이 없다 */
     TRIP_HANDED_OVER,
+    /** 대상은 여행. 보기 링크로 들어온 사람이 편집을 요청했다. 만든 사람에게 간다 */
+    EDIT_REQUESTED,
+    /** 대상은 여행. 만든 사람이 편집 요청을 승인했다. 거절은 알리지 않는다 */
+    EDIT_APPROVED,
     /** 대상은 작품 */
     ANNIVERSARY,
     /** 대상은 장소. 찾아 달라고 한 곳을 올렸다 */

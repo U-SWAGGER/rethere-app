@@ -29,6 +29,18 @@ export function notificationText({ type, targetId, title, logKey, note, path, ac
         note: '만든 사람이 탈퇴해서 이제 일행을 초대하고 여행을 지울 수 있어요',
         to: `/trips/${targetId}`,
       };
+    case 'EDIT_REQUESTED':
+      return {
+        title: `${actorName} 님이 ‘${title}’ 편집을 요청했어요`,
+        note: '승인하면 일정을 함께 수정하고 정산과 메모도 볼 수 있어요',
+        to: `/trips/${targetId}?tab=mem`,
+      };
+    case 'EDIT_APPROVED':
+      return {
+        title: `${actorName} 님이 ‘${title}’ 편집 요청을 승인했어요`,
+        note: '이제 일행이에요. 일정을 함께 수정해 보세요',
+        to: `/trips/${targetId}`,
+      };
     case 'REVIEW_REQUEST':
       return { title: `‘${title}’, 어땠나요?`, note: '다녀왔다면 지금 모습을 알려 주세요', to: `/logs/${logKey}` };
     case 'ANNIVERSARY':

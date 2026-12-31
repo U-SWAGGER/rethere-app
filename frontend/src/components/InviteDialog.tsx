@@ -9,7 +9,7 @@ type Props = { tripId: number; onInvited: () => void; onClose: () => void };
 
 const CODE_LENGTH = 8;
 
-// 만든 사람이 일행을 부르는 창. 친구를 고르거나, 친구가 아니면 고유 코드를 적는다
+// 만든 사람이 일행을 부르는 창. 친구를 고르거나, 친구가 아니면 친구 코드를 적는다
 export default function InviteDialog({ tripId, onInvited, onClose }: Props) {
   const { openLogin } = useAuth();
   const ref = useRef<HTMLDialogElement>(null);
@@ -95,7 +95,7 @@ export default function InviteDialog({ tripId, onInvited, onClose }: Props) {
       <InviteFriends tripId={tripId} invited={invited} onInvited={onInvited} onLogin={login} />
       <form style={{ marginTop: '18px' }} onSubmit={invite}>
         <label className="lab" htmlFor="invite-code">
-          고유 코드
+          친구 코드
         </label>
         <div style={{ display: 'flex', gap: '8px' }}>
           <input
@@ -115,7 +115,7 @@ export default function InviteDialog({ tripId, onInvited, onClose }: Props) {
           </button>
         </div>
         <p id="invite-code-help" className="cap" style={{ marginTop: '8px' }}>
-          친구가 아니어도 부를 수 있어요. 상대의 ‘친구’ 화면에 있는 친구 코드를 물어보세요.
+          친구가 아니어도 부를 수 있어요. 코드는 상대의 ‘친구’ 화면에 있어요.
         </p>
         <p role={message?.error ? 'alert' : 'status'} className={message?.error ? 'bad' : 'cap'} style={{ marginTop: '8px' }}>
           {message?.text}

@@ -15,6 +15,7 @@ import TripMembers from '../components/TripMembers';
 import TripMemos from '../components/TripMemos';
 import TripPlan from '../components/TripPlan';
 import { period } from '../dates';
+import { EditRequests } from '@/features/edit-request';
 
 const TABS = [
   { id: 'plan', label: '일정' },
@@ -116,6 +117,9 @@ export default function Trip() {
             </div>
             {tab === 'plan' && <TripPlan key={trip.id} trip={trip} reload={reload} />}
             <CostTab key={`cost-${trip.id}`} trip={trip} open={tab === 'cost'} />
+            {tab === 'mem' && trip.owner && (
+              <EditRequests key={`requests-${trip.id}`} tripId={trip.id} onApproved={() => setInvited((n) => n + 1)} />
+            )}
             {tab === 'mem' && (
               <div className="tpg">
                 <TripMembers

@@ -8,6 +8,7 @@ import TripRoute from '../components/TripRoute';
 import { countDays, dayOf, monthDay, period, weekday } from '../dates';
 import { distanceKm, hasSpot } from '../route';
 import { stateText } from '../visitState';
+import { AskToEdit } from '@/features/edit-request';
 import NotFound from './NotFound';
 
 // 보기 링크로 받은 여행. 로그인하지 않아도 본다. 누가 보냈는지는 응답에 없어서 적지 않는다
@@ -67,6 +68,7 @@ export default function SharedTrip() {
         {/* 가져갈 촬영지가 없으면 빈 여행이 되므로 단추를 두지 않는다 */}
         {trip.places.some((p) => p.kind === 'PLACE' && p.visitState !== 'GONE') && <CopyTrip path={`/api/shared/${encodeURIComponent(key!)}`} />}
       </div>
+      <AskToEdit shareKey={key!} />
       <div className={map ? 'split plg' : 'plg'} style={{ paddingTop: '36px' }}>
         <div>
           {days.map((day) => {

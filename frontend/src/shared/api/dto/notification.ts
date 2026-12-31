@@ -1,7 +1,7 @@
 // GET /api/notifications. 최근 50개다. title은 여행, 작품, 장소의 이름이나 소식의 제목, actorName은 알림을 일으킨 사람이다
 export type Notification = {
   id: number;
-  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'TRIP_EDITED' | 'TRIP_HANDED_OVER' | 'ANNIVERSARY' | 'REQUEST_DONE' | 'REQUEST_CLOSED' | 'NEWS' | 'NEWS_AGREED';
+  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'TRIP_EDITED' | 'TRIP_HANDED_OVER' | 'EDIT_REQUESTED' | 'EDIT_APPROVED' | 'ANNIVERSARY' | 'REQUEST_DONE' | 'REQUEST_CLOSED' | 'NEWS' | 'NEWS_AGREED';
   targetId: number;
   title: string | null;
   logKey: string | null; // 리뷰 요청에만 있다
