@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { AdminVisits as Visits } from '../api';
-import { SCREENS } from '../screens';
+import { SCREENS } from '@/shared/config';
 
 // 운영: 동의한 사람이 연 화면의 수를 본다(#199). 관리자인지는 틀(Admin)에서 본다
 export default function AdminVisits() {

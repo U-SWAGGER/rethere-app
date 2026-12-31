@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api';
 import type { NearbyList } from '../api';
-import { distanceText } from '../distance';
+import { distanceText } from '@/shared/lib';
 import { stateText } from '../visitState';
 
 // 가까운 장소. 없거나 불러오지 못하면 칸을 숨긴다. 장소 정보를 보는 데 꼭 필요한 것은 아니다

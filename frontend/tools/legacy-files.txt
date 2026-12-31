@@ -67,7 +67,6 @@ components/VisitWarning.tsx
 components/WorkCard.tsx
 components/WriteReview.tsx
 dates.ts
-distance.ts
 expense.ts
 fitSpots.ts
 groupPins.ts
@@ -80,7 +79,6 @@ mapConsent.ts
 mapLinks.ts
 message.ts
 myReviews.ts
-naverMap.ts
 notificationText.ts
 notifications.tsx
 pages/Admin.tsx
@@ -128,9 +126,7 @@ report.ts
 review.ts
 route.ts
 router.tsx
-screens.ts
 settlement.ts
-styles/site.css
 tripChange.ts
 tryWords.ts
 useHomeData.ts

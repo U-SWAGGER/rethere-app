@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ago } from '../src/dates.ts';
+import { ago } from '../src/shared/lib/dates.ts';
 
 test('고친 때: 분, 시간, 날로 바꾸고 다 차지 않은 것은 세지 않는다', () => {
   const now = Date.parse('2027-01-14T12:00:00Z');
