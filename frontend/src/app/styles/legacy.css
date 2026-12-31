@@ -610,23 +610,6 @@ body { margin: 0; background: var(--color-paper); }
   .mm .mp-say { top:62px !important; }
 }
 
-/* 작품 목록의 거르기와 쪽. 쪽은 주소가 있는 링크로 바꾸었다 */
-.wk-tools { margin-top:26px; padding:13px 0; border-block:1px solid var(--line); font-size:15px; display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; }
-.rs .wk-tools input, .rs .wk-tools select { min-height:38px; padding:0 12px; border:1px solid #b9b2a8; border-radius:5px; background:transparent; font-size:15px; }
-.wk-tools input { width:280px; border-color:#b9b2a8 !important; border-radius:5px !important; background:transparent !important; }
-.wk-tools label { color:var(--muted); white-space:nowrap; display:flex; align-items:center; gap:8px; }
-.wk-tools select { color:var(--ink); }
-.wk-tools .wk-tabs { margin-right:auto; }
-.pager { margin-top:52px; display:flex; justify-content:center; gap:6px; }
-.pager a, .pager span { min-width:38px; height:38px; border:1px solid transparent; border-radius:5px; text-decoration:none; display:flex; align-items:center; justify-content:center; }
-.pager a:hover { border-color:#b9b2a8; }
-.pager a[aria-current='page'] { border-color:#cf3425; background:#cf3425; color:#fff; }
-@container rs (max-width:600px) {
-  .rs .wk-tools input { width:100%; font-size:16px; }
-  .pager { gap:3px; }
-  .pager a, .pager span { min-width:34px; }
-}
-
 /* 장소 상세의 근거와 가까운 장소, 확인 기준. 가까운 장소의 그림 자리는 사진이 생기면 넣는다 */
 .wk .pl-fix { width:100%; margin-top:8px; color:var(--ink-2); font-size:15.500px; line-height:32px; text-align:center; }
 .pl-side section { margin-top:17px; padding-top:14px; border-top:1px solid var(--line); color:var(--ink-2); font-size:15.500px; line-height:31px; scroll-margin-top:90px; }
