@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { withTag } from '@/shared/lib';
 import { api, ApiError } from '../api';
 import type { TripMember } from '../api';
 import { useAuth } from '../auth';
@@ -151,18 +152,18 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
         }
       : waiting(m)
         ? {
-            title: `${m.name} 님의 초대를 취소할까요?`,
+            title: `${withTag(m.name, m.tag)} 님의 초대를 취소할까요?`,
             text: '더는 수락할 수 없게 돼요.',
             action: '초대 취소',
           }
         : out(m)
           ? {
-              title: `${m.name} 님을 내보낼까요?`,
+              title: `${withTag(m.name, m.tag)} 님을 내보낼까요?`,
               text: '바로 여행을 볼 수 없게 돼요. 지출이 있으면 정산에서는 계속 나눠요. 다시 부르려면 새로 초대해야 해요.',
               action: '내보내기',
             }
           : {
-              title: `${m.name} 님을 정산에서 뺄까요?`,
+              title: `${withTag(m.name, m.tag)} 님을 정산에서 뺄까요?`,
               text: '남은 사람끼리 다시 나눠서 한 사람당 금액이 바뀌어요.',
               action: '정산에서 빼기',
             };
@@ -200,7 +201,7 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
               <p>
                 {from.me
                   ? `‘${name.name}’ 이름으로 낸 지출이 있어서, 여행을 만든 사람의 확인을 기다리고 있어요.`
-                  : `${from.name} 님이 ‘${name.name}’ 이름이 본인이라고 해요.`}
+                  : `${withTag(from.name, from.tag)} 님이 ‘${name.name}’ 이름이 본인이라고 해요.`}
               </p>
               <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                 <button type="button" className="btn sec2" onClick={() => cancel(from)}>
@@ -221,7 +222,7 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
                   {[...m.name][0]}
                 </span>
                 <div style={{ paddingLeft: '12px' }}>
-                  <strong style={{ fontWeight: '600' }}>{m.name}</strong>
+                  <strong style={{ fontWeight: '600' }}>{withTag(m.name, m.tag)}</strong>
                   <span className="cap" style={{ display: 'block' }}>
                     {label(m)}
                     {m.me && ', 나'}
@@ -247,7 +248,7 @@ export default function TripMembers({ tripId, owner, invited, onInvite }: Props)
                   <button
                     type="button"
                     className="ib"
-                    aria-label={`${m.name} ${waiting(m) ? '초대 취소' : out(m) ? '내보내기' : '정산에서 빼기'}`}
+                    aria-label={`${withTag(m.name, m.tag)} ${waiting(m) ? '초대 취소' : out(m) ? '내보내기' : '정산에서 빼기'}`}
                     onClick={() => setAsking(m)}
                   >
                     <svg

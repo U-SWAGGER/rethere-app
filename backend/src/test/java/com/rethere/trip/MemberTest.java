@@ -51,7 +51,7 @@ class MemberTest {
     }
 
     @Test
-    void 상태마다_이름과_정산에_들어가는지가_나온다() throws Exception {
+    void 상태마다_이름과_태그와_정산에_들어가는지가_나온다() throws Exception {
         int joined = add(trip, friend, null, "MEMBER", "JOINED", true);
         int excluded = add(trip, user("민지"), null, "MEMBER", "JOINED", false);
         int invited = add(trip, user("수빈"), null, "MEMBER", "INVITED", true);
@@ -63,14 +63,15 @@ class MemberTest {
 
         // 순서까지 본다. 사용자 번호처럼 적지 않은 값이 나와도 실패한다
         list(friend).andExpect(status().isOk()).andExpect(content().json("""
-                [{"id":%d,"name":"주희","status":"JOINED","inSettlement":true,"owner":true,"me":false},
-                 {"id":%d,"name":"현우","status":"JOINED","inSettlement":true,"owner":false,"me":true},
-                 {"id":%d,"name":"민지","status":"JOINED","inSettlement":false,"owner":false,"me":false},
-                 {"id":%d,"name":"수빈","status":"INVITED","inSettlement":false,"owner":false,"me":false},
-                 {"id":%d,"name":"지호","status":"LEFT","inSettlement":true,"owner":false,"me":false},
+                [{"id":%d,"name":"주희","tag":"%s","status":"JOINED","inSettlement":true,"owner":true,"me":false},
+                 {"id":%d,"name":"현우","tag":"%s","status":"JOINED","inSettlement":true,"owner":false,"me":true},
+                 {"id":%d,"name":"민지","tag":"%s","status":"JOINED","inSettlement":false,"owner":false,"me":false},
+                 {"id":%d,"name":"수빈","tag":"%s","status":"INVITED","inSettlement":false,"owner":false,"me":false},
+                 {"id":%d,"name":"지호","tag":"%s","status":"LEFT","inSettlement":true,"owner":false,"me":false},
                  {"id":%d,"name":"이름만","status":"NAME_ONLY","inSettlement":true,"owner":false,"me":false},
                  {"id":%d,"name":"탈퇴한 일행","status":"LEFT","inSettlement":true,"owner":false,"me":false}]"""
-                .formatted(me, joined, excluded, invited, left, nameOnly, withdrawn), JsonCompareMode.STRICT));
+                .formatted(me, tag(me), joined, tag(joined), excluded, tag(excluded), invited, tag(invited), left, tag(left),
+                        nameOnly, withdrawn), JsonCompareMode.STRICT));
     }
 
     /** 조건과 이름이 정산과 이 API에 따로 있다. 하나만 고치면 여기서 걸린다. */
@@ -127,6 +128,11 @@ class MemberTest {
 
     private ResultActions list(int user) throws Exception {
         return mvc.perform(get(url()).with(TestUsers.login(user)));
+    }
+
+    private String tag(int member) {
+        return jdbc.queryForObject("SELECT u.tag FROM trip_members m JOIN users u ON u.id = m.user_id WHERE m.id = ?",
+                String.class, member);
     }
 
     private int user(String nickname) {

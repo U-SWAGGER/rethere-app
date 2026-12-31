@@ -145,14 +145,15 @@
 
 ```json
 [
-  { "id": 1000000, "name": "주희", "status": "JOINED", "inSettlement": true },
+  { "id": 1000000, "name": "주희", "tag": "P4R7TW", "status": "JOINED", "inSettlement": true },
   { "id": 1000001, "name": "현우", "status": "NAME_ONLY", "inSettlement": true },
-  { "id": 1000002, "name": "수빈", "status": "INVITED", "inSettlement": false }
+  { "id": 1000002, "name": "수빈", "tag": "M9N3VX", "status": "INVITED", "inSettlement": false }
 ]
 ```
 
 - `id`는 일행 번호다. 지출의 `payerId`로 보낸다.
 - 초대만 받은 사람과 나간 사람도 준다. 이름은 지출의 `payerName`과 같은 방법으로 정한다.
+- `tag`는 닉네임이 같은 사람을 구분한다(#226). 이름만 적은 사람과 탈퇴한 사람은 `tag`가 없다. 지출과 정산의 응답에는 넣지 않는다.
 - **`inSettlement`가 참인 사람만 낸 사람으로 고를 수 있다.** DB의 `in_settlement` 칸을 그대로 준 것이 아니다. 초대만 받은 사람은 그 칸이 참이어도 거짓으로 나온다.
 - 더하기, 내보내기, 나가기는 #30에서 만든다.
 

@@ -49,7 +49,7 @@ class EditRequestTest {
         owner = TestUsers.member(jdbc);
         guest = TestUsers.member(jdbc);
         jdbc.update("UPDATE users SET nickname = '만든이닉네임' WHERE id = ?", owner);
-        jdbc.update("UPDATE users SET nickname = '지은' WHERE id = ?", guest);
+        jdbc.update("UPDATE users SET nickname = '지은', tag = 'P4R7TW' WHERE id = ?", guest);
         trip = trip(owner);
         key = jdbc.queryForObject("SELECT share_key::text FROM trips WHERE id = ?", String.class, trip);
     }
@@ -63,7 +63,7 @@ class EditRequestTest {
         assertThat(notified()).containsExactly(
                 Map.of("user_id", owner, "type", "EDIT_REQUESTED", "target_id", trip, "actor_id", guest));
         list(owner).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].nickname").value("지은"))
-                .andExpect(jsonPath("$[0].length()").value(3));
+                .andExpect(jsonPath("$[0].tag").value("P4R7TW")).andExpect(jsonPath("$[0].length()").value(4));
         // 승인하기 전에는 보기만 한다
         for (String path : List.of("", "/members", "/memos", "/expenses", "/settlement", "/changes", "/edit-requests")) {
             as(guest, get("/api/trips/" + trip + path)).andExpect(status().isNotFound());

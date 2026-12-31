@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { withTag } from '@/shared/lib';
 import { api, ApiError } from '../api';
 import type { Expense, TripMember } from '../api';
 import { useAuth } from '../auth';
@@ -83,7 +84,7 @@ export default function LinkMemberDialog({ tripId, target, joined, asked, load, 
           tabIndex={-1}
           style={{ minWidth: 0, fontSize: '23px', overflowWrap: 'anywhere' }}
         >
-          {change ? `${target.name}, ${change.to.name} 님이 같은 사람인가요?` : `‘${target.name}’ 님은 누구인가요?`}
+          {change ? `${target.name}, ${withTag(change.to.name, change.to.tag)} 님이 같은 사람인가요?` : `‘${target.name}’ 님은 누구인가요?`}
         </h2>
         <button type="button" className="ib" style={{ flex: 'none', margin: '-6px -8px 0 0' }} aria-label="닫기" onClick={close}>
           <svg
@@ -111,7 +112,7 @@ export default function LinkMemberDialog({ tripId, target, joined, asked, load, 
                   {[...m.name][0]}
                 </span>
                 <div style={{ paddingLeft: '12px' }}>
-                  <strong style={{ fontWeight: '600' }}>{m.name}</strong>
+                  <strong style={{ fontWeight: '600' }}>{withTag(m.name, m.tag)}</strong>
                 </div>
                 <input type="radio" name="link-to" checked={picked === m.id} onChange={() => setPicked(m.id)} />
               </label>

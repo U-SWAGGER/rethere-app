@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { withTag } from '@/shared/lib';
 import { api, ApiError } from '../api';
 import { useAuth } from '../auth';
 import InviteFriends from './InviteFriends';
@@ -36,12 +37,17 @@ export default function InviteDialog({ tripId, onInvited, onClose }: Props) {
     busy.current = true;
     setMessage(undefined);
     try {
-      const { nickname, sent } = await api<{ nickname: string; sent: boolean }>(`/api/trips/${tripId}/invites`, 'POST', { code });
+      const { nickname, tag, sent } = await api<{ nickname: string; tag: string; sent: boolean }>(
+        `/api/trips/${tripId}/invites`,
+        'POST',
+        { code },
+      );
+      const who = withTag(nickname, tag);
       setCode('');
       setMessage({
         text: sent
-          ? `${nickname} 님을 초대했어요. 7일 안에 수락하면 일행이 돼요.`
-          : `${nickname} 님은 이미 초대했어요. 답을 기다리고 있어요.`,
+          ? `${who} 님을 초대했어요. 7일 안에 수락하면 일행이 돼요.`
+          : `${who} 님은 이미 초대했어요. 답을 기다리고 있어요.`,
       });
       setInvited((n) => n + 1);
       onInvited();

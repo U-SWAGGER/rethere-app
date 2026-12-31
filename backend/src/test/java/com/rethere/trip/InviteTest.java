@@ -57,7 +57,8 @@ class InviteTest {
     void 코드로_부르면_알림이_가고_수락하면_일행이_된다() throws Exception {
         long revision = revision();
         invite(owner, " abcd2345 ").andExpect(status().isOk()).andExpect(jsonPath("$.nickname").value("지은"))
-                .andExpect(jsonPath("$.sent").value(true)).andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.tag").value("K7M2QX"))
+                .andExpect(jsonPath("$.sent").value(true)).andExpect(jsonPath("$.length()").value(3));
         assertThat(notified()).containsExactly(
                 Map.of("user_id", guest, "type", "TRIP_INVITE", "target_id", trip, "actor_id", owner));
         seesNotification();
