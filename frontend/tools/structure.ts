@@ -3,7 +3,7 @@ import { posix } from 'node:path';
 // docs/23의 구조 가운데 Steiger(npm run fsd)가 보지 못하는 것을 본다. test/structure.test.ts가 쓴다.
 // Steiger는 레이어 안의 import 방향만 보고, 레이어 밖의 파일은 보지 않는다
 
-/** 새 구조로 옮긴 파일. pages 바로 아래의 파일은 옛 화면이다 */
+/** 새 구조로 옮긴 파일. 옛 화면은 old-pages에 있고, pages에는 폴더만 둔다 */
 const MOVED = /^(app|widgets|features|entities|shared|pages\/[^/]+)\//;
 /** 밖에서 가져와도 되는 파일. app과 shared는 슬라이스 없이 바로 나눈다 */
 const DOOR = /^(app|pages|widgets|features|entities|shared)\/[^/]+\/index\.tsx?$/;
@@ -17,7 +17,7 @@ const BROWSER: [string, RegExp, RegExp][] = [
   [
     '브라우저 저장소',
     /\b(local|session)Storage\b/,
-    /^(mapConsent\.ts|pages\/Request\.tsx|entities\/user\/.+|features\/show-map\/.+|pages\/request\/.+)$/,
+    /^(mapConsent\.ts|old-pages\/Request\.tsx|entities\/user\/.+|features\/show-map\/.+|pages\/request\/.+)$/,
   ],
 ];
 
