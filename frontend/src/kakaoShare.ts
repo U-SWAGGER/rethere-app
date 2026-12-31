@@ -47,7 +47,7 @@ function load(): Promise<Kakao> {
  * 받을 사람을 고르는 카카오의 창을 연다. PC는 새 창, 휴대폰은 카카오톡이다. 보냈는지는 알 수 없다.
  * 불러오는 데 오래 걸려 브라우저가 새 창을 막을 때면 열지 않고 false를 준다. 다시 누르면 바로 열린다.
  */
-export async function shareKakao({ text, path, button }: KakaoMessage): Promise<boolean> {
+async function shareKakao({ text, path, button }: KakaoMessage): Promise<boolean> {
   const kakao = await load();
   if (navigator.userActivation && !navigator.userActivation.isActive) return false;
   const url = location.origin + path;

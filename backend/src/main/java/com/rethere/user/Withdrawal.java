@@ -60,7 +60,7 @@ class Withdrawal {
                 .query(Integer.class).list();
         // 지출이 있으면 정산에서는 계속 나눈다. 하나도 없으면 나가기와 똑같이 뺀다. 초대만 받은 사람은 나눈 적이 없으므로 넣지 않는다
         jdbc.sql("""
-                UPDATE trip_members SET user_id = NULL, record_key = NULL, role = 'MEMBER', status = 'LEFT',
+                UPDATE trip_members SET user_id = NULL, record_key = NULL, role = 'MEMBER', status = 'LEFT', reinvited_until = NULL,
                     in_settlement = in_settlement AND status <> 'INVITED'
                         AND EXISTS (SELECT 1 FROM expenses e WHERE e.trip_id = trip_members.trip_id)
                 WHERE user_id = ?

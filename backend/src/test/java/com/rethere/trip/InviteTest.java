@@ -2,17 +2,16 @@ package com.rethere.trip;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.jayway.jsonpath.JsonPath;
 import com.rethere.SharedDb;
 import com.rethere.user.TestUsers;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,12 +24,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 이름은 지어낸 것이다. */
+/** 고유 코드로 부르기(#224). 이름과 코드는 지어낸 것이다. */
 @SpringBootTest
 @Import(SharedDb.class)
 @AutoConfigureMockMvc
 @Transactional
 class InviteTest {
+
+    static final String CODE = "ABCD2345";
+    static final String NOBODY = "ZZZZ9999";
 
     @Autowired
     MockMvc mvc;
@@ -39,155 +41,207 @@ class InviteTest {
     JdbcTemplate jdbc;
 
     int owner;
-    int friend;
+    int guest;
     int trip;
 
     @BeforeEach
-    void 여행_하나() {
+    void 여행_하나와_친구가_아닌_회원() {
         owner = TestUsers.member(jdbc);
-        friend = TestUsers.member(jdbc);
-        jdbc.update("UPDATE users SET nickname = '주희' WHERE id = ?", owner);
-        trip = jdbc.queryForObject("INSERT INTO trips (title, start_date, days) VALUES ('지어낸 여행', '2027-01-30', 2)"
-                + " RETURNING id", Integer.class);
-        join(owner, "OWNER", "JOINED", true);
+        guest = TestUsers.member(jdbc);
+        jdbc.update("UPDATE users SET nickname = '주희', friend_code = 'WXYZ6789' WHERE id = ?", owner);
+        jdbc.update("UPDATE users SET nickname = '지은', friend_code = ?, tag = 'K7M2QX' WHERE id = ?", CODE, guest);
+        trip = trip();
     }
 
     @Test
-    void 만든_사람만_링크를_만든다() throws Exception {
-        join(friend, "MEMBER", "JOINED", true);
-        mvc.perform(post(url()).with(csrf())).andExpect(status().isUnauthorized());
-        for (String body : List.of("{}", "{\"renew\":true}")) {
-            create(friend, body).andExpect(status().isForbidden());
-            create(TestUsers.member(jdbc), body).andExpect(status().isNotFound());
-        }
-        assertThat(jdbc.queryForObject("SELECT invite_key FROM trips WHERE id = ?", UUID.class, trip)).isNull();
-        mvc.perform(post(url()).with(TestUsers.login(owner)).with(csrf())).andExpect(status().isOk());
-    }
-
-    @Test
-    void 다시_열면_같은_링크이고_새로_만들면_이전_링크는_끝난다() throws Exception {
-        String first = link("{}");
-        assertThat(link("{}")).isEqualTo(first);
-        assertThat(jdbc.queryForObject("SELECT invite_expires_at = now() + interval '7 days' FROM trips WHERE id = ?",
-                Boolean.class, trip)).isTrue();
-
-        String second = link("{\"renew\":true}");
-        assertThat(second).isNotEqualTo(first);
-        show(first).andExpect(status().isNotFound());
-        accept(first, friend).andExpect(status().isNotFound());
-        show(second).andExpect(status().isOk());
-    }
-
-    @Test
-    void 일곱_날이_지나면_끝나고_다시_열면_새_링크다() throws Exception {
-        String key = link("{}");
-        jdbc.update("UPDATE trips SET invite_expires_at = now() WHERE id = ?", trip);
-        show(key).andExpect(status().isNotFound());
-        accept(key, friend).andExpect(status().isNotFound());
-        assertThat(link("{}")).isNotEqualTo(key);
-        assertThat(count("trip_members WHERE trip_id = " + trip)).isOne();
-    }
-
-    /** 새 칸이 생기면 여기서 걸린다. 누구나 보는 것이라 넣어도 되는지 먼저 정하고 고친다. */
-    @Test
-    void 수락하기_전에는_제목과_초대한_사람만_보인다() throws Exception {
-        String key = link("{}");
-        String body = show(key).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        Map<String, Object> all = JsonPath.read(body, "$");
-        assertThat(all).containsOnlyKeys("title", "inviterName", "expiresAt")
-                .containsEntry("title", "지어낸 여행").containsEntry("inviterName", "주희");
-        see(friend).andExpect(status().isNotFound());
-    }
-
-    @Test
-    void 가입한_사람이_수락하면_일행이_되어_일정을_고친다() throws Exception {
-        String key = link("{}");
-        mvc.perform(post("/api/invites/" + key + "/accept").with(csrf())).andExpect(status().isUnauthorized());
-        accept(key, TestUsers.notJoined(jdbc)).andExpect(status().isForbidden());
-
-        accept(key, friend).andExpect(status().isOk()).andExpect(jsonPath("$.tripId").value(trip));
-
-        see(friend).andExpect(status().isOk()).andExpect(jsonPath("$.owner").value(false));
-        mvc.perform(post("/api/trips/" + trip + "/places").with(TestUsers.login(friend)).with(csrf())
-                .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"점심\",\"kind\":\"MEAL\"}"))
-                .andExpect(status().isCreated());
-        // 일행은 다른 사람을 부를 수 없다
-        create(friend, "{}").andExpect(status().isForbidden());
-    }
-
-    @Test
-    void 두_번_수락해도_한_명이고_만든_사람에게_한_번만_알린다() throws Exception {
-        String key = link("{}");
+    void 코드로_부르면_알림이_가고_수락하면_일행이_된다() throws Exception {
         long revision = revision();
-        accept(key, friend).andExpect(status().isOk());
-        accept(key, friend).andExpect(status().isOk()).andExpect(jsonPath("$.tripId").value(trip));
-        accept(key, owner).andExpect(status().isOk());
+        invite(owner, " abcd2345 ").andExpect(status().isOk()).andExpect(jsonPath("$.nickname").value("지은"))
+                .andExpect(jsonPath("$.sent").value(true)).andExpect(jsonPath("$.length()").value(2));
+        assertThat(notified()).containsExactly(
+                Map.of("user_id", guest, "type", "TRIP_INVITE", "target_id", trip, "actor_id", owner));
+        seesNotification();
+        // 수락하기 전에는 볼 수 없다
+        see(guest).andExpect(status().isNotFound());
+        assertThat(revision()).isEqualTo(revision);
 
+        accept(guest).andExpect(status().isOk()).andExpect(jsonPath("$.tripId").value(trip));
+        accept(guest).andExpect(status().isOk());
+        see(guest).andExpect(status().isOk()).andExpect(jsonPath("$.owner").value(false));
         assertThat(count("trip_members WHERE trip_id = " + trip)).isEqualTo(2);
-        assertThat(count("trip_members WHERE role = 'OWNER' AND user_id = " + owner)).isOne();
-        // 정산 인원이 한 번 늘었다
         assertThat(revision()).isEqualTo(revision + 1);
-        assertThat(jdbc.queryForMap("SELECT user_id, type, target_id, actor_id FROM notifications"))
-                .isEqualTo(Map.of("user_id", owner, "type", "TRIP_JOINED", "target_id", trip, "actor_id", friend));
+        assertThat(notified()).hasSize(2);
     }
 
     @Test
-    void 초대만_받았거나_나갔던_사람은_있던_줄로_들어온다() throws Exception {
-        int left = TestUsers.member(jdbc);
-        int invitedRow = join(friend, "MEMBER", "INVITED", true);
-        int leftRow = join(left, "MEMBER", "LEFT", false);
-        String key = link("{}");
-        accept(key, friend).andExpect(status().isOk());
-        accept(key, left).andExpect(status().isOk());
-
-        assertThat(jdbc.queryForList("SELECT id FROM trip_members WHERE trip_id = ? AND status = 'JOINED' AND role = 'MEMBER'"
-                + " AND joined_at IS NOT NULL ORDER BY id", Integer.class, trip)).containsExactly(invitedRow, leftRow);
-        // 참여한 일행은 모두 나누므로 정산에서 빠졌던 사람도 다시 들어간다
-        assertThat(jdbc.queryForObject("SELECT in_settlement FROM trip_members WHERE id = ?", Boolean.class, leftRow)).isTrue();
-    }
-
-    @Test
-    void 지운_여행과_없는_키와_다른_링크의_키는_열리지_않는다() throws Exception {
-        String key = link("{}");
-        String share = JsonPath.read(mvc.perform(post("/api/trips/" + trip + "/share").with(TestUsers.login(owner))
-                .with(csrf())).andReturn().getResponse().getContentAsString(), "$.key");
-        assertThat(share).isNotEqualTo(key);
-        mvc.perform(get("/api/shared/" + key)).andExpect(status().isNotFound());
-        for (String wrong : List.of(share, UUID.randomUUID().toString(), "abc", String.valueOf(trip))) {
-            show(wrong).andExpect(status().isNotFound());
-            accept(wrong, friend).andExpect(status().isNotFound());
+    void 만든_사람만_부른다() throws Exception {
+        int member = TestUsers.member(jdbc);
+        join(member, "MEMBER", "JOINED", true);
+        mvc.perform(post(url()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"" + CODE + "\"}"))
+                .andExpect(status().isUnauthorized());
+        for (String code : List.of(CODE, NOBODY)) {
+            invite(member, code).andExpect(status().isForbidden());
+            invite(TestUsers.member(jdbc), code).andExpect(status().isNotFound());
         }
-
         jdbc.update("UPDATE trips SET deleted_at = now() WHERE id = ?", trip);
-        show(key).andExpect(status().isNotFound());
-        accept(key, friend).andExpect(status().isNotFound());
-        create(owner, "{}").andExpect(status().isNotFound());
+        invite(owner, CODE).andExpect(status().isNotFound());
+        assertThat(notified()).isEmpty();
+        assertThat(count("invite_counts")).isZero();
+    }
+
+    @Test
+    void 태그와_모양이_틀린_코드와_내_코드로는_부를_수_없고_세지도_않는다() throws Exception {
+        for (String wrong : List.of("K7M2QX", "#K7M2QX", "지은 #K7M2QX", "", "ABCD234", "ABCD23456", "ABCD2340", "WXYZ6789")) {
+            invite(owner, wrong).andExpect(status().isBadRequest());
+        }
+        mvc.perform(post(url()).with(TestUsers.login(owner)).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        assertThat(count("trip_members WHERE trip_id = " + trip)).isOne();
+        assertThat(count("invite_counts")).isZero();
+    }
+
+    @Test
+    void 이미_불렀거나_일행이면_일행과_알림과_횟수가_늘지_않는다() throws Exception {
+        invite(owner, CODE).andExpect(status().isOk());
+        invite(owner, CODE).andExpect(status().isOk()).andExpect(jsonPath("$.sent").value(false));
+        assertThat(notified()).hasSize(1);
+        assertCounts(1, 0);
+
+        accept(guest).andExpect(status().isOk());
+        invite(owner, CODE).andExpect(status().isConflict());
+        assertThat(count("trip_members WHERE trip_id = " + trip)).isEqualTo(2);
+        assertThat(notified()).hasSize(2);
+        assertCounts(1, 0);
+    }
+
+    @Test
+    void 하루에_열_번까지_보내고_날이_바뀌면_다시_보낸다() throws Exception {
+        for (int i = 2; i < 12; i++) {
+            String code = "ABCDEF" + (char) ('A' + i) + "2";
+            // I와 O는 코드에 쓰지 않는다
+            code = code.replace('I', 'X').replace('O', 'Y');
+            jdbc.update("UPDATE users SET friend_code = ? WHERE id = ?", code, TestUsers.member(jdbc));
+            invite(owner, code).andExpect(status().isOk());
+        }
+        assertCounts(10, 0);
+        invite(owner, CODE).andExpect(status().isTooManyRequests());
+        invite(owner, NOBODY).andExpect(status().isTooManyRequests());
+        // 여행이 달라도 함께 센다
+        trip = trip();
+        invite(owner, CODE).andExpect(status().isTooManyRequests());
+
+        jdbc.update("UPDATE invite_counts SET day = day - 1");
+        invite(owner, CODE).andExpect(status().isOk());
+        assertCounts(1, 0);
+    }
+
+    /** 열 번을 틀린 뒤에는 맞는 코드에도 같은 답을 준다. 다르면 계속 맞춰 볼 수 있다. */
+    @Test
+    void 없는_코드는_따로_세어_하루에_열_번까지다() throws Exception {
+        invite(owner, CODE).andExpect(status().isOk());
+        for (int i = 0; i < 10; i++) {
+            invite(owner, NOBODY).andExpect(status().isNotFound());
+        }
+        assertCounts(1, 10);
+        invite(owner, NOBODY).andExpect(status().isTooManyRequests());
+        invite(owner, CODE).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    void 정산에_남은_사람을_다시_불러도_수락하기_전까지_금액이_그대로다() throws Exception {
+        int row = join(guest, "MEMBER", "LEFT", true);
+        long revision = revision();
+        invite(owner, CODE).andExpect(status().isOk()).andExpect(jsonPath("$.sent").value(true));
+        invite(owner, CODE).andExpect(jsonPath("$.sent").value(false));
+        assertThat(notified()).hasSize(1);
+        assertThat(row(row)).containsEntry("status", "LEFT").containsEntry("in_settlement", true);
+        assertThat(revision()).isEqualTo(revision);
+        see(guest).andExpect(status().isNotFound());
+        members().andExpect(jsonPath("$[1].status").value("LEFT")).andExpect(jsonPath("$[1].reinvited").value(true))
+                .andExpect(jsonPath("$[1].inSettlement").value(true)).andExpect(jsonPath("$[0].reinvited").doesNotExist());
+        seesNotification();
+        mvc.perform(get(url() + "/me").with(TestUsers.login(guest))).andExpect(jsonPath("$.expiresAt").isNotEmpty());
+
+        accept(guest).andExpect(status().isOk());
+        assertThat(row(row)).containsEntry("status", "JOINED").containsEntry("in_settlement", true)
+                .containsEntry("reinvited_until", null);
+        // 정산 인원은 바뀌지 않았다
+        assertThat(revision()).isEqualTo(revision);
+        assertThat(count("trip_members WHERE trip_id = " + trip)).isEqualTo(2);
+    }
+
+    @Test
+    void 다시_부른_초대도_취소하거나_기간이_지나면_끝난다() throws Exception {
+        int row = join(guest, "MEMBER", "LEFT", true);
+        invite(owner, CODE);
+        mvc.perform(delete("/api/trips/" + trip + "/members/" + row).with(TestUsers.login(owner)).with(csrf()))
+                .andExpect(status().isNoContent());
+        accept(guest).andExpect(status().isNotFound());
+        members().andExpect(jsonPath("$[1].reinvited").doesNotExist());
+        assertThat(row(row)).containsEntry("status", "LEFT").containsEntry("in_settlement", true);
+
+        // 같은 시각의 같은 알림은 한 번만 들어간다
+        jdbc.update("UPDATE notifications SET send_at = send_at - interval '7 days'");
+        invite(owner, CODE).andExpect(jsonPath("$.sent").value(true));
+        jdbc.update("UPDATE trip_members SET reinvited_until = now() WHERE id = ?", row);
+        accept(guest).andExpect(status().isNotFound());
+
+        jdbc.update("UPDATE notifications SET send_at = send_at - interval '7 days'");
+        invite(owner, CODE).andExpect(jsonPath("$.sent").value(true));
+        mvc.perform(delete("/api/trips/" + trip + "/members/" + row + "/settlement").with(TestUsers.login(owner)).with(csrf()))
+                .andExpect(status().isNoContent());
+        accept(guest).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void 전에_보낸_초대_링크로는_들어올_수_없다() throws Exception {
+        String key = jdbc.queryForObject("UPDATE trips SET invite_key = gen_random_uuid(),"
+                + " invite_expires_at = now() + interval '7 days' WHERE id = ? RETURNING invite_key::text", String.class, trip);
+        mvc.perform(get("/api/invites/" + key).with(TestUsers.login(guest))).andExpect(status().isNotFound());
+        mvc.perform(post("/api/invites/" + key + "/accept").with(TestUsers.login(guest)).with(csrf()))
+                .andExpect(status().isNotFound());
+        assertThat(count("trip_members WHERE trip_id = " + trip)).isOne();
     }
 
     private String url() {
         return "/api/trips/" + trip + "/invites";
     }
 
-    private ResultActions create(int user, String body) throws Exception {
+    private ResultActions invite(int user, String code) throws Exception {
         return mvc.perform(post(url()).with(TestUsers.login(user)).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                .content(body));
+                .content("{\"code\":\"" + code + "\"}"));
     }
 
-    private String link(String body) throws Exception {
-        return JsonPath.read(create(owner, body).andExpect(status().isOk()).andReturn().getResponse()
-                .getContentAsString(), "$.key");
+    private ResultActions accept(int user) throws Exception {
+        return mvc.perform(post(url() + "/me/accept").with(TestUsers.login(user)).with(csrf()));
     }
 
-    private ResultActions show(String key) throws Exception {
-        return mvc.perform(get("/api/invites/" + key));
-    }
-
-    private ResultActions accept(String key, int user) throws Exception {
-        return mvc.perform(post("/api/invites/" + key + "/accept").with(TestUsers.login(user)).with(csrf()));
+    private void seesNotification() throws Exception {
+        // 시험은 트랜잭션 하나라서 now()가 알림을 넣은 때보다 앞이다
+        jdbc.update("UPDATE notifications SET send_at = now()");
+        mvc.perform(get("/api/notifications").with(TestUsers.login(guest)))
+                .andExpect(jsonPath("$[0].title").value("지어낸 여행"));
     }
 
     private ResultActions see(int user) throws Exception {
         return mvc.perform(get("/api/trips/" + trip).with(TestUsers.login(user)));
+    }
+
+    private ResultActions members() throws Exception {
+        return mvc.perform(get("/api/trips/" + trip + "/members").with(TestUsers.login(owner))).andExpect(status().isOk());
+    }
+
+    private void assertCounts(int sent, int missed) {
+        assertThat(jdbc.queryForMap("SELECT sent, missed FROM invite_counts WHERE user_id = ?", owner))
+                .isEqualTo(Map.of("sent", sent, "missed", missed));
+    }
+
+    private Map<String, Object> row(int id) {
+        return jdbc.queryForMap("SELECT status, in_settlement, reinvited_until FROM trip_members WHERE id = ?", id);
+    }
+
+    private List<Map<String, Object>> notified() {
+        return jdbc.queryForList("SELECT user_id, type, target_id, actor_id FROM notifications ORDER BY id");
     }
 
     private long revision() {
@@ -196,6 +250,13 @@ class InviteTest {
 
     private int count(String from) {
         return jdbc.queryForObject("SELECT count(*) FROM " + from, Integer.class);
+    }
+
+    private int trip() {
+        trip = jdbc.queryForObject("INSERT INTO trips (title, start_date, days) VALUES ('지어낸 여행', '2027-01-30', 2)"
+                + " RETURNING id", Integer.class);
+        join(owner, "OWNER", "JOINED", true);
+        return trip;
     }
 
     private int join(int user, String role, String status, boolean inSettlement) {
