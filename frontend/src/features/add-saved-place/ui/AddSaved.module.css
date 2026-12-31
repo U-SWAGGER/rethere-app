@@ -1,0 +1,123 @@
+.open {
+  margin-bottom: 24px;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: calc(100% - 32px);
+  max-width: 560px;
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  overflow-y: auto;
+}
+.dialog:focus {
+  outline: none;
+}
+.dialog::backdrop {
+  background: var(--color-ink);
+  opacity: 0.45;
+}
+
+.head {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.head h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.close {
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px -8px 0;
+  flex: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  display: grid;
+  place-items: center;
+}
+
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wait {
+  padding: 24px 0;
+  color: var(--color-brown);
+}
+
+.day {
+  margin-top: 16px;
+  font-weight: 600;
+  display: grid;
+  gap: 6px;
+}
+.day select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--color-brown);
+  border-radius: 12px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.list {
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  padding: 14px 0;
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.list li > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.list strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+.list small {
+  color: var(--color-brown);
+  font-size: 14px;
+  line-height: 1.5;
+  display: block;
+}
+.list .there,
+.list .done {
+  color: var(--color-green);
+}
+.error,
+.list .error {
+  color: var(--color-brick);
+}
+.add {
+  flex: none;
+  white-space: nowrap;
+}
+.add[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}

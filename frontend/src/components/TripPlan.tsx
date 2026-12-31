@@ -11,6 +11,7 @@ import { useTripEvents } from '../useTripEvents';
 import { stateText } from '../visitState';
 import TripRoute from './TripRoute';
 import VisitWarning from './VisitWarning';
+import { AddSaved } from '@/features/add-saved-place';
 
 const KIND = { LODGING: '숙소', MEAL: '식사', ETC: '기타' } as const;
 type Kind = keyof typeof KIND;
@@ -18,7 +19,6 @@ const NAME_MAX = 30;
 const MEMO_MAX = 60;
 
 // 여행 화면의 "일정". 날짜별로 보고, 촬영지가 아닌 것을 더하고, 고치고, 순서를 바꾼다.
-// 날짜를 안 정한 곳에서 나만의 목록을 불러오는 것은 #39가 끝난 뒤에 더한다
 export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: () => Promise<void> }) {
   const { openLogin } = useAuth();
   // 열린 칸을 연 단추의 id. add-{며칠째}나 edit-{담은 것의 번호}다. 한 번에 하나만 연다
@@ -231,6 +231,7 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
         <p role="status" className={lost ? 'lost' : 'sr'}>
           {lost && '연결이 끊겨 일행이 고친 것이 안 보일 수 있어요. 다시 연결하고 있어요.'}
         </p>
+        <AddSaved trip={trip} reload={reload} stat={stateText} warning={(ask) => <VisitWarning {...ask} />} />
         {days.map((day) => {
           const items = trip.places.filter((p) => p.day === day);
           const date = dayOf(trip.startDate, day);
@@ -299,7 +300,7 @@ export default function TripPlan({ trip, reload }: { trip: TripDetail; reload: (
             {list(undated)}
           </section>
         )}
-        <p className="cap">촬영지는 장소 화면의 "여행에 담기"로 담아요.</p>
+        <p className="cap">저장하지 않은 촬영지는 장소 화면의 "여행에 담기"로 담아요.</p>
       </div>
       {trip.places.some(hasSpot) && <TripRoute places={trip.places} days={days} />}
       {asking && (

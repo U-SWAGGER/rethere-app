@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pickList } from '../src/lists.ts';
-import type { Lists } from '../src/lists.ts';
+import { pickList } from '../src/entities/list/model/lists.ts';
+import type { Lists } from '../src/entities/list/model/lists.ts';
 
 test('저장한 곳: 고른 목록의 장소만 저장한 순서대로 주고, 없는 목록이면 전부 준다', () => {
   const data = {
