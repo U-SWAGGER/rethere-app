@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { api, ApiError } from '../api';
-import type { AdminPlace } from '../api';
+import type { AdminPlace, Check } from '../api';
 import { useAuth } from '../auth';
 import LocationForm from '../components/LocationForm';
 import PlaceChanges from '../components/PlaceChanges';
-import { STATES } from '../placeLabels';
+import { CHECKS, STATES } from '../placeLabels';
 
 const noSpace = (text: string) => text.replace(/\s/g, '').toLowerCase();
 
@@ -99,7 +99,7 @@ function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: Adm
   const [name, setName] = useState(place.name);
   const [address, setAddress] = useState(place.address ?? '');
   const [state, setState] = useState(place.state);
-  const [checked, setChecked] = useState(place.checked);
+  const [check, setCheck] = useState(place.check);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
 
@@ -108,7 +108,7 @@ function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: Adm
     ...(name.trim() !== place.name && { name }),
     ...(address.trim() !== (place.address ?? '') && { address }),
     ...(state !== place.state && { state }),
-    ...(checked !== place.checked && { checked }),
+    ...(check !== place.check && { check }),
   };
 
   const save = async (e: FormEvent) => {
@@ -122,7 +122,7 @@ function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: Adm
       setName(saved.name);
       setAddress(saved.address ?? '');
       setState(saved.state);
-      setChecked(saved.checked);
+      setCheck(saved.check);
       setMessage({ text: '저장했어요.' });
     } catch (e) {
       const status = e instanceof ApiError ? e.status : 0;
@@ -185,25 +185,29 @@ function PlaceForm({ place, onSaved }: { place: AdminPlace; onSaved: (saved: Adm
             마지막 확인일: {place.lastCheckedOn ?? '없음'}. 리뷰의 방문 날짜로만 바뀌어요.
           </p>
         </div>
-        <div className="w mer" style={{ padding: '4px 0' }}>
-          <span style={{ flex: '1' }}>
-            <strong style={{ display: 'block', fontWeight: '600' }}>확인 아이콘</strong>
-            <span className="cap" id="place-check-help">
-              {place.checkable || place.checked ? '공식 자료로 확인한 촬영지에만 붙여요' : '공식 자료가 없어서 붙일 수 없어요'}
-            </span>
+        <div className="w">
+          <span className="lab" id="place-check">
+            확인 아이콘
           </span>
-          <button
-            type="button"
-            className="swt"
-            role="switch"
-            aria-checked={checked}
-            aria-label="확인 아이콘"
-            aria-describedby="place-check-help"
-            disabled={!place.checkable && !place.checked}
-            onClick={() => setChecked(!checked)}
-          >
-            <i />
-          </button>
+          <div className="chips" role="group" aria-labelledby="place-check" aria-describedby="place-check-help">
+            {(Object.keys(CHECKS) as Check[]).map((c) => (
+              <button
+                key={c}
+                type="button"
+                className="chip"
+                aria-pressed={check === c}
+                disabled={c !== place.check && c === (place.hasOfficial ? 'UNOFFICIAL' : 'OFFICIAL')}
+                onClick={() => setCheck(c)}
+              >
+                {CHECKS[c].name}
+              </button>
+            ))}
+          </div>
+          <p className="cap" id="place-check-help" style={{ marginTop: '8px' }}>
+            {place.hasOfficial
+              ? '공식 자료가 있는 곳이라 비공식은 붙일 수 없어요.'
+              : '공식 자료가 없는 곳이에요. 언론 기사 1건이나 서로 다른 블로그 2건을 직접 확인했을 때만 비공식을 붙여요.'}
+          </p>
         </div>
       </div>
       {message && (

@@ -167,7 +167,7 @@ function Scene({ place: p, saved }: { place: WorkPlace; saved: Saved }) {
           <h3>
             <Link to={`/places/${p.id}`}>{p.name}</Link>
           </h3>
-          {p.checked && <CheckMark />}
+          {p.check && <CheckMark check={p.check} />}
         </div>
         {p.scenes.map((s, i) => (
           <p key={i}>{s}</p>

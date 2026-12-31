@@ -46,6 +46,8 @@ class AdminChangeController {
         }
     }
 
+    private static final String HAS_OFFICIAL = "has_official";
+
     private final JdbcClient jdbc;
     private final PlaceEdits edits;
 
@@ -118,7 +120,10 @@ class AdminChangeController {
     private static boolean canUndo(Step s, Map<String, String> now) {
         // 위치를 공개하지 않는 곳에 전의 자세한 주소를 되살리면 바로 공개된다
         boolean safe = s.field() != Field.ADDRESS || "EXACT".equals(now.get("location_visibility"));
-        return s.field().undoable() && safe && !masked(s);
+        // 그사이 공식 자료가 생기거나 없어졌으면 전의 확인 아이콘이 지금은 맞지 않는다
+        boolean fits = s.field() != Field.CHECK || PlaceEdits.allowed(Place.Check.of(s.before().get("check_icon")),
+                Boolean.parseBoolean(now.get(HAS_OFFICIAL)));
+        return s.field().undoable() && safe && fits && !masked(s);
     }
 
     private static boolean masked(Step s) {
@@ -174,15 +179,16 @@ class AdminChangeController {
         return jdbc.sql("""
                 SELECT p.name, p.address, p.needs_new_address::text AS needs_new_address, p.visibility,
                        p.location_visibility, p.notice, p.check_icon, COALESCE(s.existence, '모름') AS existence,
-                       COALESCE(s.access, '모름') AS access
+                       COALESCE(s.access, '모름') AS access, (%s)::text AS has_official
                 FROM places p LEFT JOIN place_status s ON s.place_id = p.id WHERE p.id = ?
-                """).param(placeId).query((row, n) -> {
+                """.formatted(PlaceEdits.HAS_OFFICIAL)).param(placeId).query((row, n) -> {
                     Map<String, String> values = new HashMap<>();
                     for (Field field : Field.values()) {
                         for (String column : field.columns) {
                             values.put(column, row.getString(column));
                         }
                     }
+                    values.put(HAS_OFFICIAL, row.getString(HAS_OFFICIAL));
                     return values;
                 }).optional().orElseThrow(AdminChangeController::notFound);
     }

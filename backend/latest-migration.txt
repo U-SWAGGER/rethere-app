@@ -1,1 +1,1 @@
-V44__trip_changes.sql
+V45__check_icon_official.sql

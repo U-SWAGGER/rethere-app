@@ -86,8 +86,8 @@ class PublicViewTest {
             put(got, at + "휴무일을 확인한 때", days.isNull() ? days : days.get("checked"));
             want.put(at + "locationOpen", open);
             put(got, at + "locationOpen", api.get("locationOpen"));
-            put(want, at + "checked", p.get("verified"));
-            put(got, at + "checked", api.get("checked"));
+            want.put(at + "check", check(p));
+            put(got, at + "check", api.get("check"));
 
             for (JsonNode a : list(p.get("appearances"))) {
                 String work = at + "작품 " + a.get("work_id") + " ";
@@ -159,7 +159,7 @@ class PublicViewTest {
                 put(want, at + "access", p.get("status").get("access"));
                 put(want, at + "lastCheckedOn", p.get("last_checked_on"));
                 want.put(at + "locationOpen", open);
-                put(want, at + "checked", p.get("verified"));
+                want.put(at + "check", check(p));
                 want.put(at + "scenes", open ? scenes(a) : List.of());
             }
         }
@@ -172,7 +172,7 @@ class PublicViewTest {
             }
             for (JsonNode p : list(work.get("places"))) {
                 for (String field : List.of("name", "address", "latitude", "longitude", "access", "lastCheckedOn",
-                        "locationOpen", "checked", "scenes")) {
+                        "locationOpen", "check", "scenes")) {
                     put(got, "작품 " + id + " 장소 " + p.get("id") + " " + field, p.get(field));
                 }
             }
@@ -186,6 +186,14 @@ class PublicViewTest {
             }
         }
         same();
+    }
+
+    /** 비공식은 관리자 화면에서만 붙이므로 받은 데이터에는 없다. */
+    private String check(JsonNode p) {
+        if (closed.contains(p.get("id").intValue())) {
+            return null;
+        }
+        return p.get("verified").booleanValue() ? "OFFICIAL" : "UNVERIFIED";
     }
 
     /** 한쪽에만 있거나 값이 다른 칸의 이름만 모은다. */

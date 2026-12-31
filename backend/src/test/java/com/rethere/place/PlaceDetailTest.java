@@ -46,7 +46,7 @@ class PlaceDetailTest {
                 .andExpect(jsonPath("$.address").value("지어낸시 가짜동"))
                 .andExpect(jsonPath("$.addressOld").value(true))
                 .andExpect(jsonPath("$.locationOpen").value(true))
-                .andExpect(jsonPath("$.checked").value(true))
+                .andExpect(jsonPath("$.check").value("OFFICIAL"))
                 .andExpect(jsonPath("$.latitude").value(1.5))
                 .andExpect(jsonPath("$.longitude").value(2.5))
                 .andExpect(jsonPath("$.aliases[0]").value("금지-별칭"))
@@ -73,11 +73,11 @@ class PlaceDetailTest {
         assertThat(body).doesNotContain("금지", "3.25", "4.25", "2026-05-01", "2026-04", "example.com");
         Map<String, Object> json = JsonPath.read(body, "$");
         assertThat(json).containsOnlyKeys("id", "name", "type", "notice", "address", "addressOld", "gone", "visitState", "addable",
-                "locationOpen", "checked", "latitude", "longitude", "aliases", "status", "closedDays", "works")
+                "locationOpen", "check", "latitude", "longitude", "aliases", "status", "closedDays", "works")
                 .containsEntry("name", "지어낸 장소").containsEntry("type", "건물").containsEntry("notice", "승인한 안내")
                 .containsEntry("address", locationVisibility.equals("HIDDEN") ? null : "지어낸시 가짜동")
                 .containsEntry("addressOld", false).containsEntry("locationOpen", false)
-                .containsEntry("checked", false).containsEntry("latitude", null).containsEntry("longitude", null)
+                .containsEntry("check", null).containsEntry("latitude", null).containsEntry("longitude", null)
                 .containsEntry("aliases", List.of()).containsEntry("closedDays", null)
                 .containsEntry("addable", access.equals("자유"));
         Map<String, Object> work = JsonPath.read(body, "$.works[0]");

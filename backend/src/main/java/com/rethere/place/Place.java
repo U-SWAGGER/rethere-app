@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Arrays;
 import org.hibernate.annotations.Formula;
 
 /**
@@ -26,6 +27,24 @@ public class Place {
      * 나머지는 WAITING이고 화면에 "확인 중"으로 보여준다.
      */
     public enum VisitState { OPEN, WAITING, BLOCKED, GONE }
+
+    /**
+     * 확인 아이콘 [결정, 2026-12-30] (docs/04 규칙 3). OFFICIAL은 공식 자료가 있는 곳, UNOFFICIAL은 언론 기사나 블로그를
+     * 관리자가 확인한 곳, UNVERIFIED는 아직 확인하지 못한 곳이다. DB에는 자동, 관리자, 없음으로 적혀 있다.
+     */
+    public enum Check {
+        OFFICIAL("자동"), UNOFFICIAL("관리자"), UNVERIFIED("없음");
+
+        final String icon;
+
+        Check(String icon) {
+            this.icon = icon;
+        }
+
+        static Check of(String icon) {
+            return Arrays.stream(values()).filter(c -> c.icon.equals(icon)).findFirst().orElseThrow();
+        }
+    }
 
     // 위치를 공개하지 않는 곳은 승인한 안내가 없으면 통째로 뺀다
     private static final String VISIBLE =
@@ -116,9 +135,9 @@ public class Place {
         return locationOpen ? lastCheckedOn : null;
     }
 
-    /** 확인 아이콘을 붙이는가. 작품마다가 아니라 장소마다 하나다 [결정, 2026-12-28]. 위치를 공개하지 않으면 거짓이다. */
-    public boolean isChecked() {
-        return locationOpen && !"없음".equals(checkIcon);
+    /** 확인 아이콘. 작품마다가 아니라 장소마다 하나다 [결정, 2026-12-28]. 위치를 공개하지 않으면 붙이지 않으므로 null이다. */
+    public Check getCheck() {
+        return locationOpen ? Check.of(checkIcon) : null;
     }
 
     public Integer getId() {

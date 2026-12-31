@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import type { PlaceDetail } from '../api';
 
-// 데이터의 유형을 화면의 글자로 바꾼다. 비공식이라고는 표시하지 않는다 (docs/02 "확인 아이콘")
+// 데이터의 유형을 화면의 글자로 바꾼다. 확인 아이콘의 비공식(관리자가 확인한 곳)과 헷갈리지 않게 비공식이라고 적지 않는다
 const TYPE_TEXT: Record<string, string> = { 공식: '공식 자료', 비공식: '그 밖의 자료' };
 
 // 어떻게 확인했나요. 근거는 유형, 날짜, 링크로만 보여주고 기사 제목이나 문장을 옮기지 않는다.
