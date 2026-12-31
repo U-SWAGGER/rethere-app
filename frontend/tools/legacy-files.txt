@@ -116,7 +116,6 @@ old-pages/TripForm.tsx
 old-pages/TripLog.tsx
 old-pages/Trips.tsx
 old-pages/Work.tsx
-old-pages/Works.tsx
 photos.ts
 placeFilter.ts
 placeLabels.ts
