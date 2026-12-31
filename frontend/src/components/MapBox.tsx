@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { fitSpots } from '../fitSpots';
 import { useMapConsent } from '../mapConsent';
-import { loadNaverMaps, onRefused } from '../naverMap';
-import type { NaverMap, NaverMaps } from '../naverMap';
+import { loadNaverMaps, onRefused } from '@/shared/lib';
+import type { NaverMap, NaverMaps } from '@/shared/lib';
 
 export type OpenMap = { map: NaverMap; maps: NaverMaps };
 export type Spot = { latitude: number; longitude: number };

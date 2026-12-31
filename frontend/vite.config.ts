@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
+  // '@/'는 src를 가리킨다. 경로는 tsconfig.json에 한 번만 적는다
+  resolve: { tsconfigPaths: true },
   // 키는 저장소 맨 위의 .env 한 곳에 둔다. VITE_로 시작하는 값만 화면에 들어간다
   envDir: '..',
   // 화면과 API는 같은 주소를 쓴다. 개발할 때는 /api를 백엔드로 넘긴다

@@ -1,4 +1,5 @@
-/* rethere-design(커밋 9c0556d)의 src/styles/site.css에서 색, 글꼴, 머리말, 꼬리말, 버튼에 필요한 줄만 그대로 옮겼다.
+/* 옛 화면의 스타일. 새 화면은 여기에 더하지 않고 CSS Modules를 쓴다 (docs/23).
+   rethere-design(커밋 9c0556d)의 src/styles/site.css에서 색, 글꼴, 머리말, 꼬리말, 버튼에 필요한 줄만 그대로 옮겼다.
    나머지 화면의 규칙은 그 화면을 만들 때 옮긴다. 뒤의 규칙이 앞의 것을 덮으므로 순서를 바꾸지 않는다. */
 
 :root { color-scheme: light; }

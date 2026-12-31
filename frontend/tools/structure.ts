@@ -12,12 +12,12 @@ const IMAGE = /\.(png|jpe?g|webp|svg|gif|avif)$/;
 
 /** 브라우저의 기능을 바로 써도 되는 파일. 앞은 옮기기 전, 뒤는 옮긴 뒤의 자리다. 더하려면 PR에 까닭을 적는다 */
 const BROWSER: [string, RegExp, RegExp][] = [
-  ['fetch', /\bfetch\s*\(/, /^(api\.ts|shared\/api\/.+)$/],
+  ['fetch', /\bfetch\s*\(/, /^shared\/api\/.+$/],
   ['EventSource', /\bEventSource\b/, /^(useTripEvents\.ts|pages\/trip\/model\/.+)$/],
   [
     '브라우저 저장소',
     /\b(local|session)Storage\b/,
-    /^(auth\.tsx|mapConsent\.ts|pages\/Request\.tsx|entities\/user\/.+|features\/show-map\/.+|pages\/request\/.+)$/,
+    /^(mapConsent\.ts|pages\/Request\.tsx|entities\/user\/.+|features\/show-map\/.+|pages\/request\/.+)$/,
   ],
 ];
 

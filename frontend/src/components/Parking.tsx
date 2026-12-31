@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import type { ParkingList } from '../api';
-import { distanceText } from '../distance';
+import { distanceText } from '@/shared/lib';
 import { lotLink, parkingSearch } from '../mapLinks';
 
 // 가까운 공영주차장. 없어도 칸을 숨기지 않는다 [결정, 2026-12-28]. 위치를 공개하지 않는 곳과 없어진 곳에서는 부르지 않는다

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { koreaToday } from '../src/dates.ts';
+import { koreaToday } from '../src/shared/lib/dates.ts';
 import { checkedNote, missing, worksToShow } from '../src/review.ts';
 
 const works = ['하나', '둘', '셋', '넷', '다섯', '여섯 번째', '일곱'].map((title, i) => ({ id: i + 1, title }));
