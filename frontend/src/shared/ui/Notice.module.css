@@ -1,0 +1,17 @@
+.notice {
+  padding: 56px 20px;
+  border-block: 1px solid var(--color-line);
+  color: var(--color-brown);
+  font-size: 16px;
+  text-align: center;
+}
+.notice .title {
+  margin-bottom: 6px;
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+.notice button,
+.notice a {
+  margin-top: 20px;
+}

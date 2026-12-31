@@ -20,7 +20,6 @@ components/Crumb.tsx
 components/DeleteTripDialog.tsx
 components/EditedBy.tsx
 components/Evidence.tsx
-components/FilterInput.tsx
 components/Footer.tsx
 components/GroupedPins.tsx
 components/Header.tsx
@@ -133,4 +132,3 @@ useHomeData.ts
 useSaved.ts
 useTripEvents.ts
 visitState.ts
-workFilter.ts
