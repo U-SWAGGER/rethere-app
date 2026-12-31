@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.rethere.CopiedDb;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -18,7 +19,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 저장한 파일과 폴더의 목록이 주소로 열리지 않는다. 사진은 조회 API로만 나간다 (#36). */
 @SpringBootTest
@@ -28,7 +28,7 @@ class PhotoFolderAccessTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @TempDir
     static Path temp;

@@ -41,7 +41,7 @@ dependencies {
 
 tasks.named('test') {
   useJUnitPlatform()
-  // 시험 클래스를 몇 개씩 함께 돌릴지. 클래스마다 DB를 따로 띄워서 값이 섞이지 않는다.
-  // 메모리를 더 쓰므로 PC에서는 1이고, CI는 -PtestForks=4로 돌린다
+  // 시험 클래스를 몇 개씩 함께 돌릴지. DB는 함께 도는 시험끼리 나눠 쓰지 않아서 값이 섞이지 않는다 (SharedDb, CopiedDb).
+  // 메모리를 더 쓰므로 PC에서는 1이고, CI는 -PtestForks=2로 돌린다
   maxParallelForks = (findProperty('testForks') ?: 1) as int
 }

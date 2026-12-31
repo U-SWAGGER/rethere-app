@@ -76,7 +76,7 @@ export default function Landing() {
       {data && data.works.length > 0 && <Works works={data.works} />}
       {inset && lead && <Location place={inset} work={lead} />}
       <PlaceIndex />
-      {/* 촬영지 찾기 요청(#64)은 최종발표 범위라서 숨긴다. 중간발표에 보일지는 결정 목록에서 정한다 */}
+      {/* 촬영지 찾기 요청(#64) 단추는 중간발표에서 숨긴다 [결정, 2026-12-28]. 발표 뒤에 /request로 가는 단추를 붙인다 */}
     </div>
   );
 }

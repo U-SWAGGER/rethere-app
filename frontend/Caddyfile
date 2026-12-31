@@ -1,6 +1,102 @@
+# 로그에 남길 것만 고른다. 칸의 뜻과 까닭은 docs/22의 5장에 있다. 고치면 bash infra/access-log-test.sh를 돌린다
+{
+	# docker compose logs에 나오는 것. 여기에는 주소, 머리말, IP를 남기지 않는다.
+	# 이름을 적은 것만 남기고, 적지 않은 것은 모두 버린다. admin.api는 요청의 머리말을 적어서 뺀다
+	log default {
+		include admin tls
+		exclude admin.api tls.handshake
+		format filter {
+			remote delete
+			remote_addr delete
+			remote_ip delete
+			remote_port delete
+			server_name delete
+			sni delete
+			host delete
+			uri delete
+			user_agent delete
+			headers delete
+		}
+	}
+	# 요청을 처리하다 난 오류. 글(msg)에 IP와 주소가 들어갈 수 있는데 필터로는 고칠 수 없어서 칸을 통째로 뺀다
+	log errors {
+		include http.log.error http.handlers.reverse_proxy http.stdlib
+		level WARN
+		format filter {
+			wrap json {
+				message_key ""
+			}
+			request delete
+			headers delete
+			error delete
+			msg delete
+		}
+	}
+	# 접속 기록. IP는 여기에만 있다. 날마다 나누고, 지우는 것은 web-start.sh가 한다.
+	# roll_keep을 적지 않으면 10개만 남는다. roll_keep_for는 web-start.sh가 멈췄을 때를 위한 것이라 조금 길다
+	log access {
+		include http.log.access
+		output file /var/log/caddy/access.log {
+			mode 0600
+			roll_at 00:00
+			roll_keep 10000
+			roll_keep_for 94d
+		}
+		format filter {
+			wrap json {
+				time_key time
+				time_format rfc3339_nano
+				duration_format ms
+				level_key ""
+				name_key ""
+				message_key ""
+			}
+			# request에서 client_ip만 남긴다
+			request>remote_ip delete
+			request>remote_port delete
+			request>proto delete
+			request>method delete
+			request>host delete
+			request>uri delete
+			request>headers delete
+			request>transfer_encoding delete
+			request>tls delete
+			resp_headers delete
+			bytes_read delete
+			user_id delete
+			uuid delete
+			write_error delete
+		}
+	}
+}
+
 # 한 주소에서 화면과 API를 나눈다. 도메인을 적으면 https 인증서를 스스로 받고 갱신한다
 {$SITE_ADDRESS} {
 	encode zstd gzip
+
+	log
+	@quiet path /assets/* /actuator/health
+	log_skip @quiet
+	# 메서드에도 아무 글이나 올 수 있어서 아는 것만 적는다
+	map {http.request.method} {log_method} {
+		~^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$ ${1}
+		default OTHER
+	}
+	# 주소를 가리지 않고, 여기 적힌 말 가운데 하나만 적는다. 새 주소를 더하면 여기에도 더한다. 빠뜨리면 test/caddy.test.ts가 실패한다
+	map {http.request.orig_uri.path} {log_route} {
+		/ /
+		~^/api/login/callback/ /api/login/callback
+		~^/api/(admin|friends|invites|kakao|lists|login|logout|logs|me|notifications|photos|places|reports|requests|reviews|search|shared|signup|trips|visits|works)(?:/|$) /api/${1}
+		~^/(admin|friends|help|invites|join|login|logs|map|me|notifications|places|privacy|records|request|reviews|rule|search|shared|terms|trips|works)(?:/|$) /${1}
+		~^/(robots\.txt|sitemap\.xml)$ /${1}
+		default unmatched
+	}
+	# <는 처리하기 전에 적으라는 뜻이다. 없으면 실시간 연결이나 답이 중간에 끊겼을 때 이 칸들이 빠진다
+	log_append <method {log_method}
+	log_append <route {log_route}
+	log_append <requestId {http.request.uuid}
+	# 요청 번호는 여기서 만든다. 밖에서 온 X-Request-Id는 아래의 header_up이 덮어쓴다. 백엔드가 꺼졌을 때의 답에도 붙는다
+	header >X-Request-Id {http.request.uuid}
 
 	# 검색엔진에 나오면 안 되는 것. 링크를 아는 사람만 보는 화면도 있어서 화면이 켜지기 전에 막는다.
 	# robots.txt로 막으면 이 머리말을 읽지 못해서 주소만 검색에 나올 수 있다
@@ -13,6 +109,7 @@
 		reverse_proxy backend:8080 {
 			# 80과 443이 아닌 포트로 열었을 때도 백엔드가 원래 주소를 안다. 로그인하고 돌아올 때 쓴다
 			header_up X-Forwarded-Port {http.request.port}
+			header_up X-Request-Id {http.request.uuid}
 		}
 	}
 
@@ -20,6 +117,7 @@
 	@pages path_regexp ^/(works(/[^/]+)?|places/[^/]+)$
 	handle @pages {
 		reverse_proxy backend:8080 {
+			header_up X-Request-Id {http.request.uuid}
 			@broken status 5xx
 			handle_response @broken {
 				error 503
@@ -49,7 +147,7 @@
 
 	# 화면 주소는 index.html을 주고 화면이 길을 찾는다. src/router.tsx에 주소를 더하면 여기에도 더한다.
 	# 빠뜨리면 test/caddy.test.ts가 실패한다
-	@screens path / /map /search /rule /join /login/done /me /friends /notifications /records /records/saved /records/trips /trips/* /shared/* /invites/* /logs/* /places/*/review /reviews/*/edit /admin /admin/checks /admin/places /admin/reports /admin/fixes /request /terms /privacy /help
+	@screens path / /map /search /rule /join /login/done /me /friends /notifications /records /records/saved /records/trips /trips/* /shared/* /invites/* /logs/* /places/*/review /reviews/*/edit /admin /admin/checks /admin/places /admin/reports /admin/fixes /admin/requests /admin/users /admin/news /admin/visits /request /terms /privacy /help
 	handle @screens {
 		root * /srv
 		rewrite * /index.html

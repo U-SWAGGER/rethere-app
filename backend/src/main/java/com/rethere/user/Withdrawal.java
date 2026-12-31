@@ -34,9 +34,9 @@ class Withdrawal {
         this.notifications = notifications;
     }
 
-    /** 그사이 여행이 늘거나 줄었으면 409다. 아무것도 바뀌지 않았으니 다시 부르면 된다. */
+    /** 탈퇴할 사람의 여행과 사용자를 잠근다. 그사이 여행이 늘거나 줄었으면 409다. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
-    public void withdraw(int userId) {
+    public void lock(int userId) {
         // 여행을 번호 순서로, 그다음 사용자를 잠근다. 지출이나 다른 사람의 탈퇴와 순서가 다르면 서로 기다리다 멈춘다 (docs/18)
         List<Integer> locked = jdbc.sql("SELECT id FROM trips WHERE id IN (" + MY_TRIPS
                 + ") ORDER BY id FOR NO KEY UPDATE").param(userId).query(Integer.class).list();
@@ -45,7 +45,12 @@ class Withdrawal {
         if (!locked.equals(jdbc.sql(MY_TRIPS + " ORDER BY trip_id").param(userId).query(Integer.class).list())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "그사이 여행이 바뀌었다");
         }
+    }
 
+    /** 그사이 여행이 늘거나 줄었으면 409다. 아무것도 바뀌지 않았으니 다시 부르면 된다. */
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void withdraw(int userId) {
+        lock(userId);
         jdbc.sql("""
                 DELETE FROM trips t USING trip_members me
                 WHERE me.trip_id = t.id AND me.user_id = ? AND me.role = 'OWNER' AND NOT EXISTS (
@@ -81,6 +86,17 @@ class Withdrawal {
                 .param(userId).update();
         // 신고와 고치기 요청은 이유만 남긴다. 보낸 사람은 외래 키가 비운다
         jdbc.sql("UPDATE reports SET note = NULL WHERE user_id = ? AND note IS NOT NULL").param(userId).update();
+        // 나만 기다리던 찾기 요청은 글까지 지운다. 함께 기다리는 사람이 있으면 남긴다.
+        // 먼저 잠가야 그사이 함께 기다리기 시작한 사람을 다음 문장에서 본다
+        jdbc.sql("""
+                SELECT id FROM place_requests WHERE id IN (SELECT request_id FROM place_request_waiters WHERE user_id = ?)
+                ORDER BY id FOR UPDATE
+                """).param(userId).query(Integer.class).list();
+        jdbc.sql("""
+                DELETE FROM place_requests r USING place_request_waiters me
+                WHERE me.request_id = r.id AND me.user_id = ? AND NOT EXISTS (
+                    SELECT 1 FROM place_request_waiters w WHERE w.request_id = r.id AND w.user_id <> me.user_id)
+                """).param(userId).update();
         jdbc.sql("DELETE FROM user_consents WHERE user_id = ?").param(userId).update();
         jdbc.sql("DELETE FROM user_logins WHERE user_id = ?").param(userId).update();
         jdbc.sql("DELETE FROM users WHERE id = ?").param(userId).update();

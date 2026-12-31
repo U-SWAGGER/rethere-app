@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.rethere.CopiedDb;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.CompletableFuture;
@@ -23,7 +24,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 탈퇴. 잠금과 외래 키를 진짜로 보려고 시험마다 되돌리지 않고, 사람과 여행을 새로 만든다. */
 @SpringBootTest
@@ -33,7 +33,7 @@ class WithdrawalTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     MockMvc mvc;
@@ -56,7 +56,9 @@ class WithdrawalTest {
     @Test
     void 사용자와_로그인_수단_동의_친구_알림이_지워진다() throws Exception {
         jdbc.update("INSERT INTO user_logins VALUES ('KAKAO', ?, ?), ('NAVER', ?, ?)", "k" + me, me, "n" + me, me);
-        jdbc.update("INSERT INTO user_consents VALUES (?, 'TERMS', now()), (?, 'NAVER_MAP', now())", me, me);
+        jdbc.update("INSERT INTO user_consents VALUES (?, 'TERMS', now()), (?, 'NAVER_MAP', now()),"
+                + " (?, 'USAGE', now())", me, me, me);
+        jdbc.update("INSERT INTO notification_settings (user_id, news_agreed_at) VALUES (?, now())", me);
         jdbc.update("INSERT INTO friendships (requester_id, receiver_id, requested_at) VALUES (?, ?, now())", me, friend);
         jdbc.update("INSERT INTO notifications (user_id, type, target_id, actor_id, send_at)"
                 + " VALUES (?, 'FRIEND_REQUEST', ?, ?, now())", friend, me, me);

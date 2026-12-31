@@ -8,7 +8,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.rethere.CopiedDb;
 import com.rethere.TestPlaces;
+import com.rethere.review.domain.model.Report;
 import com.rethere.trash.TrashCleaner;
 import com.rethere.user.TestUsers;
 import java.util.ArrayList;
@@ -31,7 +33,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 리뷰 신고와 고치기 요청. 동시에 보내는 것과 외래 키를 진짜로 보려고 시험마다 되돌리지 않는다. 장소와 리뷰는 지어낸 것이다. */
 @SpringBootTest
@@ -41,7 +42,7 @@ class ReportTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     MockMvc mvc;
@@ -108,9 +109,9 @@ class ReportTest {
         assertThat(together(8, onReview("AD"))).containsOnly(204);
         assertThat(mine()).hasSize(1);
 
-        List<Integer> answers = together(ReportController.DAILY_MAX + 5, onPlace("GONE", "null"));
+        List<Integer> answers = together(Report.DAILY_MAX + 5, onPlace("GONE", "null"));
         assertThat(answers).containsOnly(204, 429);
-        assertThat(mine()).hasSize(ReportController.DAILY_MAX);
+        assertThat(mine()).hasSize(Report.DAILY_MAX);
         // 이미 신고한 것은 새로 보내는 것이 아니다
         send(204, onReview("AD"));
         send(429, "{\"reviewId\":%d,\"reason\":\"AD\"}".formatted(review(writer)));

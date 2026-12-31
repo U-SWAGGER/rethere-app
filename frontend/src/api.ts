@@ -1,5 +1,6 @@
 import type { PlaceReason, ReviewReason } from './report';
 import type { Answer, Tag } from './review';
+import type { Screen } from './screens';
 
 // API를 부른다. 성공이 아니면 상태 코드를 담은 ApiError를 던진다
 export class ApiError extends Error {
@@ -37,20 +38,59 @@ export type Friends = {
   list: { id: number; nickname: string; state: 'RECEIVED' | 'SENT' | 'FRIEND' }[];
 };
 
-// GET /api/notifications. 최근 50개다. title은 여행이나 작품의 이름, actorName은 알림을 일으킨 사람이다
+// GET /api/notifications. 최근 50개다. title은 여행, 작품, 장소의 이름이나 소식의 제목, actorName은 알림을 일으킨 사람이다
 export type Notification = {
   id: number;
-  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'TRIP_EDITED' | 'TRIP_HANDED_OVER' | 'ANNIVERSARY';
+  type: 'REVIEW_REQUEST' | 'FRIEND_REQUEST' | 'TRIP_INVITE' | 'TRIP_JOINED' | 'TRIP_EDITED' | 'TRIP_HANDED_OVER' | 'ANNIVERSARY' | 'REQUEST_DONE' | 'REQUEST_CLOSED' | 'NEWS' | 'NEWS_AGREED';
   targetId: number;
   title: string | null;
   logKey: string | null; // 리뷰 요청에만 있다
+  note: string | null; // note와 path는 새 소식에만 있다
+  path: string | null;
   actorName: string | null;
   at: string;
   read: boolean;
 };
 
-// GET·PATCH /api/me/notification-settings. 바꿀 때는 바꿀 것만 보낸다
-export type NotificationSettings = { reviewRequest: boolean; tripEdited: boolean };
+// GET /api/requests. 찾는 중인 요청만 있다. mine은 나도 기다리는지다
+export type OpenRequest = {
+  id: number;
+  workTitle: string;
+  episode: string | null;
+  scene: string;
+  waiting: number;
+  mine: boolean;
+};
+
+// GET /api/me/requests. 올린 장소를 그 뒤에 숨겼으면 DONE이어도 placeId가 null이다
+export type MyRequest = {
+  id: number;
+  workTitle: string;
+  episode: string | null;
+  scene: string;
+  status: 'WAITING' | 'SEARCHING' | 'DONE' | 'CLOSED';
+  closeReason: 'NOT_FOUND' | 'HOME' | null;
+  placeId: number | null;
+  requestedAt: string;
+};
+
+// GET /api/admin/requests. 끝나지 않은 것만 있다
+export type AdminRequest = Omit<OpenRequest, 'mine'> & {
+  link: string | null;
+  status: 'WAITING' | 'SEARCHING';
+  createdAt: string;
+};
+
+// GET /api/me/notification-settings. newsAgreedAt은 새 소식을 받겠다고 한 때이고, 받지 않으면 null이다
+export type NotificationSettings = { reviewRequest: boolean; tripEdited: boolean; newsAgreedAt: string | null };
+// PATCH /api/me/notification-settings. 바꿀 것만 보낸다
+export type NotificationChange = { reviewRequest?: boolean; tripEdited?: boolean; news?: boolean };
+
+// GET /api/admin/news. 관리자만 본다. agreed는 지금 보내면 받을 사람 수, people은 받은 사람 수다
+export type AdminNews = {
+  agreed: number;
+  sent: { id: number; title: string; note: string; path: string; sentAt: string; people: number }[];
+};
 
 // GET /api/me
 export type Me = {
@@ -60,6 +100,13 @@ export type Me = {
   admin: boolean;
   providers: (keyof typeof PROVIDER)[];
   mapConsent: boolean;
+  usageConsent: boolean; // 이용 기록 분석에 동의했는가
+};
+
+// GET /api/admin/visits. 관리자만 본다. agreed는 지금 동의한 사람 수이고, 많이 본 화면이 앞이다
+export type AdminVisits = {
+  agreed: number;
+  screens: { screen: Screen; days7: number; days30: number; days90: number }[];
 };
 
 // GET /api/trips. 날짜는 "2027-01-14" 모양이고, 하루 여행이면 두 날짜가 같다. owner는 내가 만든 사람인지다.
@@ -152,6 +199,15 @@ export type TripLog = {
 
 // GET /api/trips/{id}/memos. 먼저 적은 것이 앞이다
 export type Memo = { id: number; content: string; checked: boolean; authorName: string };
+
+// GET /api/trips/{id}/changes. 나중에 한 것부터 30줄까지다. 탈퇴한 사람이면 name이 null이다
+export type TripChange = {
+  id: number;
+  name: string | null;
+  area: 'PLAN' | 'MEMO' | 'EXPENSE';
+  action: 'ADDED' | 'EDITED' | 'REMOVED';
+  at: string;
+};
 
 // GET /api/trips/{id}/members. id는 사용자가 아니라 일행의 번호다. inSettlement가 참인 사람만 낸 사람으로 고를 수 있다
 export type TripMember = {
@@ -356,6 +412,7 @@ export type AdminReport = {
       reviewId: number;
       reason: ReviewReason;
       note: null;
+      userId: number;
       nickname: string;
       visitedOn: string;
       rating: number;
@@ -363,6 +420,16 @@ export type AdminReport = {
     }
   | { reviewId: null; reason: PlaceReason; note: string | null }
 );
+
+// GET /api/admin/users?q=. 관리자만 본다. q가 비어 있으면 정지한 계정만 온다. blockedAt과 blockedReason은 정지했을 때만 있다
+export type AdminUser = {
+  id: number;
+  nickname: string;
+  joinedAt: string;
+  admin: boolean;
+  blockedAt: string | null;
+  blockedReason: string | null;
+};
 
 // GET /api/admin/changes?placeId=. 최근에 고친 것이 앞이다. who는 고친 사람이고 탈퇴했으면 null이다.
 // masked는 위치를 숨기면서 지운 주소다

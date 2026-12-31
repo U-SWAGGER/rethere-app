@@ -28,6 +28,12 @@ public class User {
 
     private String friendCode;
 
+    private String tag;
+
+    private Instant blockedAt;
+
+    private Instant unlinkedAt;
+
     protected User() {
     }
 
@@ -47,6 +53,16 @@ public class User {
 
     public boolean isJoined() {
         return joinedAt != null;
+    }
+
+    /** 관리자가 정지한 계정이다. */
+    boolean isBlocked() {
+        return blockedAt != null;
+    }
+
+    /** 카카오에서 연결을 끊었고 그 뒤로 로그인하지 않았다. */
+    boolean isUnlinked() {
+        return unlinkedAt != null;
     }
 
     public boolean isAdmin() {

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
-// 팀 공용 메일 (#66). 바꾸면 docs/17도 고친다. 공개 저장소라 개인 메일은 적지 않는다
-const MAIL = 'eulji.stream@gmail.com';
+// 팀 공용 메일 (#66). 개인정보 처리방침도 이것을 쓴다. 공개 저장소라 개인 메일은 적지 않는다
+export const MAIL = 'eulji.stream@gmail.com';
 
 // 지금 있는 기능만 적는다. 기능이 바뀌면 답도 고친다
 const QUESTIONS: { q: string; a: ReactNode }[] = [
@@ -38,6 +38,10 @@ const QUESTIONS: { q: string; a: ReactNode }[] = [
   {
     q: '내 위치를 저장하나요?',
     a: '아니요. “내 주변 1km”를 눌렀을 때만 위치를 묻고, 가까운 곳을 고르는 데만 써요. 우리 서버로 보내거나 저장하지 않아요.',
+  },
+  {
+    q: '이용이 정지됐다고 나와요.',
+    a: '약관을 어긴 일이 되풀이되면 운영자가 계정을 정지해요. 아래 메일로 로그인할 때 나온 계정 번호와 하고 싶은 말을 보내 주시면, 운영자가 확인하고 풀지 정해요. 정지된 동안 탈퇴하거나 내 정보를 지우고 싶을 때도 메일로 알려 주세요.',
   },
   {
     q: '탈퇴는 어떻게 하나요?',

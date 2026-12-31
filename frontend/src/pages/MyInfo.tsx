@@ -4,10 +4,12 @@ import { Link, useNavigate } from 'react-router';
 import { api, ApiError, PROVIDER } from '../api';
 import type { Friends } from '../api';
 import { useAuth, useMember } from '../auth';
+import MyRequests from '../components/MyRequests';
 import NotificationSettings from '../components/NotificationSettings';
 import QuitDialog from '../components/QuitDialog';
+import UsageSettings from '../components/UsageSettings';
 
-// 내 정보. 찾기 요청(#64)은 그 기능을 만들 때 .meg 안에 더한다
+// 내 정보
 export default function MyInfo() {
   const me = useMember();
   const { reload, openLogin, logout } = useAuth();
@@ -118,6 +120,8 @@ export default function MyInfo() {
           )}
         </section>
         <NotificationSettings />
+        <MyRequests />
+        <UsageSettings />
         <section className="mew">
           <h2 className="h2" style={{ fontSize: '23px' }}>
             친구

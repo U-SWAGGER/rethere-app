@@ -27,6 +27,7 @@ services:
       # 비어 있으면 서버가 켜지지 않아서, application.yaml의 기본값과 같은 말을 넣는다. 로그인만 안 된다
       KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID:-not-set}
       KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET:-not-set}
+      KAKAO_ADMIN_KEY: ${KAKAO_ADMIN_KEY:-}
       NAVER_CLIENT_ID: ${NAVER_CLIENT_ID:-not-set}
       NAVER_CLIENT_SECRET: ${NAVER_CLIENT_SECRET:-not-set}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-not-set}
@@ -38,6 +39,10 @@ services:
       PHOTO_DIR: /photos
       # 작품과 장소의 이름을 넣어 줄 화면. web이 컨테이너끼리만 여는 포트다
       INDEX_HTML: http://web:8081/index.html
+      # 로그를 한 줄에 하나씩 JSON으로 남긴다. 예외의 글처럼 개인정보가 들어갈 수 있는 것은 빠진다 (docs/22)
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+      # Caddy가 만든 요청 번호를 쓴다. 백엔드의 포트를 밖으로 열지 않아야 믿을 수 있다
+      TRUST_REQUEST_ID: "true"
     volumes:
       # 올린 사진. 지우면 되돌릴 수 없다. 백엔드에만 연결한다
       - photos:/photos
@@ -68,12 +73,14 @@ services:
       # 인증서와 키. 지우면 다시 받아야 하고, 자주 받으면 발급이 막힌다
       - caddy_data:/data
       - caddy_config:/config
+      # 접속 기록. 전체 IP가 있으므로 다른 컨테이너에 연결하지 않고 백업하지 않는다 (docs/22)
+      - web_logs:/var/log/caddy
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      # Caddy의 관리 주소. 컨테이너 안에서만 열린다
-      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:2019/config/"]
+      # Caddy의 관리 주소(컨테이너 안에서만 열린다)와, 석 달이 지난 접속 기록을 지우는 일
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:2019/config/ && web-start check"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -83,3 +90,4 @@ volumes:
   photos:
   caddy_data:
   caddy_config:
+  web_logs:

@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import com.rethere.SharedDb;
 import com.rethere.TestPlaces;
 import com.rethere.user.TestUsers;
 import java.nio.charset.StandardCharsets;
@@ -19,32 +20,25 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 신고와 고치기 요청 처리하기. 장소와 작품은 모두 지어낸 것이다. */
 @SpringBootTest
+@Import(SharedDb.class)
 @AutoConfigureMockMvc
-@Testcontainers
 @Transactional
 class AdminReportTest {
 
     private static final String DELETE = "{\"accept\":true,\"notVisited\":false}";
     private static final String DELETE_FAKE = "{\"accept\":true,\"notVisited\":true}";
     private static final String KEEP = "{\"accept\":false}";
-
-    @Container
-    @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
 
     @Autowired
     MockMvc mvc;
@@ -89,6 +83,7 @@ class AdminReportTest {
         list().andExpect(jsonPath(at(first) + ".reviewId").value(review))
                 .andExpect(jsonPath(at(first) + ".reason").value("AD"))
                 .andExpect(jsonPath(at(first) + ".nickname").value("지어낸 회원"))
+                .andExpect(jsonPath(at(first) + ".userId").value(writer))
                 .andExpect(jsonPath(at(first) + ".content").value("지어낸 글"))
                 .andExpect(jsonPath(at(first) + ".placeName").value("지어낸 장소"))
                 .andExpect(jsonPath(at(second) + ".reviewId").value((Object) null))

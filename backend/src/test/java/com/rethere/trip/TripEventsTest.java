@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import com.rethere.CopiedDb;
 import com.rethere.user.TestUsers;
 import jakarta.servlet.Filter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,12 +22,17 @@ import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -45,7 +51,6 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * 연결은 진짜 서버에 열어서 본다. 저장이 끝나야 보내므로 시험을 트랜잭션으로 묶지 않고, 끝나면 만든 것을 지운다.
@@ -80,7 +85,7 @@ class TripEventsTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     MockMvc mvc;
@@ -233,6 +238,32 @@ class TripEventsTest {
         jdbc.update("UPDATE trip_members SET user_id = NULL, record_key = NULL, status = 'LEFT' WHERE user_id = ?", friend);
         events.keepAlive();
         next(lines, CLOSED);
+    }
+
+    @Test
+    void 신호를_보낼_때_정지한_사람의_연결을_끊는다() throws Exception {
+        var lines = open(friend, trip);
+        jdbc.update("UPDATE users SET blocked_at = now(), blocked_reason = '지어낸 까닭' WHERE id = ?", friend);
+        events.keepAlive();
+        next(lines, CLOSED);
+    }
+
+    /** 보내는 일은 다른 스레드가 한다. 실패했을 때 어느 요청이었는지 알 수 있어야 한다 (docs/22). */
+    @Test
+    @ExtendWith(OutputCaptureExtension.class)
+    void 알리지_못하면_고친_요청의_번호로_남는다(CapturedOutput output) throws Exception {
+        open(friend, trip);
+        jdbc.execute("ALTER TABLE trip_members RENAME TO trip_members_away");
+        try {
+            MDC.put("requestId", "jieonaen-request");
+            events.changed(trip);
+            Awaitility.await().until(() -> output.getAll().contains("일정이 바뀐 것을 알리지 못했다"));
+        } finally {
+            MDC.remove("requestId");
+            jdbc.execute("ALTER TABLE trip_members_away RENAME TO trip_members");
+        }
+        assertThat(output.getAll().lines().filter(line -> line.contains("일정이 바뀐 것을 알리지 못했다")))
+                .singleElement().asString().contains("jieonaen-request");
     }
 
     /** 주석(":"으로 시작하는 줄)이면 화면의 코드가 볼 수 없어서 끊긴 것을 알지 못한다. */

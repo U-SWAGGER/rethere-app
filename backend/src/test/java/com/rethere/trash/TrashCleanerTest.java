@@ -2,6 +2,7 @@ package com.rethere.trash;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.rethere.CopiedDb;
 import com.rethere.TestPlaces;
 import com.rethere.user.TestUsers;
 import java.util.concurrent.CompletableFuture;
@@ -17,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @SpringBootTest
 @Testcontainers
@@ -26,7 +26,7 @@ class TrashCleanerTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     @Autowired
     TrashCleaner cleaner;
@@ -82,6 +82,37 @@ class TrashCleanerTest {
                 .containsExactly("지어낸 한 줄", "지어낸 한 줄");
         assertThat(jdbc.queryForMap("SELECT answer, note FROM status_checks WHERE review_id IS NULL"))
                 .containsEntry("answer", "OTHER").containsEntry("note", null);
+    }
+
+    @Test
+    void 로그인만_하고_24시간_동안_가입하지_않은_사람만_지운다() {
+        int recent = firstLogin(TestUsers.notJoined(jdbc), "23 hours 59 minutes");
+        int old = firstLogin(TestUsers.notJoined(jdbc), "24 hours");
+        int member = firstLogin(TestUsers.member(jdbc), "90 days");
+
+        cleaner.clean();
+
+        assertThat(jdbc.queryForList("SELECT id FROM users", Integer.class)).contains(recent, member).doesNotContain(old);
+        assertThat(jdbc.queryForList("SELECT user_id FROM user_logins", Integer.class))
+                .containsExactlyInAnyOrder(recent, member);
+    }
+
+    @Test
+    void 센_지_90일이_지난_방문_수만_지운다() {
+        jdbc.update("INSERT INTO screen_visits SELECT (now() AT TIME ZONE 'Asia/Seoul')::date - ago, 'HOME', 1"
+                + " FROM unnest(ARRAY[0, 89, 90, 200]) ago");
+
+        cleaner.clean();
+
+        assertThat(jdbc.queryForList("SELECT (now() AT TIME ZONE 'Asia/Seoul')::date - day FROM screen_visits ORDER BY 1",
+                Integer.class)).containsExactly(0, 89);
+    }
+
+    private int firstLogin(int user, String ago) {
+        jdbc.update("UPDATE users SET created_at = now() - ?::interval WHERE id = ?", ago, user);
+        jdbc.update("INSERT INTO user_logins (provider, provider_user_id, user_id) VALUES ('KAKAO', ?, ?)",
+                "지어낸 " + user, user);
+        return user;
     }
 
     /** 탈퇴는 리뷰를 먼저 잠근다. 여기서 확인 기록을 먼저 잠그면 서로 기다리다 한쪽이 취소된다. */

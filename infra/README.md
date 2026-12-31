@@ -35,6 +35,7 @@ docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db d
 
 ```bash
 bash infra/smoke.sh
+bash infra/access-log-test.sh   # 접속 기록의 보관 기간과 Caddy의 로그만. Caddy의 버전이나 설정을 고쳤을 때
 ```
 
 ## 구성
@@ -65,6 +66,7 @@ bash infra/smoke.sh
 | `POSTGRES_DB` | `rethere` | 쓰지 않는다. 아래 주소에 적는다 |
 | `SPRING_DATASOURCE_URL` | 확인용 DB | `jdbc:postgresql://<DB 주소>:5432/<DB 이름>?sslmode=require` |
 | `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET` | 켜지지만 로그인이 안 된다 | 카카오의 REST API 키와 클라이언트 시크릿 |
+| `KAKAO_ADMIN_KEY` | 켜지고 탈퇴도 되지만 카카오에 연결이 남는다 | 카카오의 어드민 키. 실제 사용자를 받기 전에 꼭 적는다 |
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 켜지지만 네이버 로그인이 안 된다 | 네이버 애플리케이션의 키 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 켜지지만 구글 로그인이 안 된다 | 구글 OAuth 클라이언트의 키 |
 | `SITE_ADDRESS` | `http://localhost` | 도메인만 적는다 (`example.com`). https가 저절로 켜진다 |
@@ -74,6 +76,27 @@ bash infra/smoke.sh
 **이미지를 만들 때 들어가는 것.** `VITE_NAVER_MAP_CLIENT_ID`와 `VITE_KAKAO_JAVASCRIPT_KEY` 둘이다. 앞의 것은 네이버 지도의 Client ID이고, 비우면 지도 자리에 "지도를 불러오지 못했어요"가 나온다. 뒤의 것은 카카오의 JavaScript 키이고, 비우면 "카카오톡으로 초대"가 보이지 않는다. `VITE_`로 시작하는 값은 화면 파일에 그대로 들어가 **누구나 볼 수 있고**, 바꾸면 이미지를 다시 만들어야 한다. 비밀값을 넣지 않는다. 배포하는 주소는 네이버 클라우드 콘솔의 Web 서비스 URL에 더해야 지도가 나온다.
 
 **비밀값:** `docker compose config`와 `docker inspect`는 비밀번호를 그대로 보여준다. 결과를 채팅이나 이슈에 붙이지 않는다. Dockerfile의 `ARG`와 `ENV`에도 비밀값을 넣지 않는다. 이미지에 남는다.
+
+## 키가 올라갔을 때
+
+CI의 `secret scan`이 PR의 모든 커밋에서 키를 찾는다. **걸렸다면 이미 GitHub에 올라간 뒤다.** 커밋을 지우는 것만으로는 부족하다. PR의 커밋은 브랜치를 지워도 GitHub에 남고, 공개 저장소의 키는 올린 직후에 수집되기도 한다.
+
+1. **키를 먼저 폐기하고 새로 만든다.** 그 키를 만든 콘솔(카카오, 네이버, 구글, 공공데이터포털, AWS 등)에서 한다. DB 비밀번호는 DB에서 바꾼다. 새 키는 `.env`에만 적는다.
+2. **팀에 알린다.** 어떤 키가, 언제, 어느 PR에 올라갔는지만 적는다. 키는 적지 않는다.
+3. **쓰인 흔적을 본다.** 콘솔의 사용량과 접속 기록, 비용에 모르는 것이 있는지 본다.
+4. **폐기한 뒤에 검사를 통과시킨다.** 다음 커밋에서 지우면 앞의 커밋에 남아 계속 실패한다. 둘 가운데 하나를 한다.
+   - 내 작업 브랜치면 그 커밋을 빼고 `git push --force-with-lease`로 다시 올린다. `main`과 `develop`에는 하지 않는다.
+   - 이미 합쳤거나 뺄 수 없으면, 검사 기록에 나온 `Fingerprint` 한 줄을 저장소 맨 위의 `.gitleaksignore`에 적는다. 폐기했다는 것을 PR에 적는다.
+
+**키가 아닌데 걸렸으면** `.gitleaks.toml`의 `allowlists`에 까닭과 함께 그 값만 적는다. 규칙을 지우거나 폴더를 통째로 빼지 않는다. 두 저장소의 파일을 똑같이 고친다.
+
+올리기 전에 PC에서 보려면 커밋한 뒤 저장소 맨 위에서 실행한다. Git Bash에서는 앞에 `MSYS_NO_PATHCONV=1`을 붙인다.
+
+```bash
+docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 git . --redact -v
+```
+
+**AWS는 오래 쓰는 액세스 키를 만들지 않는다** [제안]. EC2는 IAM 역할을, GitHub Actions는 OIDC를 쓴다.
 
 ## 서버에 올리는 순서
 
@@ -88,9 +111,17 @@ bash infra/smoke.sh
    docker compose --env-file .env -f infra/compose.deploy.yaml up -d --build --wait
    ```
 
-5. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. DB에 밖에서 접속되지 않는 것도 본다.
+5. 접속 기록을 본다. 따로 켤 것은 없고 석 달이 지나면 지워진다 ([docs/22](../docs/22-메트릭과로그.md) 5장). **`client_ip`가 내 진짜 IP인지 확인한다.** 앞에 CloudFront나 로드 밸런서를 두면 그것의 IP가 남는다.
+
+   ```bash
+   docker compose --env-file .env -f infra/compose.deploy.yaml exec web tail -n 3 /var/log/caddy/access.log
+   ```
+
+6. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. DB에 밖에서 접속되지 않는 것도 본다.
 
 인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다. 올린 사진이 모두 사라지고 되돌릴 수 없다.** 인증서도 다시 받아야 하는데, 자주 받으면 발급이 한동안 막힌다.
+
+접속 기록(`web_logs` 볼륨)도 `down -v`를 하면 사라진다. 전체 IP가 있으므로 다른 컨테이너에 연결하지 않고 백업에서 뺀다. web의 상태가 `unhealthy`이면 `logs web`에서 `access-log`를 본다. 지우는 일이 멈춘 것일 수 있다.
 
 사진은 그 서버의 디스크에만 있다. 서버를 지우거나 바꾸면 함께 사라지니 먼저 옮긴다. S3로 바꾸는 것과 이미 올린 사진을 옮기는 것은 #52에서 따로 한다.
 
@@ -106,6 +137,16 @@ bash infra/smoke.sh
 네이버와 구글도 같다. 끝의 `kakao`를 `naver`, `google`로 바꿔 각 회사의 콘솔에 등록한다.
 
 배포용 구성을 PC에서 켠 `http://localhost`에서 카카오, 네이버, 구글 로그인이 모두 되는 것을 확인했다(2026-12-28). **서버 주소는 아직 등록하지 않았다.** 주소가 정해지면 세 콘솔에 더하고 다시 확인한다. 전에 등록한 주소는 지우지 않는다.
+
+탈퇴할 때 카카오와의 연결을 끊으려면 `.env`에 `KAKAO_ADMIN_KEY`도 적는다. 이 키로 누구의 연결이든 끊을 수 있으니 서버에만 둔다. **진짜 키로는 아직 확인하지 않았다.**
+
+이용자가 카카오에서 직접 연결을 끊은 것을 알려면 서버 주소가 생긴 뒤 카카오 콘솔의 [웹훅] > [연결 해제 웹훅]에 아래처럼 등록한다. 카카오는 https 주소만 부른다.
+
+- 주소: `https://<도메인>/api/kakao/unlinked`
+- 메서드: `POST`. GET은 회원 번호가 주소에 남아서 받지 않는다
+- `KAKAO_ADMIN_KEY`에는 카카오의 **대표 어드민 키**를 적는다. 웹훅은 이 키로 확인하므로 다른 어드민 키를 적으면 모두 401이 된다
+
+등록한 뒤 시험용 계정으로 카카오에서 연결을 끊고 두 가지를 본다. 우리 화면의 로그인이 풀리는지, 다시 로그인했을 때 리뷰와 여행이 그대로인지다. 다시 연결해도 카카오의 회원 번호가 같은지는 문서에 없다. **아직 확인하지 않았다.**
 
 주소를 등록하지 않으면 이렇게 보인다.
 

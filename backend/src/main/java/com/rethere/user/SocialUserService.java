@@ -54,7 +54,13 @@ class SocialUserService extends DefaultOAuth2UserService {
             throw new OAuth2AuthenticationException("missing_member_id");
         }
         String provider = company.getRegistrationId().toUpperCase(Locale.ROOT);
-        return users.findIdByLogin(provider, memberId.toString())
+        Integer id = users.findIdByLogin(provider, memberId.toString())
                 .orElseGet(() -> users.createWithLogin(provider, memberId.toString()));
+        // 정지한 사람도 카카오에 다시 연결됐으므로 비운다
+        users.clearUnlinked(id);
+        if (users.findById(id).filter(User::isBlocked).isPresent()) {
+            throw new BlockedException(id);
+        }
+        return id;
     }
 }

@@ -16,7 +16,7 @@ const ICON = {
 } as const;
 
 // 함께 쓰는 메모. 일행이면 누가 적었든 체크하고 고치고 지운다. 여행이 바뀌면 글이 섞이지 않게 key에 여행 번호를 준다
-export default function TripMemos({ tripId }: { tripId: number }) {
+export default function TripMemos({ tripId, onChange }: { tripId: number; onChange: () => void }) {
   const { openLogin } = useAuth();
   const [memos, setMemos] = useState<Memo[]>();
   const [text, setText] = useState('');
@@ -47,6 +47,7 @@ export default function TripMemos({ tripId }: { tripId: number }) {
     setError('');
     try {
       await request();
+      onChange();
     } catch (e) {
       const status = e instanceof ApiError ? e.status : 0;
       if (status === 401) openLogin('로그인이 풀렸어요. 다시 로그인해 주세요.');

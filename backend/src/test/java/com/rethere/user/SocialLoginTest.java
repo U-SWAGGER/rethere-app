@@ -11,6 +11,7 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import com.rethere.CopiedDb;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.CookieManager;
@@ -36,7 +37,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** 카카오, 네이버, 구글 대신 지어낸 서버를 두고 로그인을 처음부터 끝까지 해 본다. */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {
@@ -48,7 +48,7 @@ class SocialLoginTest {
 
     @Container
     @ServiceConnection
-    static final PostgreSQLContainer DB = new PostgreSQLContainer("postgres:18-alpine");
+    static final CopiedDb DB = new CopiedDb();
 
     static final AtomicReference<String> answer = new AtomicReference<>();
     static final AtomicReference<String> tokenRequest = new AtomicReference<>();
@@ -167,6 +167,25 @@ class SocialLoginTest {
     }
 
     @Test
+    void 정지한_계정은_로그인되지_않고_계정_번호를_알려준다() throws Exception {
+        answer.set("{\"id\":5}");
+        HttpClient http = browser();
+        login(http, "kakao");
+        String id = id(http);
+        jdbc.update("UPDATE users SET blocked_at = now(), blocked_reason = '지어낸 까닭' WHERE id = ?", Integer.valueOf(id));
+
+        // 이미 로그인한 곳도 바로 막힌다
+        assertThat(get(http, "/api/me").statusCode()).isEqualTo(401);
+        HttpClient again = browser();
+        assertThat(location(login(again, "kakao"))).endsWith("/login/done?failed=blocked&account=" + id);
+        assertThat(get(again, "/api/me").statusCode()).isEqualTo(401);
+
+        jdbc.update("UPDATE users SET blocked_at = NULL, blocked_reason = NULL WHERE id = ?", Integer.valueOf(id));
+        assertThat(location(login(again, "kakao"))).endsWith("/login/done");
+        assertThat(id(again)).isEqualTo(id);
+    }
+
+    @Test
     void 취소하거나_state가_다르면_로그인되지_않는다() throws Exception {
         answer.set("{\"id\":3}");
         HttpClient cancelled = browser();
@@ -189,6 +208,22 @@ class SocialLoginTest {
         String after = sessionCookie(login(http, "kakao"));
         assertThat(after).contains("HttpOnly", "SameSite=Lax");
         assertThat(after.split(";")[0]).isNotEqualTo(before.split(";")[0]);
+    }
+
+    @Test
+    void 카카오에서_연결을_끊었어도_다시_로그인하면_돌아온다() throws Exception {
+        answer.set("{\"id\":200}");
+        HttpClient http = browser();
+        login(http, "kakao");
+        String me = id(http);
+        jdbc.update("UPDATE users SET unlinked_at = now() WHERE id = ?", Integer.valueOf(me));
+        assertThat(get(http, "/api/me").statusCode()).isEqualTo(401);
+
+        HttpClient again = browser();
+        login(again, "kakao");
+        assertThat(id(again)).isEqualTo(me);
+        assertThat(jdbc.queryForObject("SELECT unlinked_at IS NULL FROM users WHERE id = ?", Boolean.class,
+                Integer.valueOf(me))).isTrue();
     }
 
     private HttpResponse<String> login(HttpClient http, String company) throws Exception {

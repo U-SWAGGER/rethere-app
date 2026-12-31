@@ -16,7 +16,9 @@ export default function Footer() {
           <nav aria-label="안내">
             <Link to="/rule">확인 기준</Link>
             <Link to="/terms">이용약관</Link>
-            <Link to="/privacy">개인정보처리방침</Link>
+            <Link to="/privacy">
+              <strong>개인정보 처리방침</strong>
+            </Link>
             <Link to="/help">고객센터</Link>
           </nav>
           <span className="cap">

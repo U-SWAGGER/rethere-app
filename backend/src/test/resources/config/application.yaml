@@ -1,0 +1,3 @@
+# src/main의 application.yaml에 덮어쓴다. 시험도 .env를 읽으므로, 비워 두지 않으면 PC의 진짜 키로 카카오를 부른다
+rethere:
+  kakao-admin-key: ""

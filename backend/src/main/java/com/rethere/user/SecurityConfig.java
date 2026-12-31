@@ -1,6 +1,7 @@
 package com.rethere.user;
 
 import jakarta.servlet.DispatcherType;
+import java.util.Set;
 import java.util.function.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,6 +28,15 @@ class SecurityConfig {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
+    // 로그에 적는 로그인 오류. 회사가 주소로 보내는 OAuth 2.0의 코드와 Spring Security가 정한 코드다
+    private static final Set<String> LOGIN_ERRORS = Set.of("access_denied", "invalid_request",
+            "unauthorized_client", "unsupported_response_type", "invalid_scope", "server_error",
+            "temporarily_unavailable", "invalid_client", "invalid_grant", "unsupported_grant_type", "invalid_token",
+            "insufficient_scope", "authorization_request_not_found", "invalid_state_parameter",
+            "invalid_redirect_uri", "client_registration_not_found", "invalid_token_response",
+            "invalid_user_info_response", "missing_user_info_uri", "missing_user_name_attribute", "invalid_id_token",
+            "invalid_nonce");
+
     // 로그인 없이 보는 것. 여기에 적은 주소는 누구나 부른다
     private static final String[] PUBLIC_GET = {
         "/api/works", "/api/works/*",
@@ -50,6 +60,8 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         .requestMatchers(HttpMethod.GET, PAGES).permitAll()
                         .requestMatchers(HttpMethod.HEAD, PAGES).permitAll()
+                        // 카카오의 서버가 부른다. 카카오인지는 컨트롤러가 키로 확인한다
+                        .requestMatchers(HttpMethod.POST, KakaoWebhookController.PATH).permitAll()
                         // 가입을 끝내지 않은 사람도 부르는 것은 이 둘뿐이다
                         .requestMatchers(HttpMethod.GET, "/api/me").access(only(currentUser, user -> true))
                         .requestMatchers(HttpMethod.POST, "/api/signup").access(only(currentUser, user -> true))
@@ -66,9 +78,14 @@ class SecurityConfig {
                                 .oidcUserService(socialUsers::loadGoogleUser))
                         .successHandler((request, response, user) -> response.sendRedirect("/login/done"))
                         .failureHandler((request, response, error) -> {
-                            // 오류 종류만 남긴다. 주소로 받은 값이라 줄바꿈 같은 글자는 바꾼다
+                            if (error instanceof BlockedException blocked) {
+                                // 이름은 겹칠 수 있어서, 문의할 때 알려 줄 계정 번호를 본인에게 보여준다
+                                response.sendRedirect("/login/done?failed=blocked&account=" + blocked.userId());
+                                return;
+                            }
+                            // 오류 종류만 남긴다. 주소로 받은 값이라 아는 것이 아니면 적지 않는다
                             String code = error instanceof OAuth2AuthenticationException e
-                                    ? e.getError().getErrorCode().replaceAll("[^\\w-]", "_")
+                                    ? LOGIN_ERRORS.contains(e.getError().getErrorCode()) ? e.getError().getErrorCode() : "other"
                                     : error.getClass().getSimpleName();
                             // 세 회사 모두 사용자가 취소하면 access_denied를 보낸다
                             boolean cancelled = code.equals("access_denied");
@@ -78,7 +95,7 @@ class SecurityConfig {
                             response.sendRedirect("/login/done?failed" + (cancelled ? "=cancelled" : ""));
                         }))
                 // 화면은 XSRF-TOKEN 쿠키의 값을 X-XSRF-TOKEN 머리말에 넣어 보낸다. GET에는 필요 없다
-                .csrf(csrf -> csrf.spa())
+                .csrf(csrf -> csrf.spa().ignoringRequestMatchers(KakaoWebhookController.PATH))
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
                         .deleteCookies("JSESSIONID")
