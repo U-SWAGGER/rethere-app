@@ -22,6 +22,8 @@
   --color-brick: #9a3b24;
   --color-alert: #b5452e;
   --color-hover: #8a4b32;
+  /* 확인 표시의 비공식. 데모에는 셋으로 나눈 표시가 없어서 옛 화면의 색을 그대로 쓴다 (#228) */
+  --color-blue: #2f5f9e;
 
   /* 내용 위에 떠 있는 하단 탭 */
   --color-float: rgba(245, 237, 228, 0.76);

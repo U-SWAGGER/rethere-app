@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { groupPins } from '../src/groupPins.ts';
+import { groupPins } from '../src/widgets/place-map/lib/groupPins.ts';
 
 // 지어낸 바다 위의 자리다
 const pin = (placeId: number, latitude: number, longitude: number) => ({ placeId, latitude, longitude });

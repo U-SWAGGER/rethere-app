@@ -34,7 +34,7 @@ import Trip from './old-pages/Trip';
 import TripLog from './old-pages/TripLog';
 import TripForm, { TripEdit } from './old-pages/TripForm';
 import Trips from './old-pages/Trips';
-import Work from './old-pages/Work';
+import { Work } from './pages/work';
 import { Works } from './pages/works';
 
 export const router = createBrowserRouter([

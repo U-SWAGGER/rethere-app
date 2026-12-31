@@ -1,0 +1,17 @@
+.crumb {
+  color: var(--color-brown);
+  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+.crumb a {
+  min-height: 44px;
+  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+}
+.crumb a:hover {
+  color: var(--color-hover);
+}
