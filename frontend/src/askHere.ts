@@ -1,4 +1,4 @@
-import type { Spot } from './distance';
+import type { Spot } from '@/shared/lib';
 
 /**
  * 지금 있는 곳을 한 번만 묻는다. 단추를 눌렀을 때만 부른다.

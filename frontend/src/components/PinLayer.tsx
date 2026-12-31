@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { MapPin } from '../api';
-import type { NaverMarker } from '../naverMap';
+import type { NaverMarker } from '@/shared/lib';
 import { stateText } from '../visitState';
 import type { OpenMap } from './MapBox';
 

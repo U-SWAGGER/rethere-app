@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import Blank from '../components/Blank';
-import { MAIL } from './Help';
+import { MAIL } from '@/shared/config';
 
 // 좁은 화면에서는 줄마다 쌓아 보여준다. 그때도 표로 읽히게 role을 적는다
 function Table({ name, head, rows }: { name: string; head: string[]; rows: ReactNode[][] }) {
