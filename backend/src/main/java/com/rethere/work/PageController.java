@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.PageRequest;
@@ -27,6 +28,7 @@ import org.springframework.web.util.HtmlUtils;
 
 /**
  * 검색엔진이 읽을 작품과 장소의 첫 HTML과 sitemap.xml. 미리 만들어 둔 화면(index.html)에 이름과 목록만 넣는다.
+ * 카카오톡이나 SNS에 주소를 보냈을 때 나오는 제목과 설명(og)도 같은 값으로 바꾼다. 이미지는 index.html의 것을 그대로 쓴다.
  * 화면이 켜지면 React가 넣은 것을 지우고 새로 그린다. 제목은 src/pages/의 각 화면과 같게 적는다.
  */
 @RestController
@@ -34,6 +36,8 @@ class PageController {
 
     private static final String ROOT = "<div id=\"root\"></div>";
     private static final String DESCRIPTION = "<meta name=\"description\"[^>]*>";
+    private static final String OG_TITLE = "<meta property=\"og:title\"[^>]*>";
+    private static final String OG_DESCRIPTION = "<meta property=\"og:description\"[^>]*>";
     private static final MediaType HTML = new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8);
     private static final int FIRST_WORKS = 10;
     private static final int NAMES_IN_DESCRIPTION = 5;
@@ -108,12 +112,16 @@ class PageController {
         String head = "<title data-first>%s</title>\n<meta name=\"description\" content=\"%s\" />\n"
                 .formatted(escape(title), escape(description))
                 + "<link rel=\"canonical\" href=\"%s\" data-first />".formatted(path);
+        String ogTitle = "<meta property=\"og:title\" content=\"%s\" />".formatted(escape(title));
+        String ogDescription = "<meta property=\"og:description\" content=\"%s\" />".formatted(escape(description));
         String body = "<div id=\"root\"><div class=\"rs\"><main><div class=\"wk wrap\"><h1>%s</h1>%s<ul>%s</ul></div></main></div></div>".formatted(
                 escape(heading), listName.isEmpty() ? "" : "<h2>" + listName + "</h2>", String.join("", links));
         String html = index();
         String filled = html.replaceFirst(DESCRIPTION, Matcher.quoteReplacement(head))
+                .replaceFirst(OG_TITLE, Matcher.quoteReplacement(ogTitle))
+                .replaceFirst(OG_DESCRIPTION, Matcher.quoteReplacement(ogDescription))
                 .replace(ROOT, body);
-        if (!filled.contains(head) || !filled.contains(body)) {
+        if (!Stream.of(head, ogTitle, ogDescription, body).allMatch(filled::contains)) {
             throw new IllegalStateException("index.html에서 넣을 자리를 찾지 못했다");
         }
         return ResponseEntity.ok().contentType(HTML).body(filled);

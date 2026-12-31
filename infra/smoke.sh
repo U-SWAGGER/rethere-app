@@ -12,6 +12,7 @@ export SPRING_DATASOURCE_URL= KAKAO_CLIENT_ID= KAKAO_CLIENT_SECRET= WEB_BIND=127
 export SITE_ADDRESS="http://localhost, https://localhost"
 HTTP=http://localhost:$HTTP_PORT
 HTTPS=https://localhost:$HTTPS_PORT
+export VITE_SITE_URL=$HTTP
 
 dc() { docker compose -p rethere-smoke -f compose.deploy.yaml --profile local-db "$@"; }
 cleanup() {
@@ -57,6 +58,12 @@ has /works/1 '<a href="/places/'
 has /sitemap.xml "<loc>$HTTP/works/1</loc>"
 has /robots.txt "Sitemap: $HTTP/sitemap.xml"
 ok "검색엔진이 읽을 이름과 목록"
+image="$HTTP/assets/share.png"
+for path in / /works/1 /shared/none /logs/none; do has "$path" "<meta property=\"og:image\" content=\"$image\""; done
+for path in / /shared/none /logs/none; do has "$path" '<meta property="og:title" content="Re:There 다시 그곳에"'; done
+has /works/1 '촬영지 | Re:There" />'
+[ "$(get -o /dev/null -w '%{http_code} %{content_type}' "$image")" = "200 image/png" ] || fail "공유 이미지가 열리지 않는다"
+ok "주소를 보냈을 때 나올 제목과 이미지"
 expect "없는 작품" 404 "$HTTP/works/999999999"
 expect "없는 장소" 404 "$HTTP/places/999999999"
 expect "없는 주소" 404 "$HTTP/none"

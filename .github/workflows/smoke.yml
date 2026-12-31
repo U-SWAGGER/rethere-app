@@ -12,6 +12,8 @@ on:
       - backend/*
       - frontend/*
       - backend/gradle/**
+      # 공유 이미지
+      - frontend/public/**
       # 설정과 Flyway
       - backend/src/main/resources/**
       # 로그인 쿠키, CSRF, 돌아올 주소와 사진 폴더
