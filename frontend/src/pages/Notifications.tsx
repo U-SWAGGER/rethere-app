@@ -5,7 +5,7 @@ import { useMember } from '../auth';
 import { ago, monthDay } from '../dates';
 import { byDay, notificationText } from '../notificationText';
 import { useNotifications } from '../notifications';
-import { MAIL } from './Help';
+import { MAIL } from '@/shared/config';
 
 // 알림함. 볼 수 없게 된 여행이나 취소된 요청은 서버가 빼고 준다
 export default function Notifications() {

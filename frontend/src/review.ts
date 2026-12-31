@@ -1,20 +1,22 @@
+import type { Answer, Tag } from '@/shared/api';
+
+export type { Answer, Tag };
+
 // 리뷰 쓰기에서 고르는 것. 서버에 보내는 값과 화면의 글자다
-export const ANSWERS = {
+export const ANSWERS: Record<Answer, string> = {
   SAME: '그대로예요',
   CHANGED: '달라졌어요',
   GONE: '없어졌어요',
   WRONG_LOCATION: '위치가 잘못됐어요',
   OTHER: '기타',
 };
-export type Answer = keyof typeof ANSWERS;
 
-export const TAGS = {
+export const TAGS: Record<Tag, string> = {
   EASY_TO_FIND: '찾아가기 쉬워요',
   EASY_PARKING: '주차가 편해요',
   GOOD_PHOTOS: '사진 찍기 좋아요',
   GOOD_MOOD: '분위기가 좋아요',
 };
-export type Tag = keyof typeof TAGS;
 
 /** 처음에 보여주는 작품 수. 나머지는 찾아서 고른다 (docs/11) */
 export const WORKS_SHOWN = 5;

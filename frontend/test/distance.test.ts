@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { distanceText, nearMe } from '../src/distance.ts';
+import { distanceText, nearMe } from '../src/shared/lib/distance.ts';
 
 test('거리를 읽기 쉽게 바꾼다', () => {
   assert.equal(distanceText(0), '10m');
