@@ -73,7 +73,7 @@ bash infra/access-log-test.sh   # 접속 기록의 보관 기간과 Caddy의 로
 | `WEB_BIND` | `127.0.0.1` | `0.0.0.0` |
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | 비워 둔다. 인증서를 받으려면 80과 443이어야 한다 |
 
-**이미지를 만들 때 들어가는 것.** `VITE_NAVER_MAP_CLIENT_ID`와 `VITE_KAKAO_JAVASCRIPT_KEY` 둘이다. 앞의 것은 네이버 지도의 Client ID이고, 비우면 지도 자리에 "지도를 불러오지 못했어요"가 나온다. 뒤의 것은 카카오의 JavaScript 키이고, 비우면 "카카오톡으로 초대"가 보이지 않는다. `VITE_`로 시작하는 값은 화면 파일에 그대로 들어가 **누구나 볼 수 있고**, 바꾸면 이미지를 다시 만들어야 한다. 비밀값을 넣지 않는다. 배포하는 주소는 네이버 클라우드 콘솔의 Web 서비스 URL에 더해야 지도가 나온다.
+**이미지를 만들 때 들어가는 것.** `VITE_NAVER_MAP_CLIENT_ID`, `VITE_KAKAO_JAVASCRIPT_KEY`, `VITE_SITE_URL` 셋이다. 첫째는 네이버 지도의 Client ID이고, 비우면 지도 자리에 "지도를 불러오지 못했어요"가 나온다. 둘째는 카카오의 JavaScript 키이고, 비우면 "카카오톡으로 초대"가 보이지 않는다. 셋째는 배포한 주소이고, `https://`부터 적고 끝에 `/`를 붙이지 않는다 (`https://example.com`). 비우면 카카오톡이나 SNS에 주소를 보냈을 때 이미지가 나오지 않는다. `VITE_`로 시작하는 값은 화면 파일에 그대로 들어가 **누구나 볼 수 있고**, 바꾸면 이미지를 다시 만들어야 한다. 비밀값을 넣지 않는다. 배포하는 주소는 네이버 클라우드 콘솔의 Web 서비스 URL에 더해야 지도가 나온다.
 
 **비밀값:** `docker compose config`와 `docker inspect`는 비밀번호를 그대로 보여준다. 결과를 채팅이나 이슈에 붙이지 않는다. Dockerfile의 `ARG`와 `ENV`에도 비밀값을 넣지 않는다. 이미지에 남는다.
 

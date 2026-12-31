@@ -7,6 +7,7 @@ COPY . .
 # 화면 파일에 들어가 누구나 볼 수 있는 값이다. 비밀값을 이렇게 넣지 않는다
 ARG VITE_NAVER_MAP_CLIENT_ID=
 ARG VITE_KAKAO_JAVASCRIPT_KEY=
+ARG VITE_SITE_URL=
 RUN npm run build
 
 # 버전을 올리면 로그에 새 칸이 생길 수 있다. bash infra/access-log-test.sh를 다시 돌린다 (docs/22의 5장)
