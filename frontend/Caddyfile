@@ -68,11 +68,38 @@
 			write_error delete
 		}
 	}
+	# 앞에 CloudFront를 두면 접속 기록에 그것의 IP가 남는다. 믿는 곳에서 온 요청만 X-Forwarded-For를 읽는다.
+	# 앞쪽 값은 사용자가 지어낼 수 있어서, strict로 CloudFront가 맨 뒤에 붙인 것부터 본다.
+	# 비워 두면 아무도 믿지 않는다. 255.255.255.255에서는 요청이 올 수 없다
+	servers {
+		trusted_proxies static {$TRUSTED_PROXIES:255.255.255.255/32}
+		trusted_proxies_strict
+	}
+}
+
+# 백엔드에 넘기는 원래 주소. 로그인하고 돌아올 주소와 쿠키의 Secure가 이것으로 정해진다
+(to_backend) {
+	header_up X-Forwarded-Proto {vars.scheme}
+	# 80과 443이 아닌 포트로 열었을 때도 백엔드가 원래 주소를 안다
+	header_up X-Forwarded-Port {http.request.port}
+	# 밖에서 온 요청 번호를 덮어쓴다
+	header_up X-Request-Id {http.request.uuid}
 }
 
 # 한 주소에서 화면과 API를 나눈다. 도메인을 적으면 https 인증서를 스스로 받고 갱신한다
 {$SITE_ADDRESS} {
 	encode zstd gzip
+
+	# 사용자가 연 방식. CloudFront는 https로 받아 우리에게 http로 넘기고, 원래 방식을 이 머리말로 알려 준다
+	@https_viewer {
+		remote_ip {$TRUSTED_PROXIES:255.255.255.255/32}
+		header CloudFront-Forwarded-Proto https
+	}
+	vars scheme {scheme}
+	vars @https_viewer scheme https
+	# 믿는 곳에서 온 것이면 Caddy가 이 머리말을 고치지 않고 넘긴다. 사용자가 지어낸 값일 수 있어서 지운다.
+	# 지우면 Caddy가 진짜 Host로 다시 적는다
+	request_header -X-Forwarded-Host
 
 	log
 	@quiet path /assets/* /actuator/health
@@ -95,7 +122,7 @@
 	log_append <method {log_method}
 	log_append <route {log_route}
 	log_append <requestId {http.request.uuid}
-	# 요청 번호는 여기서 만든다. 밖에서 온 X-Request-Id는 아래의 header_up이 덮어쓴다. 백엔드가 꺼졌을 때의 답에도 붙는다
+	# 요청 번호는 여기서 만든다. 밖에서 온 X-Request-Id는 to_backend가 덮어쓴다. 백엔드가 꺼졌을 때의 답에도 붙는다
 	header >X-Request-Id {http.request.uuid}
 
 	# 검색엔진에 나오면 안 되는 것. 링크를 아는 사람만 보는 화면도 있어서 화면이 켜지기 전에 막는다.
@@ -107,9 +134,7 @@
 	@backend path /api /api/* /actuator/health /sitemap.xml
 	handle @backend {
 		reverse_proxy backend:8080 {
-			# 80과 443이 아닌 포트로 열었을 때도 백엔드가 원래 주소를 안다. 로그인하고 돌아올 때 쓴다
-			header_up X-Forwarded-Port {http.request.port}
-			header_up X-Request-Id {http.request.uuid}
+			import to_backend
 		}
 	}
 
@@ -117,7 +142,7 @@
 	@pages path_regexp ^/(works(/[^/]+)?|places/[^/]+)$
 	handle @pages {
 		reverse_proxy backend:8080 {
-			header_up X-Request-Id {http.request.uuid}
+			import to_backend
 			@broken status 5xx
 			handle_response @broken {
 				error 503
@@ -141,7 +166,7 @@
 		respond <<TXT
 			User-agent: *
 			Allow: /
-			Sitemap: {scheme}://{hostport}/sitemap.xml
+			Sitemap: {vars.scheme}://{hostport}/sitemap.xml
 			TXT 200
 	}
 

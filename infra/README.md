@@ -53,7 +53,7 @@ bash infra/access-log-test.sh   # 접속 기록의 보관 기간과 Caddy의 로
 - **백엔드의 포트를 밖으로 열지 않는다.** 백엔드는 Caddy가 알려 준 원래 주소를 믿는다. 바로 열면 다른 사람이 이 값을 속일 수 있다.
 - 올린 사진은 `photos` 볼륨에 있고 백엔드에만 연결한다. web에서는 보이지 않는다. 백엔드는 root가 아닌 사용자(번호 10001)로 켜지고, 이 폴더의 주인이다. **번호를 바꾸면 전에 만든 볼륨에 쓸 수 없다.**
 - `.env`의 `PHOTO_DIR`은 PC에서 개발할 때만 쓴다. 배포용 구성에서는 늘 `/photos`다.
-- 쿠키의 `Secure`는 따로 켜지 않는다. https로 온 요청이면 저절로 붙고, http://localhost 에서는 붙지 않는다.
+- 쿠키의 `Secure`는 따로 켜지 않는다. 사용자가 https로 연 요청이면 저절로 붙고, http://localhost 에서는 붙지 않는다. 앞에 CloudFront가 있으면 아래의 설정이 맞아야 붙는다.
 
 ## 환경 변수
 
@@ -69,7 +69,8 @@ bash infra/access-log-test.sh   # 접속 기록의 보관 기간과 Caddy의 로
 | `KAKAO_ADMIN_KEY` | 켜지고 탈퇴도 되지만 카카오에 연결이 남는다 | 카카오의 어드민 키. 실제 사용자를 받기 전에 꼭 적는다 |
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 켜지지만 네이버 로그인이 안 된다 | 네이버 애플리케이션의 키 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 켜지지만 구글 로그인이 안 된다 | 구글 OAuth 클라이언트의 키 |
-| `SITE_ADDRESS` | `http://localhost` | 도메인만 적는다 (`example.com`). https가 저절로 켜진다 |
+| `SITE_ADDRESS` | `http://localhost` | CloudFront를 쓰면 `http://`까지 적는다 (`http://<CloudFront 주소>`). 도메인만 적으면 (`example.com`) Caddy가 인증서를 받아 https를 켠다 |
+| `TRUSTED_PROXIES` | 아무도 믿지 않는다 | CloudFront가 들어오는 IP 범위. 여러 개면 빈칸으로 나눈다. 아래의 "앞에 CloudFront를 둘 때" |
 | `WEB_BIND` | `127.0.0.1` | `0.0.0.0` |
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | 비워 둔다. 인증서를 받으려면 80과 443이어야 한다 |
 
@@ -98,12 +99,38 @@ docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 git
 
 **AWS는 오래 쓰는 액세스 키를 만들지 않는다** [제안]. EC2는 IAM 역할을, GitHub Actions는 OIDC를 쓴다.
 
+## 앞에 CloudFront를 둘 때
+
+CloudFront가 https로 받아 Caddy에 http로 넘긴다. Caddy가 원래 방식과 사용자의 IP를 알아야 로그인하고 돌아올 주소, 쿠키의 `Secure`, 접속 기록이 맞는다. **PC에서 CloudFront를 흉내 내어 확인했고(`smoke.sh`, `access-log-test.sh`), 진짜 CloudFront로는 아직 확인하지 않았다** (#72).
+
+**서버의 `.env`**
+
+```bash
+SITE_ADDRESS=http://<CloudFront 주소>       # https로 적거나 http://를 빼면 Caddy가 인증서를 받으려 한다
+VITE_SITE_URL=https://<CloudFront 주소>
+WEB_BIND=0.0.0.0
+TRUSTED_PROXIES=<CloudFront가 들어오는 IP 범위>
+```
+
+- `TRUSTED_PROXIES`에 적은 곳에서 온 요청은 IP와 https라는 말을 그대로 믿는다. `0.0.0.0/0`을 적지 않는다. 누구나 IP를 지어낼 수 있다.
+- VPC Origin이면 EC2가 있는 서브넷의 범위를 적는다 [제안]. 그 서브넷에 만들어진 CloudFront의 네트워크 카드로 들어올 것으로 보는데, 문서에 분명하지 않아 배포한 뒤 접속 기록에서 확인한다.
+- 보안 그룹은 80을 CloudFront에만 연다. 다른 곳에서 바로 들어올 수 있으면 위의 범위 안에서 속일 수 있다.
+
+**CloudFront의 설정**
+
+| 무엇 | 고를 것 | 틀리면 |
+| --- | --- | --- |
+| 원본 요청 정책 | `AllViewerAndCloudFrontHeaders-2022-06` | `CloudFront-Forwarded-Proto`가 오지 않아 `Secure`가 빠지고 로그인하고 돌아올 주소가 `http`가 된다. `AllViewer`에는 이것이 없다. `AllViewerExceptHostHeader`는 Host가 바뀌어 빈 화면이 나온다 |
+| 캐시 정책 | `CachingDisabled` | 남의 답이 보일 수 있다. `/assets/*`만 따로 저장해도 된다 |
+| 뷰어 프로토콜 | HTTP를 HTTPS로 보내기 | http로 연 사람의 쿠키에 `Secure`가 붙지 않는다 |
+| 메서드 | `GET`부터 `DELETE`까지 모두 | 저장, 수정, 삭제가 막힌다 |
+
 ## 서버에 올리는 순서
 
 **아직 해 보지 않았다.** #72의 두 번째 PR에서 해 보고 고친다. 돈이 드는 것을 만들기 전에 한 달 비용을 팀에 알리고 동의를 받는다.
 
-1. 서버와 DB를 만든다. 서버는 80과 443만 모두에게 열고, DB는 그 서버에서만 접속되게 한다.
-2. 도메인이 서버를 가리키게 한다. 이것이 끝나야 인증서를 받을 수 있다.
+1. 서버와 DB를 만든다. 서버는 CloudFront에만 80을 열고(도메인으로 바로 열면 80과 443을 모두에게), DB는 그 서버에서만 접속되게 한다.
+2. CloudFront를 만들어 주소를 받는다. 위의 "앞에 CloudFront를 둘 때"를 본다. 도메인을 사서 바로 열면 도메인이 서버를 가리키게 한다. 그래야 인증서를 받을 수 있다.
 3. 서버에서 `main`을 받고 `.env`를 만든다. 만든 사람만 읽게 한다 (`chmod 600 .env`).
 4. 켠다. `--profile local-db`를 붙이지 않는다.
 
@@ -111,13 +138,13 @@ docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 git
    docker compose --env-file .env -f infra/compose.deploy.yaml up -d --build --wait
    ```
 
-5. 접속 기록을 본다. 따로 켤 것은 없고 석 달이 지나면 지워진다 ([docs/22](../docs/22-메트릭과로그.md) 5장). **`client_ip`가 내 진짜 IP인지 확인한다.** 앞에 CloudFront나 로드 밸런서를 두면 그것의 IP가 남는다.
+5. 접속 기록을 본다. 따로 켤 것은 없고 석 달이 지나면 지워진다 ([docs/22](../docs/22-메트릭과로그.md) 5장). **`client_ip`가 내 진짜 IP인지 확인한다.** `10.`, `172.`, `192.168.`로 시작하면 사용자가 아니라 앞단의 IP다. 서브넷의 것이 맞는지 보고, 그 IP가 들어가는 범위를 `TRUSTED_PROXIES`에 적고 `up -d`를 다시 한다.
 
    ```bash
    docker compose --env-file .env -f infra/compose.deploy.yaml exec web tail -n 3 /var/log/caddy/access.log
    ```
 
-6. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. DB에 밖에서 접속되지 않는 것도 본다.
+6. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. 브라우저의 개발자 도구에서 `XSRF-TOKEN` 쿠키에 `Secure`가 있는지 본다. DB에 밖에서 접속되지 않는 것도 본다.
 
 인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다. 올린 사진이 모두 사라지고 되돌릴 수 없다.** 인증서도 다시 받아야 하는데, 자주 받으면 발급이 한동안 막힌다.
 
