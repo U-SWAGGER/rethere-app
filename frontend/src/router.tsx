@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import Layout from './components/Layout';
+import Photos from './components/Photos';
 import Admin from './old-pages/Admin';
 import AdminChecks from './old-pages/AdminChecks';
 import AdminNews from './old-pages/AdminNews';
@@ -19,7 +20,6 @@ import MapView from './old-pages/MapView';
 import MyInfo from './old-pages/MyInfo';
 import NotFound from './old-pages/NotFound';
 import Notifications from './old-pages/Notifications';
-import Place from './old-pages/Place';
 import Privacy from './old-pages/Privacy';
 import Records from './old-pages/Records';
 import Request from './old-pages/Request';
@@ -34,8 +34,10 @@ import Trip from './old-pages/Trip';
 import TripLog from './old-pages/TripLog';
 import TripForm, { TripEdit } from './old-pages/TripForm';
 import Trips from './old-pages/Trips';
+import { Place } from './pages/place';
 import { Work } from './pages/work';
 import { Works } from './pages/works';
+import { ANSWERS, TAGS } from './review';
 
 export const router = createBrowserRouter([
   {
@@ -44,7 +46,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <Home /> },
       { path: '/works', element: <Works /> },
       { path: '/works/:workId', element: <Work /> },
-      { path: '/places/:placeId', element: <Place /> },
+      { path: '/places/:placeId', element: <Place review={{ answers: ANSWERS, tags: TAGS, Photos }} /> },
       { path: '/places/:placeId/review', element: <Review /> },
       { path: '/reviews/:reviewId/edit', element: <ReviewEdit /> },
       { path: '/map', element: <MapView /> },

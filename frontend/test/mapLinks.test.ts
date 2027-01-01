@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lotLink, mapLinks, openApp, parkingSearch, phoneOf } from '../src/mapLinks.ts';
+import { lotLink, mapLinks, openApp, parkingSearch, phoneOf } from '../src/entities/place/lib/mapLinks.ts';
 
 // 지어낸 장소다
 const place = { name: '가짜 역, 앞', address: '지어낸시 1', addressOld: false, latitude: 10.5, longitude: 20.25 };
