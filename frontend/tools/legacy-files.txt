@@ -72,7 +72,6 @@ old-pages/Friends.tsx
 old-pages/Home.tsx
 old-pages/Invite.tsx
 old-pages/Landing.tsx
-old-pages/LoginDone.tsx
 old-pages/MapView.tsx
 old-pages/NotFound.tsx
 old-pages/Notifications.tsx

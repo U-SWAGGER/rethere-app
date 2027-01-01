@@ -92,10 +92,6 @@ body { margin: 0; background: var(--color-paper); }
 /* 저장할 그림. 일정이 길면 창이 아니라 이 안에서 넘겨 본다 */
 .imc { max-height:max(160px,calc(100vh - 400px)); border:1px solid var(--line); background:var(--linen); border-radius:6px; overflow-y:auto; }
 .imc img { display:block; width:100%; }
-.lgb { min-height:48px; padding:0 12px; border:1px solid transparent; border-radius:12px; font-family:system-ui,sans-serif !important; font-size:15px !important; font-weight:600; letter-spacing:normal !important; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:10px; }
-.lgb[data-w='kakao'] { background:#fee500; color:rgba(0,0,0,.85); }
-.lgb[data-w='naver'] { padding:0; border:0; background:#03a94d; }
-.lgb[data-w='google'] { border-color:#747775; background:#fff; color:#1f1f1f; }
 
 /* 친구와 찾기 요청의 줄. 방문 수의 표 */
 .meg { margin-top:30px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:42px 48px; }
