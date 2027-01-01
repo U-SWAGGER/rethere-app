@@ -1,8 +1,7 @@
 import type { PlaceItem, WorkItem } from './api';
 
 // 첫 화면(#17)에 고정으로 보여줄 작품과 장소.
-// 누가 고를지 팀이 아직 정하지 않았다(결정 목록 "첫 화면에 보여 줄 작품과 장소를 누가 고를까요?").
-// 정하기 전에는 촬영지가 가장 많은 작품과 그 작품의 장소를 쓴다. 정해지면 이 파일만 바꾼다
+// 옛 첫 화면의 규칙이다. 지금 쓰는 고정 작품과 장소는 src/pages/home/model/homePicks.ts에 있다 (#252)
 
 /** 촬영지가 많은 순서로 받은 작품에서 앞의 n편 */
 export function pickWorks(top: WorkItem[], n: number): WorkItem[] {
