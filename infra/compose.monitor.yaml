@@ -1,0 +1,110 @@
+# 모니터링. 서비스(compose.deploy.yaml)와 프로젝트가 달라서, 끄거나 망가져도 서비스는 그대로 켜져 있다 (#239)
+# 서비스를 먼저 켠다. 쓰는 방법은 infra/README.md, 무엇을 모으는지는 docs/22에 있다
+name: rethere-monitor
+
+x-service: &service
+  restart: unless-stopped
+  # 로그가 끝없이 쌓이지 않게 한다
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  prometheus:
+    <<: *service
+    image: prom/prometheus:v3.17.0
+    mem_limit: 512m
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # 둘 가운데 먼저 닿는 것에서 지운다
+      - --storage.tsdb.retention.time=14d
+      - --storage.tsdb.retention.size=1GB
+    volumes:
+      - ./monitor/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitor/rules.yml:/etc/prometheus/rules.yml:ro
+      - prometheus:/prometheus
+    # 백엔드의 관리 포트를 보려고 서비스의 네트워크에도 들어간다
+    networks: [default, service]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      retries: 12
+
+  loki:
+    <<: *service
+    image: grafana/loki:3.7.11
+    mem_limit: 512m
+    command: [-config.file=/etc/loki/loki.yaml]
+    volumes:
+      - ./monitor/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki:/loki
+
+  # 백엔드가 남긴 로그 파일을 읽어 Loki로 보낸다. Docker의 소켓과 접속 기록(web_logs)은 연결하지 않는다.
+  # 소켓을 주면 서버를 통째로 다룰 수 있고, 접속 기록에는 IP가 있다 (docs/22)
+  alloy:
+    <<: *service
+    image: grafana/alloy:v1.23.0
+    user: alloy
+    mem_limit: 256m
+    command:
+      - run
+      - --storage.path=/var/lib/alloy/data
+      - --disable-reporting
+      - /etc/alloy/config.alloy
+    environment:
+      SERVER_NAME: ${SERVER_NAME:-pc}
+    volumes:
+      - ./monitor/config.alloy:/etc/alloy/config.alloy:ro
+      - backend_logs:/logs:ro
+      - alloy:/var/lib/alloy/data
+
+  grafana:
+    <<: *service
+    image: grafana/grafana:13.4.1
+    mem_limit: 512m
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      # 처음 켤 때 정해진다. 기본 비밀번호(admin)로 켜지지 않게 비우면 멈춘다
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?.env에 Grafana의 비밀번호를 적는다}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_DEFAULT_LANGUAGE: ko-KR
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      # 켤 때 인터넷에서 플러그인을 받지 않는다. 쓰는 것은 이미지에 들어 있다
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/rethere.json
+      # 비우면 알림이 아무 데도 가지 않는다. 화면의 알림 상태로는 볼 수 있다
+      SLACK_ALERT_WEBHOOK_URL: ${SLACK_ALERT_WEBHOOK_URL:-http://127.0.0.1:9/not-set}
+      SERVER_NAME: ${SERVER_NAME:-pc}
+    volumes:
+      - ./monitor/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitor/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    ports:
+      # 이 PC(서버) 안에서만 열린다. 서버의 것은 포트를 이어서 본다
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      retries: 24
+
+networks:
+  service:
+    name: ${SERVICE_PROJECT:-rethere-deploy}_default
+    external: true
+
+volumes:
+  prometheus:
+  loki:
+  alloy:
+  grafana:
+  backend_logs:
+    name: ${SERVICE_PROJECT:-rethere-deploy}_backend_logs
+    external: true

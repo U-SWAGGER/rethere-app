@@ -70,6 +70,25 @@ jobs:
       # 시험 클래스를 2개씩 함께 돌린다. 늘리면 PostgreSQL과 Spring을 켜는 횟수도 늘어서 3개나 4개보다 빨랐다
       - if: steps.backend.outputs.changed != 'false'
         run: ./gradlew build -PtestForks=2
+  monitoring:
+    name: monitoring config
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      # 설정이 맞는지만 본다. 켜서 알림까지 보는 것은 monitor.yml이다.
+      # 이미지를 1GB 넘게 받아서, 상관없는 PR에서는 건너뛴다. 합쳐질 때는 항상 돌린다
+      - id: monitoring
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- :/infra/monitor :/infra/compose.monitor.yaml :/infra/monitor-check.sh :/.github/workflows/ci.yml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::모니터링과 상관없는 PR이라 건너뛴다"
+          fi
+      - if: steps.monitoring.outputs.changed != 'false'
+        run: bash infra/monitor-check.sh
   frontend:
     name: frontend build
     runs-on: ubuntu-latest

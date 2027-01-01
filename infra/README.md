@@ -4,6 +4,7 @@
 | --- | --- | --- | --- |
 | 개발용 DB | `compose.yaml` | 매일 개발할 때. 백엔드와 화면은 PC에서 바로 켠다 ([README](../README.md)) | `rethere` |
 | 배포용 구성 | `compose.deploy.yaml` | 배포할 때와 같은 모양을 PC에서 확인할 때, 서버에 올릴 때 | `rethere-deploy` |
+| 모니터링 | `compose.monitor.yaml` | 배포용 구성의 메트릭과 로그를 볼 때. 아래의 "모니터링" | `rethere-monitor` |
 | 자동 확인 | `smoke.sh` | 배포용 구성을 빈 DB로 켜서 확인하고 지운다. GitHub에서도 이것을 돌린다(`.github/workflows/smoke.yml`) | `rethere-smoke` |
 
 프로젝트 이름이 달라 컨테이너와 DB 볼륨이 섞이지 않는다. 배포용 구성을 지워도 개발용 데이터는 남는다.
@@ -36,6 +37,8 @@ docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db d
 ```bash
 bash infra/smoke.sh
 bash infra/access-log-test.sh   # 접속 기록의 보관 기간과 Caddy의 로그만. Caddy의 버전이나 설정을 고쳤을 때
+bash infra/monitor-check.sh     # 모니터링의 설정만. 금방 끝난다. CI도 돌린다
+bash infra/monitor-test.sh      # 모니터링을 켜서 Slack 알림까지. 5분쯤 걸린다. GitHub에서는 관련 파일이 바뀐 PR과 손으로 켤 때만 돈다(`.github/workflows/monitor.yml`)
 ```
 
 ## 구성
@@ -55,6 +58,26 @@ bash infra/access-log-test.sh   # 접속 기록의 보관 기간과 Caddy의 로
 - `.env`의 `PHOTO_DIR`은 PC에서 개발할 때만 쓴다. 배포용 구성에서는 늘 `/photos`다.
 - 쿠키의 `Secure`는 따로 켜지 않는다. 사용자가 https로 연 요청이면 저절로 붙고, http://localhost 에서는 붙지 않는다. 앞에 CloudFront가 있으면 아래의 설정이 맞아야 붙는다.
 
+## 모니터링
+
+Prometheus, Loki, Alloy, Grafana를 켠다. 무엇을 모으고 언제 알리는지는 [docs/22](../docs/22-메트릭과로그.md) 7장에 있다. **배포 서버에는 아직 올리지 않았다** (#72).
+
+1. `.env`에 `GRAFANA_PASSWORD`를 적는다. 비우면 켜지지 않는다. 처음 켤 때 정해지므로, 나중에 바꾸려면 Grafana의 화면에서 바꾼다.
+2. 배포용 구성을 먼저 켠다 (위).
+3. 모니터링을 켠다.
+
+   ```bash
+   docker compose --env-file .env -f infra/compose.monitor.yaml up -d --wait
+   docker compose --env-file .env -f infra/compose.monitor.yaml down      # 끄기. 모은 것은 남는다
+   ```
+
+4. http://localhost:3000 에서 `admin`과 위의 비밀번호로 들어간다. 켜자마자 대시보드가 나온다.
+
+- **Slack:** Slack에서 Incoming Webhook을 만들어 `.env`의 `SLACK_ALERT_WEBHOOK_URL`에 적고 `up -d`를 다시 한다. 이 주소를 아는 사람은 누구나 그 채널에 글을 쓸 수 있으므로 비밀값이다. 비우면 알림이 아무 데도 가지 않는다.
+- 밖으로 여는 포트는 없다. Grafana도 그 PC(서버) 안에서만 열린다. 서버의 것은 자기 PC로 포트를 이어서 본다.
+- 배포용 구성을 끄면(`down`) 모니터링이 쓰고 있는 네트워크를 지우지 못했다는 말이 나온다. 그대로 두고 다시 켜면 된다.
+- **배포용 구성에 `down -v`를 하려면 모니터링을 먼저 끈다.** 로그의 볼륨을 함께 쓴다.
+
 ## 환경 변수
 
 **켤 때 읽는 것.** 저장소 맨 위의 `.env`에 적는다. 바꾸면 `up -d`를 다시 한다. 이미지는 다시 만들지 않는다.
@@ -72,6 +95,10 @@ bash infra/access-log-test.sh   # 접속 기록의 보관 기간과 Caddy의 로
 | `SITE_ADDRESS` | `http://localhost` | CloudFront를 쓰면 `http://`까지 적는다 (`http://<CloudFront 주소>`). 도메인만 적으면 (`example.com`) Caddy가 인증서를 받아 https를 켠다 |
 | `TRUSTED_PROXIES` | 아무도 믿지 않는다 | CloudFront가 들어오는 IP 범위. 여러 개면 빈칸으로 나눈다. 아래의 "앞에 CloudFront를 둘 때" |
 | `WEB_BIND` | `127.0.0.1` | `0.0.0.0` |
+| `GRAFANA_PASSWORD` | 모니터링이 켜지지 않는다 | Grafana의 `admin` 비밀번호 |
+| `SLACK_ALERT_WEBHOOK_URL` | 알림이 가지 않는다 | 장애 알림을 보낼 Slack 웹훅 |
+| `SERVER_NAME` | `pc` | 로그에 붙는 서버의 이름. 예: `aws` |
+| `GRAFANA_PORT` | `3000` | 비워 둔다 |
 | `HTTP_PORT`, `HTTPS_PORT` | `80`, `443` | 비워 둔다. 인증서를 받으려면 80과 443이어야 한다 |
 
 **이미지를 만들 때 들어가는 것.** `VITE_NAVER_MAP_CLIENT_ID`, `VITE_KAKAO_JAVASCRIPT_KEY`, `VITE_SITE_URL` 셋이다. 첫째는 네이버 지도의 Client ID이고, 비우면 지도 자리에 "지도를 불러오지 못했어요"가 나온다. 둘째는 카카오의 JavaScript 키이고, 비우면 "카카오톡으로 초대"가 보이지 않는다. 셋째는 배포한 주소이고, `https://`부터 적고 끝에 `/`를 붙이지 않는다 (`https://example.com`). 비우면 카카오톡이나 SNS에 주소를 보냈을 때 이미지가 나오지 않는다. `VITE_`로 시작하는 값은 화면 파일에 그대로 들어가 **누구나 볼 수 있고**, 바꾸면 이미지를 다시 만들어야 한다. 비밀값을 넣지 않는다. 배포하는 주소는 네이버 클라우드 콘솔의 Web 서비스 URL에 더해야 지도가 나온다.

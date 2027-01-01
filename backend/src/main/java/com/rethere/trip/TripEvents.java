@@ -4,6 +4,7 @@ import com.rethere.global.log.RequestId;
 import com.rethere.notification.NotificationSender;
 import com.rethere.notification.NotificationType;
 import com.rethere.user.CurrentUser;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.util.List;
@@ -49,11 +50,13 @@ public class TripEvents {
     private final CurrentUser currentUser;
     private final NotificationSender notifications;
 
-    TripEvents(JdbcClient jdbc, TripAccess access, CurrentUser currentUser, NotificationSender notifications) {
+    TripEvents(JdbcClient jdbc, TripAccess access, CurrentUser currentUser, NotificationSender notifications,
+            MeterRegistry meters) {
         this.jdbc = jdbc;
         this.access = access;
         this.currentUser = currentUser;
         this.notifications = notifications;
+        meters.gauge("rethere.trip.events.connections", connections, Set::size);
     }
 
     /** 참여한 일행만 연결한다. 끊길 때까지 열어 두고, 바뀔 때마다 "changed"를 보낸다. */

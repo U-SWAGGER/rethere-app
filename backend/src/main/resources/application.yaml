@@ -62,6 +62,23 @@ spring:
       enabled: true
 # 칸의 뜻과 남기지 않는 것은 docs/22에 있다. 배포용 구성은 LOGGING_STRUCTURED_FORMAT_CONSOLE로 JSON을 켠다.
 # PC에서는 읽기 쉬운 글로 나오고, 고치기 쉽게 예외의 글도 나온다
+management:
+  endpoint:
+    health:
+      group:
+        # 관리 포트를 나누면 /actuator/health는 그 포트만 본다. API의 포트가 멈춘 것도 알 수 있게 API의 포트에도 하나 둔다
+        service:
+          include: "*"
+          additional-path: server:/healthz
+  metrics:
+    distribution:
+      # p95를 구할 통(bucket). 켜지 않으면 평균밖에 구할 수 없다 (docs/22 4장)
+      percentiles-histogram:
+        http.server.requests: true
+      minimum-expected-value:
+        http.server.requests: 5ms
+      maximum-expected-value:
+        http.server.requests: 10s
 logging:
   pattern:
     correlation: "[%X{requestId:-}] "

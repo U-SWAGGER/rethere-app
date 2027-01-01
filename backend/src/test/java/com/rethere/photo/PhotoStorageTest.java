@@ -3,6 +3,8 @@ package com.rethere.photo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.micrometer.core.instrument.Metrics;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -105,6 +107,43 @@ class PhotoStorageTest {
         PhotoStorage unplugged = new PhotoStorage(temp.resolve("gone").toString());
         assertThatThrownBy(() -> unplugged.read(broken)).isInstanceOf(UncheckedIOException.class);
         assertThatThrownBy(() -> unplugged.delete(broken)).isInstanceOf(UncheckedIOException.class);
+    }
+
+    @Test
+    void 디스크의_문제만_무엇을_하다_났는지_센다() throws IOException {
+        var meters = new SimpleMeterRegistry();
+        Metrics.addRegistry(meters);
+        try {
+            PhotoStorage photos = storage();
+            UUID name = photos.save(PHOTO);
+            photos.read(UUID.randomUUID());
+            photos.delete(name);
+            photos.delete(name);
+            assertThatThrownBy(() -> photos.save(new byte[0])).isInstanceOf(IllegalArgumentException.class);
+            assertThat(failures(meters)).containsExactly(0, 0, 0);
+
+            UUID broken = UUID.randomUUID();
+            Files.createDirectories(temp.resolve(broken.toString()).resolve("inside"));
+            Path file = Files.writeString(temp.resolve("file"), "x");
+            assertThatThrownBy(() -> new PhotoStorage(file.toString()).save(PHOTO)).isInstanceOf(UncheckedIOException.class);
+            assertThat(failures(meters)).containsExactly(1, 0, 0);
+            assertThatThrownBy(() -> photos.read(broken)).isInstanceOf(UncheckedIOException.class);
+            assertThat(failures(meters)).containsExactly(1, 1, 0);
+            assertThatThrownBy(() -> photos.delete(broken)).isInstanceOf(UncheckedIOException.class);
+            assertThat(failures(meters)).containsExactly(1, 1, 1);
+
+            PhotoStorage unplugged = new PhotoStorage(temp.resolve("gone").toString());
+            assertThatThrownBy(() -> unplugged.read(name)).isInstanceOf(UncheckedIOException.class);
+            assertThatThrownBy(() -> unplugged.delete(name)).isInstanceOf(UncheckedIOException.class);
+            assertThat(failures(meters)).containsExactly(1, 2, 2);
+        } finally {
+            Metrics.removeRegistry(meters);
+        }
+    }
+
+    private static double[] failures(SimpleMeterRegistry meters) {
+        return java.util.stream.Stream.of("save", "read", "delete")
+                .mapToDouble(o -> meters.get("rethere.photo.failures").tag("operation", o).counter().count()).toArray();
     }
 
     @Test

@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
@@ -42,7 +43,8 @@ class RequestLogFilter extends OncePerRequestFilter {
     static final String HEADER = "X-Request-Id";
     private static final String ENTRY = RequestLogFilter.class.getName() + ".entry";
     private static final String UNMATCHED = "unmatched";
-    private static final String HEALTH = "/actuator/health";
+    // 뒤의 것은 배포용 구성에서 Caddy와 Docker가 몇 초마다 부른다 (application.yaml)
+    private static final Set<String> HEALTH = Set.of("/actuator/health", "/healthz");
     private static final Logger log = LoggerFactory.getLogger(RequestLogFilter.class);
 
     // UUID.fromString은 "1-1-1-1-1"도 받아 준다
@@ -203,7 +205,7 @@ class RequestLogFilter extends OncePerRequestFilter {
             return;
         }
         int status = response.getStatus();
-        if (entry.route.equals(HEALTH) && status < 400) {
+        if (HEALTH.contains(entry.route) && status < 400) {
             // 몇 초마다 물어봐서 다른 기록이 묻힌다. 상태가 나쁠 때는 남긴다
             return;
         }

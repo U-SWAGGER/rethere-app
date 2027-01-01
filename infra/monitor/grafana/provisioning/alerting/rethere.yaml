@@ -1,0 +1,88 @@
+# 알림 세 가지와 보낼 곳. Slack에는 IP, 주소의 값, 회원 번호를 보내지 않는다 (docs/22 1장)
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: rethere
+    folder: Re:There
+    interval: 30s
+    rules:
+      - uid: rethere-down
+        title: 서버가 응답하지 않음
+        condition: B
+        for: 1m
+        # 메트릭이 아예 없는 것도 서버가 보이지 않는 것이다
+        noDataState: Alerting
+        execErrState: Alerting
+        annotations:
+          summary: 1분 넘게 백엔드에서 메트릭을 가져오지 못했다.
+          todo: "`docker compose ps`로 백엔드가 켜져 있는지 보고, 꺼졌으면 `logs backend`의 마지막 줄을 본다."
+        data:
+          -
+            refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model: { refId: A, instant: true, range: false, expr: 'min(up{job="backend"})' }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: threshold, expression: A, conditions: [{ evaluator: { type: lt, params: [1] } }] }
+      - uid: rethere-5xx
+        title: 5xx가 늘어남
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: 최근 5분 동안 5xx가 5건 이상이고 전체의 5%를 넘었다.
+          todo: 대시보드의 "오류 로그"에서 `errorType`과 `route`를 본다. 방금 배포했으면 앞 버전으로 되돌리는 것을 먼저 생각한다.
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model: { refId: A, instant: true, range: false, expr: '(rethere:http_5xx:5m >= bool 5) * (rethere:http_5xx:5m > bool 0.05 * rethere:http_requests:5m)' }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: threshold, expression: A, conditions: [{ evaluator: { type: gt, params: [0] } }] }
+      - uid: rethere-disk
+        title: 디스크가 부족함
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: 서버의 디스크가 20%보다 적게 남았다.
+          todo: "`docker system df`로 무엇이 쓰는지 본다. 사진(photos)과 접속 기록(web_logs) 볼륨은 지우지 않는다."
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model: { refId: A, instant: true, range: false, expr: 'rethere:disk_free:ratio' }
+          - refId: B
+            datasourceUid: __expr__
+            model: { refId: B, type: threshold, expression: A, conditions: [{ evaluator: { type: lt, params: [0.2] } }] }
+contactPoints:
+  - orgId: 1
+    name: slack
+    receivers:
+      - uid: rethere-slack
+        type: slack
+        settings:
+          url: $SLACK_ALERT_WEBHOOK_URL
+          title: '{{ template "rethere.title" . }}'
+          text: '{{ template "rethere.text" . }}'
+templates:
+  - orgId: 1
+    name: rethere
+    template: |
+      {{ define "rethere.title" }}{{ if eq .Status "firing" }}🚨 장애{{ else }}✅ 풀림{{ end }}: {{ .CommonLabels.alertname }}{{ end }}
+      {{ define "rethere.text" }}{{ range .Alerts }}{{ if eq .Status "firing" }}{{ .Annotations.summary }}
+      할 일: {{ .Annotations.todo }}{{ else }}{{ .Labels.alertname }}: 정상으로 돌아왔다.{{ end }}
+      {{ end }}{{ end }}
+policies:
+  - orgId: 1
+    receiver: slack
+    group_by: [alertname]
+    group_wait: 10s
+    # 풀린 것을 알리기까지 걸리는 시간이다
+    group_interval: 1m
+    # 계속 풀리지 않으면 다시 알린다
+    repeat_interval: 4h
