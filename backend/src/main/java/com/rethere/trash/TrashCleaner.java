@@ -10,7 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 지운 지 30일이 지난 것, 로그인만 하고 24시간 동안 가입하지 않은 사람, 90일이 지난 방문 수를 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
+ * 지운 지 30일이 지난 것, 로그인만 하고 24시간 동안 가입하지 않은 사람, 90일이 지난 방문 수,
+ * 1년이 지난 관리자의 접속 기록을 완전히 지운다. 지울 때는 deleted_at만 채우고, 줄을 없애는 일은 여기 한 곳에서 한다.
  */
 @Component
 public class TrashCleaner {
@@ -51,6 +52,11 @@ public class TrashCleaner {
                 .param(VISIT_DAYS).update();
         if (visits > 0) {
             log.info("{}일이 지난 방문 수 {}줄을 지웠다", VISIT_DAYS, visits);
+        }
+        // 기간을 늘리면 표의 트리거(V48)도 새 V 파일로 함께 늘린다
+        int accesses = jdbc.sql("DELETE FROM admin_access_logs WHERE accessed_at <= now() - interval '1 year'").update();
+        if (accesses > 0) {
+            log.info("1년이 지난 관리자의 접속 기록 {}줄을 지웠다", accesses);
         }
     }
 

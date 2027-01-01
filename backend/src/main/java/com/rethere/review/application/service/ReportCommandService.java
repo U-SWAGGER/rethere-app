@@ -1,5 +1,6 @@
 package com.rethere.review.application.service;
 
+import com.rethere.global.access.AdminAccess;
 import com.rethere.global.domain.NotFoundException;
 import com.rethere.review.application.command.ResolveReportCommand;
 import com.rethere.review.application.command.SendReportCommand;
@@ -15,6 +16,7 @@ import com.rethere.review.domain.repository.ReportRepository;
 import com.rethere.review.domain.repository.ReviewRepository;
 import com.rethere.review.domain.repository.StatusCheckRepository;
 import java.time.Clock;
+import java.util.List;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,9 +32,11 @@ class ReportCommandService implements ReportCommandUseCase {
     private final ChangeLogPort changes;
     private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final AdminAccess access;
 
     ReportCommandService(ReportRepository reports, ReviewRepository reviews, StatusCheckRepository checks,
-            PlacePort places, MemberPort members, ChangeLogPort changes, ApplicationEventPublisher events, Clock clock) {
+            PlacePort places, MemberPort members, ChangeLogPort changes, ApplicationEventPublisher events, Clock clock,
+            AdminAccess access) {
         this.reports = reports;
         this.reviews = reviews;
         this.checks = checks;
@@ -41,6 +45,7 @@ class ReportCommandService implements ReportCommandUseCase {
         this.changes = changes;
         this.events = events;
         this.clock = clock;
+        this.access = access;
     }
 
     @Override
@@ -81,6 +86,9 @@ class ReportCommandService implements ReportCommandUseCase {
         Review review = reviewId == null ? null
                 : reviews.findAnyForUpdate(reviewId).orElseThrow(NotFoundException::new);
         Report report = reports.findForUpdate(command.id()).orElseThrow(NotFoundException::new);
+        if (review != null) {
+            access.members(List.of(review.userId()));
+        }
         report.requireWaiting(review != null && review.deleted());
         if (resolution.accept() && review != null) {
             deleteReview(review, resolution.notVisited());

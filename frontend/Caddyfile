@@ -82,6 +82,8 @@
 	header_up X-Forwarded-Proto {vars.scheme}
 	# 80과 443이 아닌 포트로 열었을 때도 백엔드가 원래 주소를 안다
 	header_up X-Forwarded-Port {http.request.port}
+	# 관리자의 접속 기록에 남는 IP다. 그대로 두면 맨 뒤에 CloudFront의 IP가 붙어서 백엔드가 그것을 사용자로 안다
+	header_up X-Forwarded-For {client_ip}
 	# 밖에서 온 요청 번호를 덮어쓴다
 	header_up X-Request-Id {http.request.uuid}
 }

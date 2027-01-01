@@ -135,7 +135,7 @@ rolls() { # roll_at만 다음 1분으로 바꿔 자정을 흉내 낸다. 그 뒤
 # 백엔드인 척한다. 받은 요청 번호를 적어 둔다
 STUB='
 IFS=" " read -r method path rest
-while IFS= read -r h; do h=${h%"$(printf "\r")"}; [ -n "$h" ] || break; case $h in [Xx]-[Rr]equest-[Ii]d:*) echo "${h#*: }" >>/tmp/ids;; esac; done
+while IFS= read -r h; do h=${h%"$(printf "\r")"}; [ -n "$h" ] || break; case $h in [Xx]-[Rr]equest-[Ii]d:*) echo "${h#*: }" >>/tmp/ids;; [Xx]-[Ff]orwarded-[Ff]or:*) echo "${h#*: }" >>/tmp/for;; esac; done
 case $path in
   /api/trips/1/*) printf "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\r\ndata: 1\n\n"; sleep 20;;
   /api/trips/2/*) printf "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nTransfer-Encoding: chunked\r\n\r\n9\r\ndata: 1\n\n\r\n";; # 끝을 알리지 않고 끊는다
@@ -221,11 +221,12 @@ cloudfront() { # 앞에 CloudFront가 있을 때 누구의 IP가 남는지. 믿�
   docker network create --internal --label "$P" "$n" >/dev/null
   run -d --name "$n-yes" --network "$n" -e SITE_ADDRESS=http://web -e TRUSTED_PROXIES="192.0.2.0/24 private_ranges" "$P" >/dev/null
   run -d --name "$n-no" --network "$n" -e SITE_ADDRESS=http://web "$P" >/dev/null
+  run -d --name "$n-b" --network "$n" --network-alias backend -e STUB="$STUB" "$P" sh -c 'echo "$STUB" >/stub.sh; exec nc -lk -p 8080 -e sh /stub.sh' >/dev/null
   for w in yes no; do until_ok 15 docker exec "$n-$w" web-start check || fail "켜지지 않았다"; done
   run --name "$n-v" --network "$n" -e BAD="$BAD" -e N="$n" "$P" sh -c '
     hostname -i
     for w in yes no; do for ip in "$BAD, 198.51.100.1, 203.0.113.7" "198.51.100.1,2001:db8::7" "$BAD"; do
-      wget -q -T 5 -O /dev/null --header "Host: web" --header "X-Forwarded-For: $ip" --header "CloudFront-Viewer-Address: $BAD" "http://$N-$w/robots.txt"
+      wget -q -T 5 -O /dev/null --header "Host: web" --header "X-Forwarded-For: $ip" --header "CloudFront-Viewer-Address: $BAD" "http://$N-$w/api/shared/1"
     done; done' | tr -d '\r' >"$tmp/cf.me"
   sleep 1
   ip=$(cat "$tmp/cf.me")
@@ -240,6 +241,9 @@ cloudfront() { # 앞에 CloudFront가 있을 때 누구의 IP가 남는지. 믿�
   ok "앞에 CloudFront가 있으면 그것이 붙인 사용자의 IP가 남는다. 사용자가 지어낸 앞의 값은 쓰지 않는다"
   [ "$(cat "$tmp/cf-no.seen")" = "$ip $ip $ip " ] || fail "믿지 않는 곳에서 보낸 IP를 적었다: $(cat "$tmp/cf-no.seen")"
   ok "TRUSTED_PROXIES를 비우면 X-Forwarded-For를 믿지 않는다"
+  # 관리자의 접속 기록에 남는 IP다 (#281)
+  [ "$(docker exec "$n-b" cat /tmp/for | tr -d '\r' | tr '\n' ' ')" = "203.0.113.7 2001:db8::7 $ip $ip $ip $ip " ] || fail "백엔드가 받은 사용자의 IP가 다르다"
+  ok "백엔드도 같은 IP 하나만 받는다"
 }
 has() { grep -E "$2" "$tmp/$1" >/dev/null || fail "시험하려던 일이 일어나지 않았다: $1 $2"; }
 on() {

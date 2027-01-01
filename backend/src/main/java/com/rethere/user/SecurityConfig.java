@@ -49,8 +49,8 @@ class SecurityConfig {
     private static final String[] PAGES = {"/works", "/works/*", "/places/*", "/sitemap.xml"};
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, CurrentUser currentUser, SocialUserService socialUsers)
-            throws Exception {
+    SecurityFilterChain security(HttpSecurity http, CurrentUser currentUser, SocialUserService socialUsers,
+            AdminAccessLog adminAccess) throws Exception {
         return http
                 .authorizeHttpRequests(requests -> requests
                         // 404나 500을 만드는 내부 이동까지 막으면 모두 401로 바뀐다.
@@ -76,7 +76,10 @@ class SecurityConfig {
                         .userInfoEndpoint(info -> info
                                 .userService(socialUsers)
                                 .oidcUserService(socialUsers::loadGoogleUser))
-                        .successHandler((request, response, user) -> response.sendRedirect("/login/done"))
+                        .successHandler((request, response, user) -> {
+                            adminAccess.login(request);
+                            response.sendRedirect("/login/done");
+                        })
                         .failureHandler((request, response, error) -> {
                             if (error instanceof BlockedException blocked) {
                                 // 이름은 겹칠 수 있어서, 문의할 때 알려 줄 계정 번호를 본인에게 보여준다
@@ -98,6 +101,7 @@ class SecurityConfig {
                 .csrf(csrf -> csrf.spa().ignoringRequestMatchers(KakaoWebhookController.PATH))
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
+                        .addLogoutHandler((request, response, user) -> adminAccess.logout(request))
                         .deleteCookies("JSESSIONID")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
                 .exceptionHandling(errors -> errors
