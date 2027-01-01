@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { withTag } from '@/shared/lib';
 import { api, ApiError } from '../api';
 
 // GET /api/trips/{id}/invites/friends. id는 사용자가 아니라 친구 줄의 번호다
-type InviteFriend = { id: number; nickname: string; state: 'NONE' | 'INVITED' };
+type InviteFriend = { id: number; nickname: string; tag: string; state: 'NONE' | 'INVITED' };
 
 // invited가 바뀌면 목록을 새로 불러온다
 type Props = { tripId: number; invited: number; onInvited: () => void; onLogin: () => void };
@@ -55,7 +56,7 @@ export default function InviteFriends({ tripId, invited, onInvited, onLogin }: P
                 {[...f.nickname][0]}
               </span>
               <span style={{ flex: '1', minWidth: '0', overflowWrap: 'anywhere' }}>
-                <strong style={{ fontWeight: '600' }}>{f.nickname}</strong>
+                <strong style={{ fontWeight: '600' }}>{withTag(f.nickname, f.tag)}</strong>
               </span>
               {/* 부른 뒤에 단추를 끄면 키보드의 위치가 사라져서 aria-disabled로 둔다 */}
               <button
@@ -68,7 +69,7 @@ export default function InviteFriends({ tripId, invited, onInvited, onLogin }: P
                   ...(f.state === 'INVITED' && { opacity: 0.55, cursor: 'default' }),
                 }}
                 aria-disabled={f.state === 'INVITED'}
-                aria-label={`${f.nickname} 님 ${f.state === 'INVITED' ? '초대함' : '초대'}`}
+                aria-label={`${withTag(f.nickname, f.tag)} 님 ${f.state === 'INVITED' ? '초대함' : '초대'}`}
                 onClick={() => invite(f)}
               >
                 {f.state === 'INVITED' ? '초대함' : '초대'}

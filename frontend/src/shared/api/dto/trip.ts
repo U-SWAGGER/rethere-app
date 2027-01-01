@@ -73,7 +73,7 @@ export type MyEditRequest = {
 };
 
 // GET /api/trips/{id}/edit-requests. 만든 사람만 본다. id는 사용자가 아니라 요청의 번호다
-export type EditRequest = { id: number; nickname: string; requestedAt: string };
+export type EditRequest = { id: number; nickname: string; tag: string; requestedAt: string };
 
 // GET /api/logs/{키}. 로그인하지 않아도 본다. 먼저 방문한 것부터 온다. 다른 사람에게는 mine이 null이고,
 // 리뷰가 하나도 없으면 title만 있다. then은 보고 온 작품의 장면 설명이다
@@ -117,6 +117,8 @@ export type TripChange = {
 export type TripMember = {
   id: number;
   name: string;
+  // 이름만 적은 사람과 탈퇴한 사람은 없다. 공개되는 화면에는 보이지 않는다
+  tag?: string;
   status: 'NAME_ONLY' | 'INVITED' | 'JOINED' | 'LEFT';
   inSettlement: boolean;
   owner: boolean;

@@ -56,11 +56,11 @@ class InviteController {
     record CodeInput(String code) {
     }
 
-    /** sent가 거짓이면 이미 불러서 답을 기다리는 사람이다. */
-    record Invited(String nickname, boolean sent) {
+    /** sent가 거짓이면 이미 불러서 답을 기다리는 사람이다. tag는 닉네임이 같은 사람을 구분하고, 부르는 데는 쓰지 못한다 (#226). */
+    record Invited(String nickname, String tag, boolean sent) {
     }
 
-    private record Found(Integer id, String nickname) {
+    private record Found(Integer id, String nickname, String tag) {
     }
 
     private record Counts(int sent, int missed) {
@@ -77,7 +77,7 @@ class InviteController {
     enum State { NONE, INVITED }
 
     /** id는 사용자가 아니라 friendships의 번호다. */
-    record Friend(Integer id, String nickname, State state) {
+    record Friend(Integer id, String nickname, String tag, State state) {
     }
 
     /** 부를 친구를 고르는 목록. 이미 참여한 친구는 뺀다. */
@@ -85,7 +85,7 @@ class InviteController {
     List<Friend> friends(@PathVariable int tripId) {
         access.requireOwner(tripId);
         return jdbc.sql("""
-                SELECT f.id, u.nickname, CASE WHEN %s THEN 'INVITED' ELSE 'NONE' END AS state
+                SELECT f.id, u.nickname, u.tag, CASE WHEN %s THEN 'INVITED' ELSE 'NONE' END AS state
                 FROM friendships f
                 JOIN users u ON u.id = CASE WHEN f.requester_id = :me THEN f.receiver_id ELSE f.requester_id END
                 LEFT JOIN trip_members m ON m.trip_id = :trip AND m.user_id = u.id
@@ -136,7 +136,7 @@ class InviteController {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "오늘은 더 부를 수 없다");
         }
         // 탈퇴하는 중이면 기다렸다가 404가 된다
-        Found found = jdbc.sql("SELECT id, nickname FROM users WHERE friend_code = ? FOR KEY SHARE").param(code)
+        Found found = jdbc.sql("SELECT id, nickname, tag FROM users WHERE friend_code = ? FOR KEY SHARE").param(code)
                 .query(Found.class).optional().orElse(null);
         if (found == null) {
             count(me.getId(), "missed");
@@ -147,7 +147,7 @@ class InviteController {
         if (sent) {
             count(me.getId(), "sent");
         }
-        return ResponseEntity.ok(new Invited(found.nickname(), sent));
+        return ResponseEntity.ok(new Invited(found.nickname(), found.tag(), sent));
     }
 
     /** 오늘 센 것. 같은 사람이 한꺼번에 여러 번 보내도 한도를 넘지 않게 줄을 잠근다. 날이 바뀌었으면 0부터다. */

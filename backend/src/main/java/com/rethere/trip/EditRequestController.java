@@ -58,8 +58,8 @@ class EditRequestController {
     record Mine(State state, boolean canAsk, @JsonInclude(JsonInclude.Include.NON_NULL) Integer tripId) {
     }
 
-    /** id는 사용자가 아니라 요청의 번호다. */
-    record EditRequest(Integer id, String nickname, OffsetDateTime requestedAt) {
+    /** id는 사용자가 아니라 요청의 번호다. tag는 닉네임이 같은 사람을 구분한다 (#226). */
+    record EditRequest(Integer id, String nickname, String tag, OffsetDateTime requestedAt) {
     }
 
     private record Now(String member, String request, boolean again, int retries) {
@@ -103,7 +103,7 @@ class EditRequestController {
     List<EditRequest> list(@PathVariable int tripId) {
         access.requireOwner(tripId);
         return jdbc.sql("""
-                SELECT r.id, u.nickname, r.requested_at FROM trip_edit_requests r JOIN users u ON u.id = r.user_id
+                SELECT r.id, u.nickname, u.tag, r.requested_at FROM trip_edit_requests r JOIN users u ON u.id = r.user_id
                 WHERE r.trip_id = ? AND r.status = 'PENDING' ORDER BY r.requested_at, r.id
                 """).param(tripId).query(EditRequest.class).list();
     }

@@ -47,7 +47,7 @@ class FriendInviteTest {
         owner = TestUsers.member(jdbc);
         friend = TestUsers.member(jdbc);
         jdbc.update("UPDATE users SET nickname = '주희' WHERE id = ?", owner);
-        jdbc.update("UPDATE users SET nickname = '지은' WHERE id = ?", friend);
+        jdbc.update("UPDATE users SET nickname = '지은', tag = 'P4R7TW' WHERE id = ?", friend);
         trip = jdbc.queryForObject("INSERT INTO trips (title, start_date, days) VALUES ('지어낸 여행', '2027-01-30', 2)"
                 + " RETURNING id", Integer.class);
         join(owner, "OWNER", "JOINED", true);
@@ -125,7 +125,8 @@ class FriendInviteTest {
 
         list(owner).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(friendship)).andExpect(jsonPath("$[0].nickname").value("지은"))
-                .andExpect(jsonPath("$[0].state").value("NONE")).andExpect(jsonPath("$[0].length()").value(3));
+                .andExpect(jsonPath("$[0].tag").value("P4R7TW"))
+                .andExpect(jsonPath("$[0].state").value("NONE")).andExpect(jsonPath("$[0].length()").value(4));
         invite(owner, friendship);
         list(owner).andExpect(jsonPath("$[0].state").value("INVITED"));
         accept(friend);

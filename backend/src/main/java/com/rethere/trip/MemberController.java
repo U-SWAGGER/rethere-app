@@ -47,6 +47,7 @@ class MemberController {
 
     /**
      * @param id 일행 번호(trip_members). 사용자 번호가 아니다. 지출의 payerId로 보낸다
+     * @param tag 닉네임이 같은 사람을 구분한다 (#226). 이름만 적은 사람과 탈퇴한 사람은 없어서 보내지 않는다
      * @param status NAME_ONLY, INVITED, JOINED, LEFT
      * @param inSettlement 지금 정산에 들어가는지. 참인 사람만 지출의 낸 사람이 될 수 있다. 초대만 받은 사람은 늘 거짓이다
      * @param owner 여행을 만든 사람인지
@@ -54,7 +55,8 @@ class MemberController {
      * @param linkToId 이 사람이 자기라고 한, 이름만 적은 사람의 일행 번호. 만든 사람의 확인을 기다릴 때만 보낸다
      * @param reinvited 나갔지만 정산에 남은 사람을 다시 불러서 답을 기다리는지. 참일 때만 보낸다
      */
-    record Member(Integer id, String name, String status, boolean inSettlement, boolean owner, boolean me,
+    record Member(Integer id, String name, @JsonInclude(JsonInclude.Include.NON_NULL) String tag, String status,
+            boolean inSettlement, boolean owner, boolean me,
             @JsonInclude(JsonInclude.Include.NON_NULL) Integer linkToId,
             @JsonInclude(JsonInclude.Include.NON_NULL) Boolean reinvited) {
     }
@@ -71,7 +73,7 @@ class MemberController {
     List<Member> list(@PathVariable int tripId) {
         int me = access.requireMember(tripId);
         return jdbc.sql("""
-                SELECT p.id, %s AS name, p.status, %s AS in_settlement,
+                SELECT p.id, %s AS name, u.tag, p.status, %s AS in_settlement,
                        p.role = 'OWNER' AS owner, p.id = ? AS me,
                        CASE WHEN p.status = 'JOINED' AND p.role = 'MEMBER' THEN p.link_to_id END AS link_to_id,
                        CASE WHEN p.status = 'LEFT' AND p.in_settlement AND p.reinvited_until > now() THEN true END AS reinvited
@@ -96,7 +98,7 @@ class MemberController {
         }
         int id = jdbc.sql("INSERT INTO trip_members (trip_id, name, status) VALUES (?, ?, 'NAME_ONLY') RETURNING id")
                 .params(tripId, name).query(Integer.class).single();
-        return new Member(id, name, "NAME_ONLY", true, false, false, null, null);
+        return new Member(id, name, null, "NAME_ONLY", true, false, false, null, null);
     }
 
     /**

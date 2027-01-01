@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/entities/user';
 import { api, ApiError } from '@/shared/api';
 import type { EditRequest } from '@/shared/api';
-import { ago } from '@/shared/lib';
+import { ago, withTag } from '@/shared/lib';
 import { Button } from '@/shared/ui';
 import styles from './EditRequest.module.css';
 
@@ -59,13 +59,13 @@ export default function EditRequests({ tripId, onApproved }: { tripId: number; o
             {list.map((r) => (
               <li key={r.id}>
                 <span>
-                  <strong>{r.nickname}</strong>
+                  <strong>{withTag(r.nickname, r.tag)}</strong>
                   <small>{ago(r.requestedAt)}</small>
                 </span>
-                <Button look="ink" aria-label={`${r.nickname} 님 승인`} onClick={() => answer(r, 'approve')}>
+                <Button look="ink" aria-label={`${withTag(r.nickname, r.tag)} 님 승인`} onClick={() => answer(r, 'approve')}>
                   승인
                 </Button>
-                <Button aria-label={`${r.nickname} 님 거절`} onClick={() => answer(r, 'reject')}>
+                <Button aria-label={`${withTag(r.nickname, r.tag)} 님 거절`} onClick={() => answer(r, 'reject')}>
                   거절
                 </Button>
               </li>
