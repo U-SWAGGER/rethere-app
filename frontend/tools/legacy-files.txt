@@ -3,7 +3,6 @@
 # 이미 옛 자리에 만들던 기능이면 뒤에 이슈 번호를 적고 더한다. 예: components/Foo.tsx #224
 api.ts
 area.ts
-askHere.ts
 auth.tsx
 checkedAgo.ts
 closedDays.ts
@@ -54,11 +53,8 @@ itineraryImage.ts
 kakaoShare.ts
 lists.ts
 main.tsx
-mapConsent.ts
 message.ts
 myReviews.ts
-notificationText.ts
-notifications.tsx
 old-pages/Admin.tsx
 old-pages/AdminChecks.tsx
 old-pages/AdminNews.tsx
@@ -68,18 +64,13 @@ old-pages/AdminRequests.tsx
 old-pages/AdminUsers.tsx
 old-pages/AdminVisits.tsx
 old-pages/Been.tsx
-old-pages/Friends.tsx
 old-pages/Home.tsx
 old-pages/Invite.tsx
 old-pages/Landing.tsx
-old-pages/MapView.tsx
 old-pages/NotFound.tsx
-old-pages/Notifications.tsx
 old-pages/Records.tsx
-old-pages/Request.tsx
 old-pages/Review.tsx
 old-pages/Saved.tsx
-old-pages/Search.tsx
 old-pages/SharedTrip.tsx
 old-pages/Trip.tsx
 old-pages/TripForm.tsx
@@ -88,7 +79,6 @@ old-pages/Trips.tsx
 photos.ts
 placeFilter.ts
 placeLabels.ts
-placeRequest.ts
 report.ts
 review.ts
 route.ts

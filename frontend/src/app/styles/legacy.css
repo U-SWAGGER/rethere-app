@@ -57,9 +57,6 @@ body { margin: 0; background: var(--color-paper); }
 /* 알림함 */
 .ntr { min-height:68px; padding:12px 0; border-top:1px solid var(--line); color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:12px; }
 .ntr:hover strong { color:var(--red); }
-.rs .ntf { margin:-6px 0 12px 19px; }
-.ntd { flex:none; width:7px; height:7px; border-radius:50%; background:var(--line-dark); }
-.ntd[data-on='true'] { background:var(--red); }
 
 /* 버튼 */
 .btn { min-height: 46px; padding: 0 17px; border: 1px solid var(--line-dark); border-radius:5px; background: transparent; font-size: 14px; font-weight: 650; line-height: 1.25; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 9px; transition: .18s ease; }
@@ -94,7 +91,6 @@ body { margin: 0; background: var(--color-paper); }
 .imc img { display:block; width:100%; }
 
 /* 친구와 찾기 요청의 줄. 방문 수의 표 */
-.meg { margin-top:30px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:42px 48px; }
 .mer { min-height:60px; padding:9px 0; border-top:1px solid var(--line); display:flex; align-items:center; gap:14px; }
 .mer > .sub:first-child { width:70px; flex:none; }
 .mer .txt { justify-content:flex-end; }
@@ -267,7 +263,6 @@ body { margin: 0; background: var(--color-paper); }
 }
 @container rs (max-width:600px) {
   .wrap { padding-inline:18px; }
-  .meg { grid-template-columns:minmax(0,1fr); gap:25px; }
   .adg { grid-template-columns:minmax(0,1fr); }
   .adp { padding:17px; }
   .pks { max-height:300px; }
@@ -302,7 +297,6 @@ body { margin: 0; background: var(--color-paper); }
 }
 
 /* 작품 목록. rethere-design(커밋 0a8f66e)에서 작품 카드에 필요한 줄만 옮겼다 */
-.g5 { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
 .empty { margin-top: 28px; padding: 54px 22px; border: 1px solid var(--line); border-radius:7px; text-align: center; background:transparent; }
 .empty .btn { margin-top: 18px; }
 .wk { color:var(--ink); font-size:16px; line-height:1.6; }
@@ -327,21 +321,12 @@ body { margin: 0; background: var(--color-paper); }
 .wcard:hover h3 { color:var(--red); }
 .wcard p { color:var(--muted); font-size:14px; line-height:22px; }
 .wcard i { margin:0 3px; color:#aaa399; font-style:normal; }
-.wk .g5 { gap:40px 22px; }
 .wk .empty { border-radius:7px; }
 .wk .empty .btn { padding:0 17px; border:1px solid #b9b2a8; border-radius:5px; }
 
-@container rs (max-width:1100px) {
-  .g5 { grid-template-columns:repeat(4,minmax(0,1fr)); }
-}
-@container rs (max-width:820px) {
-  .g5 { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
 @container rs (max-width:600px) {
-  .g5 { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .rs .pl-lead { font-size:16px; }
   .wk > .pl-kick:first-child { margin-top:22px; }
-  .wk .g5 { gap:26px 14px; }
   .wcard-im span { font-size:46px; }
   .rs .wcard h3 { font-size:16px; }
   .wcard p { font-size:13px; }
@@ -378,7 +363,7 @@ body { margin: 0; background: var(--color-paper); }
   .wk-year { font-size:96px; }
 }
 
-/* 지도. 같은 커밋에서 지도에 필요한 줄을 옮겼다. 목록(.mlist)은 #15에서 옮긴다. 핀은 그림이 네이버 지도로 바뀌어 새로 만들었다 */
+/* 지도. 같은 커밋에서 지도에 필요한 줄을 옮겼다. 핀은 그림이 네이버 지도로 바뀌어 새로 만들었다 */
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .mp { position:relative; width:100%; height:100%; overflow:hidden; background:#e7e8e2; }
 .mp-in { width:100%; height:100%; }
@@ -398,79 +383,18 @@ body { margin: 0; background: var(--color-paper); }
 .pin > span { display:none; }
 .pin[data-on='true']::before { width:24px; height:24px; background:var(--ink); }
 .pin[data-on='true'] > span { position:absolute; bottom:38px; left:50%; transform:translateX(-50%); height:30px; padding:0 11px; background:var(--ink); color:#fff; font-size:13px; font-weight:700; white-space:nowrap; display:flex; align-items:center; }
-/* 아래에 네이버 로고와 저작권 표시가 보이게 띄운다 */
-.msel { position:absolute; z-index:6; left:18px; bottom:38px; width:min(420px,calc(100% - 36px)); padding:14px 16px 16px; border:1px solid var(--line); background:var(--sheet); box-shadow:var(--shadow); border-radius:6px; }
-.msel-t { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-.msel-t .ib { flex:none; margin:-8px -8px 0 0; font-size:24px; }
-.rs .msel .sub { font-size:15px; }
-.rs .msel .pl-stat { margin-top:4px; font-size:14px; }
-.msel-w { display:flex; flex-wrap:wrap; gap:0 14px; }
-.msel-w a { min-height:36px; font-size:15px; display:flex; align-items:center; }
-.msel .btn { width:100%; margin-top:10px; }
-/* 지도 동의 취소. 상세에서는 지도 아래, 지도 화면에서는 지도 안의 왼쪽 위에 있다 */
+/* 지도 동의 취소. 지도 아래에 있다 */
 .mp-x { margin-top:4px; font-size:13px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; }
 .mp-x button { min-height:32px; padding:0; border:0; background:none; color:var(--muted); font-size:13px; text-decoration:underline; text-underline-offset:3px; }
 .mp-x button:hover { color:var(--red-dark); }
-.mm .mp-x { position:absolute; z-index:5; top:12px; left:12px; max-width:calc(100% - 80px); margin:0; padding:0 10px; border:1px solid var(--line); border-radius:5px; background:var(--sheet); }
 /* 작품과 장소 상세의 지도 칸 */
 .pl-map { height:auto; margin-top:15px; aspect-ratio:487/281; border:1px solid var(--line); border-radius:6px; }
 .wk-map { aspect-ratio:1; }
 .pl-map.mpw { aspect-ratio:auto; }
-@container rs (max-width:600px) {
-  .msel { left:10px; right:10px; width:auto; }
-  /* 지도 동의 취소와 겹치지 않게 내린다 */
-  .mm .mp-say { top:62px !important; }
-}
 
-/* 지도 화면. 왼쪽이 목록이고 오른쪽이 지도다 */
-.mapg { position:relative; height:calc(100vh - var(--header-height)); height:calc(100dvh - var(--header-height)); min-height:480px; display:grid; grid-template-columns:390px minmax(0,1fr); }
-.mlist { min-height:0; border-right:1px solid var(--line); background:var(--paper); display:flex; flex-direction:column; }
-.mtool { padding:18px 18px 14px; border-bottom:1px solid var(--line); }
-.mtool > div:first-child { display:grid; grid-template-columns:minmax(0,1fr) 104px; gap:8px; }
-.mst { margin-top:10px; gap:6px; }
-.mst .chip { padding-inline:9px; gap:5px; }
-.mst .chip span { opacity:.8; }
-.mwork { margin-top:8px; gap:5px; border-color:var(--ink); color:var(--ink); }
-.mvt { display:none; }
-/* 내 주변 1km. 모바일에서만 켠다. 켠 채로 화면이 넓어지면 끌 수 있게 남긴다 */
-.mnear { margin-top:8px; }
-.mnear[aria-pressed='false'] { display:none; }
-.rs .mnear-t { margin-top:6px; font-size:13.500px; line-height:20px; }
-.mrows { position:relative; flex:1; min-height:0; overflow-y:auto; }
-.mrow { width:100%; padding:12px 18px; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--ink); text-align:left; text-decoration:none; display:block; }
-.mrow:hover, .mrow[aria-pressed='true'] { background:var(--linen); }
-.mrow > strong { font-size:16.500px; font-weight:600; line-height:24px; display:block; }
-.rs .mrow .sub { font-size:14px; line-height:22px; display:block; }
-.rs .mrow .pl-stat { margin-top:2px; font-size:13.500px; line-height:22px; }
-.mnone { padding:48px 24px; text-align:center; }
-.mnone .btn { margin-top:14px; }
-.mm { position:relative; min-width:0; min-height:0; }
 .rs .pin-n { width:44px; height:44px; color:#fff; font-size:14px; font-weight:700; }
 .pin-n::before { position:absolute; z-index:-1; width:34px; height:34px; }
-.pin-me { pointer-events:none; }
-.pin-me::before { background:#2468c8; }
-@container rs (max-width:960px) {
-  .mapg { grid-template-columns:320px minmax(0,1fr); }
-}
-@container rs (max-width:700px) {
-  /* 하나씩 바꿔 본다. 안 보이는 지도도 크기는 그대로 두어야 핀에 맞춰 옮길 수 있다 */
-  .mapg { height:auto; min-height:0; display:block; overflow:hidden; }
-  .mapg[data-v='map'] { height:calc(100vh - var(--header-height) - var(--tab-bar-height)); height:calc(100dvh - var(--header-height) - var(--tab-bar-height)); min-height:640px; display:flex; flex-direction:column; }
-  .mlist { border:0; display:block; }
-  .mnear[aria-pressed='false'] { display:inline-flex; }
-  .mvt { padding:10px 18px; border-bottom:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; gap:7px; }
-  .mvt .chip { justify-content:center; }
-  .mrows { overflow:visible; }
-  .mm { flex:1; }
-  .mapg[data-v='list'] .mm { position:absolute; inset:0 0 auto; height:calc(100vh - 330px); min-height:320px; visibility:hidden; }
-  /* 카드가 낮아야 고른 핀을 가리지 않는다 */
-  .mm .msel { bottom:28px; }
-  .mm .msel-w { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; }
-  .mapg[data-v='map'] .mrows { display:none; }
-}
-/* 찾기 (#16). 찾기 칸(.find)은 첫 화면도 쓴다 */
-.sch { padding-top:48px; padding-bottom:80px; }
-.sch > h1 { margin-bottom:20px; }
+/* 첫 화면의 찾기 칸(.find)과 장소 줄 */
 .find { position:relative; z-index:8; width:min(720px,100%); }
 .sbox { height:58px; padding:0 7px 0 17px; border:1px solid var(--line-dark); border-radius:6px; background:var(--sheet); display:flex; align-items:center; gap:5px; }
 .sbox:focus-within { outline:2px solid var(--red); outline-offset:2px; }
@@ -486,41 +410,29 @@ body { margin: 0; background: var(--color-paper); }
 .sug a .cap { flex:none; font-size:14px; }
 .sug a:hover, .sug a:focus-visible { background:var(--linen); }
 .sug-0 { min-height:46px; padding:0 10px; color:var(--muted); display:flex; align-items:center; }
-.sch-try { margin-top:14px; }
 .chip-n { font-size:13px; opacity:.8; }
-.sch-top { padding-top:56px; }
 .sch-head { margin-bottom:24px; display:flex; align-items:end; gap:24px; }
 .sch-line { flex:1; height:1px; margin-bottom:8px; background:var(--line); }
 .more { min-height:36px; padding-left:12px; border-left:1px solid var(--line); color:var(--ink); font-size:14px; text-decoration:none; display:inline-flex; align-items:center; }
 .more:hover { color:var(--red); }
-.sch .g5 { gap:40px 22px; }
-.sch-bar { margin:24px 0 36px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
-.sch-sec { margin-bottom:56px; }
-.rs .sch-sec h2 { margin-bottom:18px; font-size:23px; }
-.sch-wait { margin-top:40px; color:var(--muted); }
 .srows { border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:40px; }
 .srow { min-height:100%; padding:14px 4px; border-bottom:1px solid var(--line); color:var(--ink); text-decoration:none; display:block; }
 .srow:hover { background:var(--linen); }
 .srow > strong { font-size:17px; font-weight:600; line-height:26px; display:block; }
 .rs .srow .sub { font-size:14px; line-height:22px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
-.sch-more { margin-top:28px; }
 .rs .srow .pl-stat { margin-top:3px; font-size:13.500px; line-height:22px; }
-.snone { margin-top:40px; max-width:560px; }
 .svd { border-bottom:1px solid var(--line); display:flex; flex-direction:column; }
 .svd .srow { min-height:0; padding-bottom:4px; border:0; flex:1; overflow-wrap:anywhere; }
 .svd div.srow:hover { background:none; }
 .svd > div:last-child { padding:0 4px 8px; display:flex; gap:18px; }
 .svd .txt { font-size:15px; font-weight:500; }
-.snone .sub { margin:10px 0 20px; }
 @container rs (max-width:820px) {
   .srows { grid-template-columns:minmax(0,1fr); }
 }
 @container rs (max-width:600px) {
-  .sch { padding-top:28px; padding-bottom:56px; }
   .sch-head { gap:12px; margin-bottom:17px; }
   .sch-line { display:none; }
   .sch-head .more { margin-left:auto; }
-  .sch .g5 { gap:26px 14px; }
 }
 
 /* 첫 화면 (#17). 디자인의 랜딩(.lh-)과 홈(.hm)을 옮겼다.

@@ -17,7 +17,7 @@ const BROWSER: [string, RegExp, RegExp][] = [
   [
     '브라우저 저장소',
     /\b(local|session)Storage\b/,
-    /^(mapConsent\.ts|old-pages\/Request\.tsx|entities\/user\/.+|features\/show-map\/.+|pages\/request\/.+)$/,
+    /^(entities\/user\/.+|features\/show-map\/.+|pages\/request\/.+)$/,
   ],
 ];
 
