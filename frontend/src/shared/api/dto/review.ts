@@ -1,4 +1,6 @@
-// 리뷰에서 고르는 지금 모습과 좋았던 점. 화면의 글자는 review.ts에 있다
+import type { Access, VisitState } from './place';
+
+// 리뷰에서 고르는 지금 모습과 좋았던 점. 화면의 글자는 entities/review에 있다
 export type Answer = 'SAME' | 'CHANGED' | 'GONE' | 'WRONG_LOCATION' | 'OTHER';
 
 export type Tag = 'EASY_TO_FIND' | 'EASY_PARKING' | 'GOOD_PHOTOS' | 'GOOD_MOOD';
@@ -22,6 +24,30 @@ export type PlaceReviews = {
     mine: boolean;
     photos: number[]; // GET /api/photos/{번호}
   }[];
+};
+
+// GET /api/me/reviews. 최근에 방문한 것부터다. place가 null이면 나중에 숨긴 곳이라 이름도 작품도 오지 않는다.
+// 위치를 공개하지 않는 곳은 좌표가 null이다
+export type MyReview = {
+  id: number;
+  visitedOn: string;
+  rating: number;
+  status: Answer | null;
+  statusNote: string | null;
+  content: string | null;
+  noWork: boolean;
+  tags: Tag[];
+  edited: boolean;
+  place: {
+    placeId: number;
+    name: string;
+    visitState: VisitState;
+    access: Access;
+    latitude: number | null;
+    longitude: number | null;
+  } | null;
+  works: { id: number; title: string }[];
+  photos: number[];
 };
 
 // 신고와 고치기 요청의 이유. 화면의 글자는 report.ts에 있다

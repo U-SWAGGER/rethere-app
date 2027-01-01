@@ -1,0 +1,36 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.back {
+  min-height: 44px;
+  color: var(--color-brown-dark);
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.back svg {
+  flex: none;
+}
+.back:hover {
+  color: var(--color-hover);
+}
+.wait {
+  padding: 40px 0;
+  color: var(--color-brown);
+  font-size: 17px;
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding: 8px 20px 0;
+  }
+}

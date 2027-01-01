@@ -16,7 +16,6 @@ import Nearby from './Nearby';
 import Parking from './Parking';
 import styles from './Place.module.css';
 import Reviews from './Reviews';
-import type { ReviewParts } from './Reviews';
 import side from './Side.module.css';
 import Works from './Works';
 
@@ -24,17 +23,17 @@ import Works from './Works';
 const ONE_COLUMN = 960;
 
 // 장소 상세. 검색엔진에 나와야 하는 화면이다
-export function Place({ review }: { review: ReviewParts }) {
+export function Place() {
   const { placeId } = useParams();
   // 다른 장소로 옮기면 앞의 내용을 비우고 새로 시작한다
-  return <Load key={placeId} placeId={placeId!} review={review} />;
+  return <Load key={placeId} placeId={placeId!} />;
 }
 
-function Load({ placeId, review }: { placeId: string; review: ReviewParts }) {
+function Load({ placeId }: { placeId: string }) {
   const { place, failure, retry } = usePlace(placeId);
 
   if (failure === 'missing') return <NotFound />;
-  if (place) return <Detail place={place} review={review} />;
+  if (place) return <Detail place={place} />;
   return (
     <div className={styles.page}>
       <title>장소 | Re:There</title>
@@ -52,7 +51,7 @@ function Load({ placeId, review }: { placeId: string; review: ReviewParts }) {
   );
 }
 
-function Detail({ place, review }: { place: PlaceDetail; review: ReviewParts }) {
+function Detail({ place }: { place: PlaceDetail }) {
   const saved = useSaved();
   const [report, reportDialog] = useReport();
   const narrow = useNarrow(ONE_COLUMN);
@@ -133,7 +132,7 @@ function Detail({ place, review }: { place: PlaceDetail; review: ReviewParts }) 
           )}
           {place.visitState === 'OPEN' && <p className={styles.small}>방문 가능은 영업 중이라는 뜻이 아니에요.</p>}
           <Works works={place.works} />
-          {visit && <Reviews placeId={place.id} name={place.name} onReport={report} parts={review} />}
+          {visit && <Reviews placeId={place.id} name={place.name} onReport={report} />}
         </div>
 
         <aside className={styles.side} aria-label="이곳에 가기">

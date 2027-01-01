@@ -24,7 +24,7 @@ export type {
   VisitState,
 } from './dto/place';
 export type { MyRequest, OpenRequest } from './dto/request';
-export type { Answer, PlaceReason, PlaceReviews, ReviewReason, Tag } from './dto/review';
+export type { Answer, MyReview, PlaceReason, PlaceReviews, ReviewReason, Tag } from './dto/review';
 export type {
   EditRequest,
   Expense,
