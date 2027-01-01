@@ -7,3 +7,4 @@ export { Icon } from './Icon';
 export type { IconName } from './Icon';
 export { NotFound } from './NotFound';
 export { Notice } from './Notice';
+export { Prose, ProsePage } from './Prose';
