@@ -90,9 +90,9 @@ function CopyDialog({ path, onClose }: { path: string; onClose: () => void }) {
             </svg>
           </button>
         </div>
-        <p className="sub">촬영지와 순서만 가져와요. 담은 일정을 수정해도 원래 일정은 바뀌지 않아요.</p>
+        <p className="sub">이 페이지에 나온 곳과 일정 순서만 가져와요. 담은 일정을 수정해도 원래 일정은 바뀌지 않아요.</p>
         <p className="cap" style={{ marginTop: '4px' }}>
-          시간, 식사, 없어진 촬영지는 가져오지 않아요.
+          시간, 메모, 없어진 촬영지는 가져오지 않아요.
         </p>
         <label className="lab" htmlFor="copy-start" style={{ marginTop: '18px' }}>
           가는 날
