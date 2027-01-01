@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 // 24칸 선 아이콘. lucide(ISC 라이선스)의 그림이고 house-solid만 우리가 채워 그렸다. 새 화면이 쓰는 것만 더한다
 const ICONS = {
+  'arrow-right': <path d="M5 12h14M12 5l7 7-7 7" />,
   bell: (
     <>
       <path d="M10.268 21a2 2 0 0 0 3.464 0" />

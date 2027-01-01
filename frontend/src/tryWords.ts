@@ -1,2 +1,2 @@
-// 찾기 전에 눌러 보는 말. 초기 데이터에 있는 작품과 지역이다. 찾기(#16)와 첫 화면(#17)이 함께 쓴다
-export const TRY_WORDS = ['도깨비', '미스터 션샤인', '인천', '강릉'];
+// 옛 화면이 쓰는 자리. 새 코드는 '@/features/search'에서 바로 가져온다
+export { TRY_WORDS } from '@/features/search';
