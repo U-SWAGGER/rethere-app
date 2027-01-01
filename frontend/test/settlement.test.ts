@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cards, notice } from '../src/settlement.ts';
-import type { Settlement } from '../src/settlement.ts';
+import { cards, notice } from '../src/entities/settlement/lib/settlement.ts';
+import type { Settlement } from '../src/shared/api/dto/trip.ts';
 
 // docs/18의 예. 이름과 금액은 지어낸 것이다. 주희가 받고, 현우와 수빈이 보내고, 민지는 주고받을 것이 없다
 const [주희, 현우, 수빈, 민지] = [1, 2, 3, 4];

@@ -30,6 +30,7 @@ export type {
   Expense,
   Memo,
   MyEditRequest,
+  Settlement,
   SharedPlace,
   SharedTrip,
   Trip,
