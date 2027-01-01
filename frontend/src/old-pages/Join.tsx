@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { PrivacyText, TermsText } from '@/widgets/legal';
 import { api, ApiError, PROVIDER } from '../api';
 import type { Me } from '../api';
 import { takeReturnTo, useAuth } from '../auth';
 import Check from '../components/Check';
 import LegalDialog from '../components/LegalDialog';
 import { useMapConsent } from '../mapConsent';
-import { PrivacyText } from './Privacy';
-import { TermsText } from './Terms';
 
 // 지도에 전달되는 정보. 지도 자리에서 물을 때와 같은 내용이다 (MapBox)
 function MapText() {

@@ -1,0 +1,11 @@
+/* 확인 표시의 단추가 넓어서 그림을 글의 왼쪽 끝에 맞춘다 */
+.checks.checks {
+  margin: 12px 0 12px -7px;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}

@@ -1,0 +1,20 @@
+.faq {
+  border-bottom: 1px solid var(--color-line);
+}
+/* 다음 칸의 줄과 겹치지 않게 한다 */
+.faq:last-child {
+  border-bottom: 0;
+}
+.faq summary {
+  padding: 15px 0;
+  color: var(--color-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.faq summary:hover {
+  color: var(--color-hover);
+}
+.faq.faq p {
+  margin: 0;
+  padding: 0 0 18px 18px;
+}
