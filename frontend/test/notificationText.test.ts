@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { byDay, notificationText } from '../src/notificationText.ts';
+import { byDay, notificationText } from '../src/pages/notifications/model/notificationText.ts';
 
 const base = { id: 1, targetId: 7, title: '지어낸 여행', logKey: 'made-up', note: null, path: null, actorName: '지어낸 회원', at: '', read: false };
 
