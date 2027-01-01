@@ -1,6 +1,6 @@
 # src의 그림과 출처. test/structure.test.ts가 본다. 여기에 없는 그림은 넣을 수 없다 (docs/23 6장)
 # 경로  출처와 라이선스. 스틸컷과 포스터는 쓰지 않는다
 assets/favicon.svg  우리 로고의 화살표로 만들었다 (#192)
-assets/google-g.png  구글 로그인 단추의 그림. 디자인 저장소에서 가져왔다 (#89)
+features/login/ui/google-g.png  구글 로그인 단추의 그림. 디자인 저장소에서 가져왔다 (#89)
 assets/map-pin.webp  초대 화면의 지도 그림 (#131, #155). 어디에서 온 그림인지 적혀 있지 않다. 확인한다
-assets/naver-login.png  네이버 로그인 단추의 그림. 디자인 저장소에서 가져왔다 (#89)
+features/login/ui/naver-login.png  네이버 로그인 단추의 그림. 디자인 저장소에서 가져왔다 (#89)

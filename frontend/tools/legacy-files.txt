@@ -26,7 +26,6 @@ components/LinkMyselfDialog.tsx
 components/ListDialog.tsx
 components/LoadTrip.tsx
 components/LocationForm.tsx
-components/LoginDialog.tsx
 components/MapBox.tsx
 components/MessageComposer.tsx
 components/PhotoPicker.tsx

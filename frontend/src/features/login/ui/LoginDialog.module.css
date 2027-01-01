@@ -1,0 +1,46 @@
+.error {
+  margin-bottom: 16px;
+  color: var(--color-brick);
+  font-weight: 600;
+}
+.companies {
+  display: grid;
+  gap: 8px;
+}
+/* 단추의 높이, 모서리, 글꼴도 회사마다의 규칙에 맞춘 것이다 */
+.companies a {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-family: system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.companies img {
+  object-fit: contain;
+}
+.companies a[data-company='kakao'] {
+  background: var(--color-kakao);
+  color: var(--color-kakao-text);
+}
+.companies a[data-company='naver'] {
+  padding: 0;
+  border: 0;
+  background: var(--color-naver);
+}
+.companies a[data-company='google'] {
+  border-color: var(--color-google-line);
+  background: var(--color-google);
+  color: var(--color-google-text);
+}
+.first {
+  margin-top: 16px;
+  color: var(--color-brown);
+  font-size: 15px;
+}
