@@ -101,21 +101,25 @@ docker run --rm -i --network rethere-montest-monitor_default -e PASSWORD="$GRAFA
 const headers = { authorization: 'Basic ' + btoa('admin:' + process.env.PASSWORD), 'content-type': 'application/json' };
 const grafana = 'http://grafana:3000/api/';
 const { dashboard } = await (await fetch(grafana + 'dashboards/uid/rethere', { headers })).json();
-let bad = 0;
-for (const panel of dashboard.panels) {
+async function problem(panel) {
   const queries = panel.targets.map((t) => ({ ...t, expr: t.expr.replaceAll('$requestId', ''), intervalMs: 15000, maxDataPoints: 100 }));
   const answer = await (await fetch(grafana + 'ds/query', { method: 'POST', headers, body: JSON.stringify({ queries, from: 'now-15m', to: 'now' }) })).json();
   for (const { refId } of queries) {
     const r = answer.results?.[refId];
     const empty = !r?.frames?.some((f) => f.data.values[0]?.length);
     // 오류 로그는 없는 것이 맞고, 4xx와 5xx는 아직 없을 수 있다
-    if (r?.error || !r || (empty && !['오류 로그', '요청 수'].includes(panel.title))) {
-      bad++;
-      console.log(`  ${panel.title}: ${r?.error ?? '비어 있다'}`);
-    }
+    if (r?.error || !r || (empty && !['오류 로그', '요청 수'].includes(panel.title))) return `  ${panel.title}: ${r?.error ?? '비어 있다'}`;
   }
 }
-process.exit(bad ? 1 : 0);
+// 그래프는 15초마다 한 점이라, 방금 생긴 값은 다음 점부터 나온다
+let bad = [];
+for (let i = 0; i < 10; i++) {
+  bad = (await Promise.all(dashboard.panels.map(problem))).filter(Boolean);
+  if (!bad.length) process.exit(0);
+  await new Promise((done) => setTimeout(done, 5000));
+}
+console.log(bad.join('\n'));
+process.exit(1);
 JS
 ok "대시보드의 모든 칸에 값이 나온다"
 rules=$(grafana "$GRAFANA/api/prometheus/grafana/api/v1/rules")
