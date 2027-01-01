@@ -10,32 +10,32 @@ import AdminUsers from './old-pages/AdminUsers';
 import AdminVisits from './old-pages/AdminVisits';
 import Been from './old-pages/Been';
 import Friends from './old-pages/Friends';
-import Help from './old-pages/Help';
 import Home from './old-pages/Home';
 import Invite, { FriendInvite } from './old-pages/Invite';
 import Join from './old-pages/Join';
 import LoginDone from './old-pages/LoginDone';
 import MapView from './old-pages/MapView';
 import MyInfo from './old-pages/MyInfo';
-import NotFound from './old-pages/NotFound';
 import Notifications from './old-pages/Notifications';
 import Place from './old-pages/Place';
-import Privacy from './old-pages/Privacy';
 import Records from './old-pages/Records';
 import Request from './old-pages/Request';
 import Review, { ReviewEdit } from './old-pages/Review';
-import Rule from './old-pages/Rule';
 import Saved from './old-pages/Saved';
 import Search from './old-pages/Search';
 import Settlement from './old-pages/Settlement';
 import SharedTrip from './old-pages/SharedTrip';
-import Terms from './old-pages/Terms';
 import Trip from './old-pages/Trip';
 import TripLog from './old-pages/TripLog';
 import TripForm, { TripEdit } from './old-pages/TripForm';
 import Trips from './old-pages/Trips';
+import { Help } from './pages/help';
+import { Privacy } from './pages/privacy';
+import { Rule } from './pages/rule';
+import { Terms } from './pages/terms';
 import { Work } from './pages/work';
 import { Works } from './pages/works';
+import { NotFound } from './shared/ui';
 
 export const router = createBrowserRouter([
   {
