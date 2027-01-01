@@ -1,0 +1,107 @@
+.top {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+.error {
+  margin-bottom: 20px;
+  color: var(--color-brick);
+}
+.wait {
+  padding: 20px 0;
+  color: var(--color-brown);
+}
+.list,
+.deleted ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list {
+  border-top: 1px solid var(--color-line);
+}
+.list li {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--color-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+.list li > div {
+  min-width: 0;
+}
+.list li > a {
+  flex: none;
+}
+.list h2 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.list p,
+.deleted > p {
+  color: var(--color-brown-dark);
+}
+
+.deleted {
+  margin-top: 48px;
+  padding: 20px 24px 8px;
+  border-radius: 20px;
+  background: var(--color-card);
+}
+.deleted h2 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.deleted ul {
+  margin-top: 10px;
+}
+.deleted li {
+  min-height: 56px;
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.deleted li strong {
+  min-width: 0;
+  padding: 8px 0;
+  font-weight: 500;
+}
+.deleted button {
+  min-height: 44px;
+  padding: 0;
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.deleted button:hover {
+  color: var(--color-hover);
+}
+.deleted button:disabled {
+  opacity: 0.45;
+}
+
+@media (max-width: 700px) {
+  .top a {
+    width: 100%;
+  }
+  .list li {
+    padding: 18px 0;
+  }
+  .list h2 {
+    font-size: 19px;
+  }
+  .deleted {
+    padding: 18px 18px 6px;
+  }
+}
