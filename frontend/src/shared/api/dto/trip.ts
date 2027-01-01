@@ -139,3 +139,17 @@ export type Expense = {
   spentOn: string | null;
   memo: string | null;
 };
+
+// GET /api/trips/{id}/settlement. 번호는 모두 사용자가 아니라 일행의 번호다
+export type Settlement = {
+  revision: number;
+  total: number;
+  memberCount: number;
+  perPerson: number;
+  // 0이 아니면 보낼 돈을 계산하지 않은 것이라 transfers가 비어 있다
+  missingPayers: number;
+  // 정산에서 빠졌으면 members에 없다
+  me: number;
+  members: { id: number; name: string; status: 'NAME_ONLY' | 'JOINED' | 'LEFT' }[];
+  transfers: { fromId: number; toId: number; amount: number }[];
+};
