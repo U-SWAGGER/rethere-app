@@ -80,7 +80,6 @@ old-pages/Request.tsx
 old-pages/Review.tsx
 old-pages/Saved.tsx
 old-pages/Search.tsx
-old-pages/Settlement.tsx
 old-pages/SharedTrip.tsx
 old-pages/Trip.tsx
 old-pages/TripForm.tsx
