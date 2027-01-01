@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router';
-import { ANSWERS, Photos, TAGS } from '@/entities/review';
+import { ANSWERS, Photos, Stars, TAGS } from '@/entities/review';
 import { useAsMember } from '@/entities/user';
 import type { Answer } from '@/shared/api';
 import { Button, Icon } from '@/shared/ui';
@@ -53,13 +53,7 @@ export default function Reviews({ placeId, name, onReport }: Props) {
                 {r.edited && ' · 수정됨'}
               </small>
             </div>
-            <span className={styles.stars} role="img" aria-label={`5점 중 ${r.rating}점`}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <i key={n} data-on={n <= r.rating}>
-                  <Icon name="star" size={16} stroke={1.5} />
-                </i>
-              ))}
-            </span>
+            <Stars rating={r.rating} />
           </div>
           {r.content && <p>{r.content}</p>}
           <Photos ids={r.photos} name={`${r.nickname} 님의 ${name}`} />

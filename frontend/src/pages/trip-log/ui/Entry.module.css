@@ -1,0 +1,99 @@
+/* 사진은 왼쪽과 오른쪽에 번갈아 둔다. 사진이 없으면 글만 읽기 좋은 폭으로 둔다 */
+.entry[data-photo='true'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+}
+.entry[data-photo='true']:nth-child(even) .photo {
+  order: 1;
+}
+.entry[data-photo='false'] {
+  max-width: 720px;
+}
+.photo {
+  align-self: start;
+  aspect-ratio: 3 / 2;
+  border-radius: 20px;
+  background: var(--color-paper-deep);
+  overflow: hidden;
+  display: block;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.text {
+  min-width: 0;
+  align-self: center;
+}
+.text h2 {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.text h2 a {
+  text-decoration: none;
+}
+.text h2 a:hover {
+  color: var(--color-hover);
+}
+.when {
+  margin-top: 2px;
+  color: var(--color-brown-dark);
+  font-size: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+.small {
+  color: var(--color-brown);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.content {
+  margin-top: 14px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.then {
+  margin: 16px 0 12px;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+}
+.then > div {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 18px 16px;
+  background: var(--color-paper-deep);
+}
+.then > [data-then] {
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+.then dt {
+  font-size: 15px;
+  opacity: 0.8;
+}
+.then dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+@media (max-width: 700px) {
+  .entry[data-photo='true'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .entry[data-photo='true']:nth-child(even) .photo {
+    order: 0;
+  }
+  .text h2 {
+    font-size: 21px;
+  }
+}
