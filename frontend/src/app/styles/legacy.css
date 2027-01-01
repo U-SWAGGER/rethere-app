@@ -244,9 +244,7 @@ body { margin: 0; background: var(--color-paper); }
 .stl span { flex:1 1 90px; min-width:0; overflow-wrap:anywhere; }
 .rs .stl svg { display:inline-block; margin:0 9px; vertical-align:-4px; }
 .stl b { margin-left:auto; }
-.stl b, .stw b { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.stsum { margin:24px 0; display:grid; grid-template-columns:1.3fr 1fr .8fr; gap:12px; }
-.stw { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+.stl b { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .av[data-g='true'] { border-style:dashed; background:transparent; }
 
 /* 일정의 연결이 끊겼다는 안내. 일정이 밀려 잘못 누르지 않게 화면 아래에 띄운다 */
@@ -295,8 +293,6 @@ body { margin: 0; background: var(--color-paper); }
   .tpb { padding:17px; }
   .tot b { font-size:31px; }
   .tot > span { font-size:17px; }
-  .stsum { grid-template-columns:1fr 1fr; }
-  .stsum > div:first-child { grid-column:1/-1; }
   .form > fieldset, .form > div { padding:20px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .rs *, .rs *::before, .rs *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
