@@ -31,7 +31,6 @@ components/Photos.tsx
 components/PinLayer.tsx
 components/PlaceChanges.tsx
 components/PlaceStat.tsx
-components/SearchBox.tsx
 components/ShareTrip.tsx
 components/TripChanges.tsx
 components/TripCosts.tsx
@@ -43,12 +42,10 @@ components/TripPlan.tsx
 components/TripRoute.tsx
 components/VisitCounter.tsx
 components/VisitWarning.tsx
-components/WorkCard.tsx
 dates.ts
 expense.ts
 fitSpots.ts
 groupPins.ts
-homePicks.ts
 itineraryImage.ts
 kakaoShare.ts
 lists.ts
@@ -64,9 +61,7 @@ old-pages/AdminRequests.tsx
 old-pages/AdminUsers.tsx
 old-pages/AdminVisits.tsx
 old-pages/Been.tsx
-old-pages/Home.tsx
 old-pages/Invite.tsx
-old-pages/Landing.tsx
 old-pages/NotFound.tsx
 old-pages/Records.tsx
 old-pages/Review.tsx
@@ -77,7 +72,6 @@ old-pages/TripForm.tsx
 old-pages/TripLog.tsx
 old-pages/Trips.tsx
 photos.ts
-placeFilter.ts
 placeLabels.ts
 report.ts
 review.ts
@@ -85,7 +79,5 @@ route.ts
 router.tsx
 settlement.ts
 tripChange.ts
-tryWords.ts
-useHomeData.ts
 useTripEvents.ts
 visitState.ts
