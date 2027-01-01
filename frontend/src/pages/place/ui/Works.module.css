@@ -23,7 +23,7 @@
 .work {
   padding: 18px 0;
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-columns: 140px minmax(0, 1fr);
   gap: 0 24px;
 }
 .work + .work {
@@ -36,6 +36,7 @@
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: 0;
+  white-space: nowrap;
 }
 .work h3 {
   font-size: 20px;
@@ -81,7 +82,7 @@
     font-size: 19px;
   }
   .work {
-    grid-template-columns: 82px minmax(0, 1fr);
+    grid-template-columns: 92px minmax(0, 1fr);
     gap: 0 14px;
   }
   .year {
