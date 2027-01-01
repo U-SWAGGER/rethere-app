@@ -16,6 +16,9 @@
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
+.dialog.wide {
+  max-width: 720px;
+}
 .dialog::backdrop {
   background: var(--color-ink);
   opacity: 0.45;
