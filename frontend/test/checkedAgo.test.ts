@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkedAgo } from '../src/checkedAgo.ts';
+import { checkedAgo } from '../src/entities/place/lib/checkedAgo.ts';
 
 test('마지막 확인일: 날, 달, 해로 바꾸고 다 차지 않은 달은 세지 않는다', () => {
   const today = new Date(2027, 0, 14, 0, 5);

@@ -1,0 +1,70 @@
+/* 네이버 지도는 이 칸의 왼쪽 위를 좌표에 놓는다. 물방울의 끝이 좌표에 오게 옮긴다 */
+.pin {
+  position: absolute;
+  top: -50px;
+  left: -22px;
+  width: 44px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  transform-origin: 50% 92%;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.pin svg {
+  fill: var(--color-on-dark);
+  stroke: none;
+  filter: drop-shadow(0 2px 3px var(--color-float-on));
+}
+.pin svg path:first-child {
+  fill: var(--color-brown-dark);
+  stroke: var(--color-on-dark);
+}
+.pin:hover,
+.pin:focus-visible,
+.pin[data-on='true'] {
+  transform: scale(1.12);
+}
+.pin[data-on='true'] svg path:first-child {
+  fill: var(--color-hover);
+}
+
+.pin b {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1.5px solid var(--color-brown-dark);
+  border-radius: 11px;
+  background: var(--color-on-dark);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: center;
+}
+
+.pin span {
+  position: absolute;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: var(--color-paper-light);
+  box-shadow: var(--shadow-float);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  display: none;
+}
+.pin:hover span,
+.pin:focus-visible span,
+.pin[data-on='true'] span {
+  display: block;
+}

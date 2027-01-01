@@ -1,21 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { fitSpots } from '../fitSpots';
-import { useMapConsent } from '../mapConsent';
-import { loadNaverMaps, onRefused } from '@/shared/lib';
-import type { NaverMap, NaverMaps } from '@/shared/lib';
+import { useMapConsent, useNaverMap } from '@/features/show-map';
+import type { MapView, OpenMap } from '@/features/show-map';
 
-export type OpenMap = { map: NaverMap; maps: NaverMaps };
-export type Spot = { latitude: number; longitude: number };
-type Props = {
+export type { OpenMap };
+type Props = MapView & {
   className?: string;
-  /** 처음 보여줄 곳 */
-  center: Spot;
-  zoom: number;
-  /** 둘 이상이면 모두 보이게 맞춘다 */
-  fit?: Spot[];
-  /** 글 사이에 있는 작은 지도. 휠을 굴리면 지도가 아니라 화면이 움직인다 */
-  small?: boolean;
   /** 지도 위에 올릴 것 */
   children: (open: OpenMap) => ReactNode;
 };
@@ -103,43 +93,8 @@ function Cancel({ cancel }: { cancel: () => Promise<void> }) {
   );
 }
 
-function Opened({ className, center, zoom, fit, small, children, onFail }: Props & { onFail: () => void }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState<OpenMap>();
-
-  useEffect(() => {
-    let gone = false;
-    let map: NaverMap | undefined;
-    const fail = () => !gone && onFail();
-    const stopRefused = onRefused(fail);
-    const resize = new ResizeObserver(() => map?.autoResize());
-    loadNaverMaps()
-      .then((maps) => {
-        if (gone) return;
-        map = new maps.Map(box.current!, {
-          center: new maps.LatLng(center.latitude, center.longitude),
-          zoom,
-          minZoom: 6,
-          scaleControl: false,
-          scrollWheel: !small,
-        });
-        if (fit && fit.length > 1) fitSpots({ map, maps }, fit, 15, 30);
-        resize.observe(box.current!);
-        setOpen({ map, maps });
-      })
-      .catch(fail);
-    return () => {
-      gone = true;
-      stopRefused();
-      resize.disconnect();
-      try {
-        map?.destroy();
-      } catch {
-        // 인증이 거절된 지도는 치우다가 오류를 낼 수 있다
-      }
-    };
-    // 지도는 한 번만 만든다
-  }, []);
+function Opened({ className, children, onFail, ...view }: Props & { onFail: () => void }) {
+  const { box, open } = useNaverMap(view, onFail);
 
   return (
     <div className={`mp ${className ?? ''}`}>

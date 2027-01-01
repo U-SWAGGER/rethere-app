@@ -1,0 +1,54 @@
+/* 카드 전체를 덮는 링크보다 위에 있어야 눌린다 */
+.mark {
+  position: relative;
+  z-index: 1;
+  color: var(--color-brown);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+}
+.mark[data-open='true'] {
+  z-index: 5;
+}
+.mark button {
+  width: 32px;
+  height: 32px;
+  margin: -3px 0;
+  padding: 0;
+  flex: none;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.mark [data-check='OFFICIAL'] {
+  color: var(--color-green);
+}
+.mark [data-check='UNOFFICIAL'] {
+  color: var(--color-blue);
+}
+.mark [data-check='UNVERIFIED'] {
+  color: var(--color-brown);
+}
+.cut {
+  stroke: var(--color-card);
+}
+
+/* 마우스를 올릴 때마다 옆의 글이 밀리지 않게 띄운다. 좁은 화면과 터치에서는 옆에 이어 적는다 */
+@media (hover: hover) and (min-width: 701px) {
+  .mark [role='status']:not(:empty) {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: max-content;
+    max-width: 260px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-paper-light);
+    color: var(--color-brown-dark);
+  }
+}
