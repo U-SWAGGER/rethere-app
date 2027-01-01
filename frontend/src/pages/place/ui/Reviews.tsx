@@ -1,22 +1,15 @@
-import type { ComponentType } from 'react';
 import { useNavigate } from 'react-router';
+import { ANSWERS, Photos, TAGS } from '@/entities/review';
 import { useAsMember } from '@/entities/user';
-import type { Answer, Tag } from '@/shared/api';
+import type { Answer } from '@/shared/api';
 import { Button, Icon } from '@/shared/ui';
 import { useReviews } from '../model/useReviews';
 import styles from './Reviews.module.css';
 
-/** 리뷰 쓰기와 내 기록도 쓰는 것. 그 화면을 옮기기 전이라 라우터가 옛 것을 넘긴다 (#304) */
-export type ReviewParts = {
-  answers: Record<Answer, string>;
-  tags: Record<Tag, string>;
-  Photos: ComponentType<{ ids: number[]; name: string }>;
-};
-
-type Props = { placeId: number; name: string; onReport: (target: { reviewId: number }) => void; parts: ReviewParts };
+type Props = { placeId: number; name: string; onReport: (target: { reviewId: number }) => void };
 
 // 다녀온 사람들. 위치를 공개하지 않는 곳과 없어진 곳에는 그리지 않는다
-export default function Reviews({ placeId, name, onReport, parts: { answers, tags, Photos } }: Props) {
+export default function Reviews({ placeId, name, onReport }: Props) {
   const { data, failed, busy, hasMore, loadMore } = useReviews(placeId);
   const asMember = useAsMember();
   const navigate = useNavigate();
@@ -35,11 +28,11 @@ export default function Reviews({ placeId, name, onReport, parts: { answers, tag
           <span>
             평균 별점 <b>{data.average}점</b>
           </span>
-          {(Object.keys(answers) as Answer[])
+          {(Object.keys(ANSWERS) as Answer[])
             .filter((a) => data.answers[a])
             .map((a) => (
               <span key={a}>
-                {answers[a]} <b>{data.answers[a]}명</b>
+                {ANSWERS[a]} <b>{data.answers[a]}명</b>
               </span>
             ))}
         </p>
@@ -71,7 +64,7 @@ export default function Reviews({ placeId, name, onReport, parts: { answers, tag
           {r.content && <p>{r.content}</p>}
           <Photos ids={r.photos} name={`${r.nickname} 님의 ${name}`} />
           <div className={styles.foot}>
-            <small>{[r.status && answers[r.status], ...r.works, ...r.tags.map((t) => tags[t])].filter(Boolean).join(' · ')}</small>
+            <small>{[r.status && ANSWERS[r.status], ...r.works, ...r.tags.map((t) => TAGS[t])].filter(Boolean).join(' · ')}</small>
             {!r.mine && (
               <button type="button" aria-label={`${r.nickname} 님 리뷰 신고`} onClick={() => onReport({ reviewId: r.id })}>
                 신고

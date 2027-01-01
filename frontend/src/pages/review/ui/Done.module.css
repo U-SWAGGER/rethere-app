@@ -1,0 +1,41 @@
+.done {
+  padding: 72px 0 40px;
+  text-align: center;
+}
+.done h1 {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.done p {
+  margin-top: 8px;
+  color: var(--color-brown-dark);
+  font-size: 17px;
+}
+.failed {
+  margin-top: 24px;
+}
+.done .failed p {
+  margin-bottom: 12px;
+  color: var(--color-brick);
+}
+.failed [aria-disabled='true'] {
+  opacity: 0.45;
+}
+.go {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+@media (max-width: 700px) {
+  .done {
+    padding-top: 48px;
+  }
+  .done h1 {
+    font-size: 28px;
+  }
+}
