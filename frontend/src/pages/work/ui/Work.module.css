@@ -83,6 +83,11 @@
   letter-spacing: 0;
 }
 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .list {
   margin-top: 18px;
   display: grid;
