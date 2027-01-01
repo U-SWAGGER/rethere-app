@@ -29,14 +29,11 @@ components/LocationForm.tsx
 components/LoginDialog.tsx
 components/MapBox.tsx
 components/MessageComposer.tsx
-components/MyRequests.tsx
-components/NotificationSettings.tsx
 components/PhotoPicker.tsx
 components/Photos.tsx
 components/PinLayer.tsx
 components/PlaceChanges.tsx
 components/PlaceStat.tsx
-components/QuitDialog.tsx
 components/SearchBox.tsx
 components/ShareTrip.tsx
 components/TripChanges.tsx
@@ -47,7 +44,6 @@ components/TripMembers.tsx
 components/TripMemos.tsx
 components/TripPlan.tsx
 components/TripRoute.tsx
-components/UsageSettings.tsx
 components/VisitCounter.tsx
 components/VisitWarning.tsx
 components/WorkCard.tsx
@@ -81,7 +77,6 @@ old-pages/Join.tsx
 old-pages/Landing.tsx
 old-pages/LoginDone.tsx
 old-pages/MapView.tsx
-old-pages/MyInfo.tsx
 old-pages/NotFound.tsx
 old-pages/Notifications.tsx
 old-pages/Records.tsx
