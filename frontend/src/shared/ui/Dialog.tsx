@@ -24,11 +24,18 @@ export function Dialog({ ref, title, sub, onClose, ask, children }: Props) {
   }, []);
 
   return (
-    <dialog ref={ref} className={styles.dialog} role={ask ? 'alertdialog' : undefined} aria-labelledby={id} onClose={onClose}>
+    <dialog
+      ref={ref}
+      className={styles.dialog}
+      role={ask ? 'alertdialog' : undefined}
+      aria-labelledby={id}
+      aria-describedby={sub ? `${id}-sub` : undefined}
+      onClose={onClose}
+    >
       <div className={styles.head}>
         <div>
           <h2 id={id}>{title}</h2>
-          {sub && <p>{sub}</p>}
+          {sub && <p id={`${id}-sub`}>{sub}</p>}
         </div>
         {!ask && (
           <button type="button" className={styles.close} aria-label="닫기" onClick={() => ref.current?.close()}>
