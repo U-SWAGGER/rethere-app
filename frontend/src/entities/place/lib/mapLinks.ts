@@ -36,6 +36,8 @@ export function mapLinks(p: MapTarget, phone?: Phone, site = ''): MapLink[] {
   const at = p.latitude !== null && p.longitude !== null ? `${p.latitude},${p.longitude}` : null;
   // PC 웹의 길찾기 주소는 공식 안내가 없어서 찾기 화면을 연다. 이름이 같은 다른 곳이 나오지 않게 주소로 찾는다
   const naver = `https://map.naver.com/p/search/${p.address && !p.addressOld ? encodeURIComponent(p.address) : name}`;
+  // 구글 지도는 좌표만 받으면 이름 대신 플러스 코드(8Q8C… 같은 글자)를 보여 준다. 이름을 함께 적으면 비슷한 이름의 다른 가게로 가는 곳이 있어서 주소만 적는다
+  const google = p.address && !p.addressOld ? p.address : (at ?? p.name);
   return [
     {
       label: '카카오맵',
@@ -49,7 +51,7 @@ export function mapLinks(p: MapTarget, phone?: Phone, site = ''): MapLink[] {
       : { label: '네이버 지도', href: naver },
     {
       label: '구글 지도',
-      href: `https://www.google.com/maps/dir/?api=1&destination=${at ? encodeURIComponent(at) : name}`,
+      href: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(google)}`,
     },
   ];
 }
