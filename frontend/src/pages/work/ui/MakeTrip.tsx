@@ -15,7 +15,7 @@ export default function MakeTrip({ work }: { work: WorkDetail }) {
   if (work.places.every(blockedReason)) return null;
   return (
     <>
-      <Button className={styles.open} onClick={() => asMember(() => setOpen(true))}>
+      <Button className={styles.open} onClick={() => asMember(() => setOpen(true), '여행을 만들려면')}>
         <Icon name="route" size={19} stroke={1.6} />
         여행 만들기
       </Button>

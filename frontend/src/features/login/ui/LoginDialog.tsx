@@ -5,17 +5,17 @@ import googleG from './google-g.png';
 import styles from './LoginDialog.module.css';
 import naverLogin from './naver-login.png';
 
-type Props = { error?: string; savePlaceId?: number; onClose: () => void };
+type Props = { error?: string; savePlaceId?: number; why?: string; onClose: () => void };
 
 // 로그인 창. 화면 전체가 아니라 창으로 둔 까닭은 docs/23 7.3에 있다
-export function LoginDialog({ error, savePlaceId, onClose }: Props) {
+export function LoginDialog({ error, savePlaceId, why, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const remember = () => rememberPage(savePlaceId);
 
   return (
     <Dialog
       ref={ref}
-      title="다녀온 곳을 남기려면 로그인해 주세요"
+      title={why ? `${why} 로그인해 주세요` : '로그인해 주세요'}
       sub="찾고 보는 것은 로그인 없이 할 수 있어요. 리뷰, 일정, 저장에만 필요해요."
       onClose={onClose}
     >

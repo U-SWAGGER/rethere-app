@@ -43,7 +43,7 @@ export default function AskToEdit({ shareKey }: { shareKey: string }) {
 
   const ask = async () => {
     // 로그인과 가입을 마치면 이 일정으로 돌아온다. 돌아와서 다시 누른다
-    if (!me) return openLogin();
+    if (!me) return openLogin(undefined, undefined, '편집을 요청하려면');
     if (!me.joined) {
       rememberPage();
       return navigate('/join');

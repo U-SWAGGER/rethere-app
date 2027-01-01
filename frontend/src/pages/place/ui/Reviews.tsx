@@ -18,7 +18,7 @@ export default function Reviews({ placeId, name, onReport }: Props) {
     <section className={styles.reviews}>
       <div className={styles.head}>
         <h2>다녀온 사람들</h2>
-        <Button onClick={() => asMember(() => navigate(`/places/${placeId}/review`))}>
+        <Button onClick={() => asMember(() => navigate(`/places/${placeId}/review`), '방문 기록을 남기려면')}>
           <Icon name="pencil" size={17} />
           방문 기록 남기기
         </Button>

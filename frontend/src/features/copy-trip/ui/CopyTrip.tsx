@@ -12,7 +12,7 @@ export function CopyTrip({ path }: { path: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button look="ink" onClick={() => asMember(() => setOpen(true))}>
+      <Button look="ink" onClick={() => asMember(() => setOpen(true), '내 일정으로 담으려면')}>
         내 일정으로 담기
       </Button>
       {open && <CopyDialog path={path} onClose={() => setOpen(false)} />}
