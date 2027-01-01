@@ -7,7 +7,6 @@ askHere.ts
 auth.tsx
 checkedAgo.ts
 closedDays.ts
-components/AddToTrip.tsx
 components/AskDialog.tsx
 components/BackMark.tsx
 components/Blank.tsx
@@ -16,10 +15,8 @@ components/CheckMark.tsx
 components/ConfirmDialog.tsx
 components/CopyLink.tsx
 components/CopyTrip.tsx
-components/Crumb.tsx
 components/DeleteTripDialog.tsx
 components/EditedBy.tsx
-components/Evidence.tsx
 components/Footer.tsx
 components/GroupedPins.tsx
 components/Header.tsx
@@ -38,18 +35,13 @@ components/LoginDialog.tsx
 components/MapBox.tsx
 components/MessageComposer.tsx
 components/MyRequests.tsx
-components/Nearby.tsx
 components/NotificationSettings.tsx
-components/Parking.tsx
 components/PhotoPicker.tsx
 components/Photos.tsx
 components/PinLayer.tsx
 components/PlaceChanges.tsx
-components/PlaceReviews.tsx
 components/PlaceStat.tsx
 components/QuitDialog.tsx
-components/ReportDialog.tsx
-components/SaveButton.tsx
 components/SearchBox.tsx
 components/ShareTrip.tsx
 components/TripChanges.tsx
@@ -64,7 +56,6 @@ components/UsageSettings.tsx
 components/VisitCounter.tsx
 components/VisitWarning.tsx
 components/WorkCard.tsx
-components/WriteReview.tsx
 dates.ts
 expense.ts
 fitSpots.ts
@@ -75,7 +66,6 @@ kakaoShare.ts
 lists.ts
 main.tsx
 mapConsent.ts
-mapLinks.ts
 message.ts
 myReviews.ts
 notificationText.ts
@@ -100,7 +90,6 @@ old-pages/MapView.tsx
 old-pages/MyInfo.tsx
 old-pages/NotFound.tsx
 old-pages/Notifications.tsx
-old-pages/Place.tsx
 old-pages/Privacy.tsx
 old-pages/Records.tsx
 old-pages/Request.tsx
@@ -115,7 +104,6 @@ old-pages/Trip.tsx
 old-pages/TripForm.tsx
 old-pages/TripLog.tsx
 old-pages/Trips.tsx
-old-pages/Work.tsx
 photos.ts
 placeFilter.ts
 placeLabels.ts
@@ -128,6 +116,5 @@ settlement.ts
 tripChange.ts
 tryWords.ts
 useHomeData.ts
-useSaved.ts
 useTripEvents.ts
 visitState.ts

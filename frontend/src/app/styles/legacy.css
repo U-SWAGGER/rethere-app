@@ -241,8 +241,6 @@ body { margin: 0; background: var(--color-paper); }
 /* .mp의 height:100%를 이긴다 */
 .rmap.mp { height:300px; }
 .rmap.mpw { height:auto; min-height:240px; }
-.atl { margin-top:14px; border-top:1px solid var(--line); }
-.atl .sel, .atl .btn { min-height:44px; padding:0 12px; font-size:14px; }
 .tpb { min-width:0; padding:22px; border:1px solid var(--line); background:transparent; border-radius:7px; }
 .mta { height:300px; padding:14px; line-height:1.6; resize:vertical; display:block; }
 .mac { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; }
@@ -339,8 +337,6 @@ body { margin: 0; background: var(--color-paper); }
   .xin .btn { grid-column:1/-1; }
   .split { grid-template-columns:minmax(0,1fr); gap:22px; }
   .split .stick { position:static; order:-1; }
-  .atl .lrow > span { flex-basis:100% !important; }
-  .atl .sel { flex:1; }
   .paf1 { grid-template-columns:minmax(0,1fr); }
   .pl > li { grid-template-columns:42px minmax(0,1fr); gap:24px; }
   .pl::before { left:51px; }
@@ -440,7 +436,6 @@ body { margin: 0; background: var(--color-paper); }
 .wcard:hover h3 { color:var(--red); }
 .wcard p { color:var(--muted); font-size:14px; line-height:22px; }
 .wcard i { margin:0 3px; color:#aaa399; font-style:normal; }
-.rs .wk-n { margin:18px 0 20px; color:var(--muted); font-size:14.500px; }
 .wk .g5 { gap:40px 22px; }
 .wk .empty { border-radius:7px; }
 .wk .empty .btn { padding:0 17px; border:1px solid #b9b2a8; border-radius:5px; }
@@ -461,7 +456,7 @@ body { margin: 0; background: var(--color-paper); }
   .wcard p { font-size:13px; }
 }
 
-/* 작품 상세. 같은 커밋에서 작품 상세에 필요한 줄만 옮겼다. .ckm과 .wk-nm은 새로 만들었고, 그림이 없어 .wk-scn은 한 칸이다 */
+/* 옛 작품 상세의 줄 가운데 다른 옛 화면이 아직 쓰는 것. 확인 표시(.ckm)는 새로 만들었다 */
 .wk .crumb { padding:0; margin:10px 0 0; font-size:14px; gap:8px; }
 .wk .crumb a { min-height:27px; display:flex; align-items:center; }
 .rs .pl-stat { margin-top:13px; color:var(--ink-2); font-size:15.500px; line-height:28px; display:flex; flex-wrap:wrap; align-items:center; }
@@ -472,8 +467,6 @@ body { margin: 0; background: var(--color-paper); }
 .pl-stat [data-s='ok']::before { background:#309543; }
 .pl-stat [data-s='gone'] { color:#8b382b; }
 .pl-stat [data-s='wait'] { color:#8a6326; }
-.pl-grid { margin-top:12px; display:grid; grid-template-columns:minmax(0,828fr) minmax(0,423fr); gap:61px; }
-.pl-main { min-width:0; border-top:1px solid var(--line); }
 .pl-hero { position:relative; margin-top:23px !important; padding:20px 19px 17px !important; }
 .pl-hero > i { position:absolute; width:35px; height:33px; border:0 solid #d93a2a; }
 .pl-hero > i:nth-of-type(1) { top:0; left:0; border-width:4px 0 0 4px; }
@@ -483,46 +476,8 @@ body { margin: 0; background: var(--color-paper); }
 .pl-tag { position:absolute; top:-8px; left:48px; font-size:15px; font-weight:500; line-height:24px; letter-spacing:.02em; }
 .pl-hero figcaption { position:absolute; bottom:-14px; left:51px; color:var(--muted); font-size:14px; line-height:24px; }
 .pl-photo { position:relative; aspect-ratio:970/471; overflow:hidden; background-color:var(--linen); background-size:cover; }
-.pl-main section { margin-right:13px; scroll-margin-top:90px; }
-.pl-h { display:flex; align-items:center; justify-content:space-between; gap:16px; font-size:15px; }
-.pl-side { position:relative; min-width:0; padding-top:14px; border-top:3px solid #231e1d; }
-.pl-side::before { content:''; position:absolute; top:-3px; bottom:0; left:-32px; width:1px; background:var(--line); }
-.pl-side > h2 { padding-bottom:10px; border-bottom:1px solid var(--line); }
-.pl-side dl { margin-top:12px !important; color:var(--ink-2); font-size:16px; line-height:31px; display:grid; grid-template-columns:87px minmax(0,1fr); }
-.wk-tabs { color:var(--ink-2); font-size:15.500px; display:flex; flex-wrap:wrap; }
-.wk-tabs button { min-height:32px; }
-.wk-tabs button + button::before { content:'/'; margin:0 9px; color:#aaa399; font-weight:400; }
-.wk .wk-tabs button[aria-pressed='true'] { color:var(--red); font-weight:600; }
 .wk .pl-photo { display:grid; place-items:center; }
 .wk-year { font-size:170px; }
-.wk-list { margin-top:38px; }
-.wk-list .pl-h { flex-wrap:wrap; }
-.wk-scn { position:relative; padding:14px 0; border-top:1px solid var(--line); }
-.wk-list .pl-h + .wk-scn { margin-top:10px; }
-.wk-scs { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 18px; align-items:start; }
-.wk .wk-sv { position:relative; z-index:1; width:38px; height:38px; border:1px solid #b9b2a8; border-radius:5px; display:grid; place-items:center; }
-.wk .wk-sv:hover, .wk .wk-sv[aria-pressed='true'], .wk .pl-line[aria-pressed='true'] { border-color:var(--red); color:var(--red); }
-.wk-scs .sv-n { grid-column:1 / -1; font-size:14px; }
-.pl-top { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; }
-.pl-top > div:first-child { min-width:0; }
-.pl-act { margin-top:53px; display:flex; flex:none; flex-direction:column; align-items:flex-end; gap:8px; }
-@media (max-width:760px) {
-  .pl-top { flex-direction:column; gap:12px; }
-  .pl-act { margin-top:0; flex-flow:row wrap; align-items:center; gap:8px 14px; }
-}
-.wk .pl-line { min-height:38px; padding:0 14px; border:1px solid #b9b2a8; border-radius:5px; display:flex; align-items:center; gap:9px; white-space:nowrap; }
-.wk .pl-line:hover { border-color:var(--red); }
-.wk-scn:hover h3 { color:var(--red); }
-.rs .wk-scn h3 { font-size:18px; font-weight:600; line-height:27px; }
-.wk-scn h3 a { text-decoration:none; }
-.wk-scn h3 a::after { content:''; position:absolute; inset:0; }
-/* 칸 전체로 넓힌 위의 링크가 “이 장면 보기”를 덮지 않게 한다 */
-.wk-scn details { position:relative; }
-.wk-scn p { color:var(--ink-2); font-size:15px; line-height:25px; }
-.rs .wk-scn .pl-stat { margin-top:3px; font-size:14px; }
-.wk-scn .pl-stat strong::before { width:9px; height:9px; }
-.rs .wk-few { padding:14px 0; border-top:1px solid var(--line); color:var(--muted); font-size:14.500px; }
-.wk-nm h1, .wk-nm h3 { display:inline; }
 .ckm { position:relative; z-index:1; display:inline-flex; vertical-align:middle; margin-left:2px; color:var(--muted); font-size:13.500px; line-height:20px; align-items:center; }
 .wk .ckm button { width:32px; height:32px; margin:-3px 0; display:grid; place-items:center; flex:none; }
 .ckm[data-open='true'] { z-index:5; }
@@ -533,37 +488,16 @@ body { margin: 0; background: var(--color-paper); }
 .rule .pl-sec > .cks { padding:0; list-style:none; margin-left:-7px; }
 .rule .cks li { display:flex; align-items:flex-start; gap:6px; }
 
-@container rs (max-width:1100px) {
-  .pl-grid { gap:41px; }
-  .pl-side::before { left:-21px; }
-}
-@container rs (max-width:960px) {
-  .pl-grid { grid-template-columns:minmax(0,1fr); gap:44px; }
-  .pl-side::before { content:none; }
-  .pl-main section { margin-right:0; }
-}
 @container rs (max-width:600px) {
   .rs .pl-stat { font-size:14px; }
   .pl-stat > * + * { margin-left:9px !important; padding-left:9px !important; }
   .pl-hero { padding:14px 12px 12px !important; }
   .pl-photo { aspect-ratio:1.5; }
-  .wk-tabs { flex-basis:100%; }
   .wk-year { font-size:96px; }
 }
 
-/* 장소 상세. 작품 상세와 같은 .wk를 쓰고, 같은 커밋에서 장소에만 있는 줄을 옮겼다 */
-.rs .pl-cap { margin-top:10px; color:var(--ink-2); font-size:15.500px; }
-.pl-hero + .pl-cap { margin-top:26px; }
+/* 옛 장소 상세의 줄 가운데 안내 화면이 아직 쓰는 것 */
 .pl-sec { margin-top:18px; padding-top:11px; border-top:1px solid var(--line); }
-.pl-sec h2 + .wk-scn { margin-top:7px; }
-.wk-scn small { color:var(--red); font-size:13.500px; font-weight:500; line-height:20px; display:block; }
-.rs .pl-note { margin-top:8px; color:var(--ink-2); font-size:15px; line-height:26px; }
-.wk .pl-red { width:100%; min-height:48px; margin-top:16px; border-radius:5px; background:#cf3425; color:#fff; font-size:16.500px; font-weight:500; text-align:center; }
-.wk .pl-red:hover { background:#ad2a1d; color:#fff; }
-.pl-nav { margin-top:16px; }
-.pl-nav > div { margin-top:8px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.pl-nav a { min-height:44px; padding:0 8px; border:1px solid #b9b2a8; border-radius:5px; font-size:14px; text-decoration:none; display:flex; align-items:center; justify-content:center; }
-.pl-nav a:hover { border-color:var(--red); }
 
 /* 지도. 같은 커밋에서 지도에 필요한 줄을 옮겼다. 목록(.mlist)은 #15에서 옮긴다. 핀은 그림이 네이버 지도로 바뀌어 새로 만들었다 */
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
@@ -603,38 +537,13 @@ body { margin: 0; background: var(--color-paper); }
 .pl-map { height:auto; margin-top:15px; aspect-ratio:487/281; border:1px solid var(--line); border-radius:6px; }
 .wk-map { aspect-ratio:1; }
 .pl-map.mpw { aspect-ratio:auto; }
-.wk-go { width:100%; min-height:48px; margin-top:16px; }
 @container rs (max-width:600px) {
   .msel { left:10px; right:10px; width:auto; }
   /* 지도 동의 취소와 겹치지 않게 내린다 */
   .mm .mp-say { top:62px !important; }
 }
 
-/* 장소 상세의 근거와 가까운 장소, 확인 기준. 가까운 장소의 그림 자리는 사진이 생기면 넣는다 */
-.wk .pl-fix { width:100%; margin-top:8px; color:var(--ink-2); font-size:15.500px; line-height:32px; text-align:center; }
-.pl-side section { margin-top:17px; padding-top:14px; border-top:1px solid var(--line); color:var(--ink-2); font-size:15.500px; line-height:31px; scroll-margin-top:90px; }
-.pl-side section h2 { color:var(--ink); }
-.pl-side section p { color:inherit; font-size:inherit; line-height:inherit; }
-.pl-side section .cap { color:var(--muted); font-size:13px; line-height:1.55; }
-.pl-side section i { margin:0 5px; color:#aaa399; font-style:normal; }
-.pl-side section ul, .pl-cards { margin:0; padding:0; list-style:none; }
-.pl-next > p { color:var(--muted); font-size:14px; }
-.rs .pl-cards { margin-top:10px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
-.pl-h > button { color:var(--red); text-decoration:underline; text-underline-offset:4px; }
-.pl-rv { margin-top:10px; padding:0 16px; border:1px solid var(--line); border-radius:7px; }
-.pl-rv article { padding:12px 0; }
-.pl-rv article + article { border-top:1px solid var(--line); }
-.pl-rv p { color:var(--ink-2); font-size:15px; line-height:26px; overflow-wrap:anywhere; white-space:pre-line; }
-.pl-rv b { color:var(--ink); font-size:16.500px; font-weight:550; }
-.pl-rh { display:flex; justify-content:space-between; gap:12px; }
-.pl-rh p { min-width:0; }
-.wk .pl-rh button { flex:none; align-self:flex-start; min-width:32px; min-height:26px; color:var(--muted); font-size:13px; text-align:right; }
-.pl-votes { padding-top:10px; color:var(--ink-2); font-size:15px; display:flex; flex-wrap:wrap; gap:4px 16px; }
-.wk .pl-sec .pl-more { min-height:44px; margin-top:6px; font-size:15px; text-decoration:underline; text-underline-offset:4px; }
-.pl-cards a { height:100%; padding:12px 14px; border:1px solid var(--line); border-radius:6px; text-decoration:none; display:flex; flex-direction:column; }
-.pl-cards a:hover { border-color:var(--red); }
-.pl-cards b { font-size:16.500px; font-weight:550; line-height:24px; }
-.pl-cards small { color:var(--muted); font-size:13px; line-height:20px; }
+/* 확인 기준 */
 .rule { max-width:760px; margin-inline:auto; }
 .rs .rule h1 { margin-top:34px; }
 .rule h2 { display:flex; align-items:center; gap:9px; }
@@ -665,9 +574,6 @@ body { margin: 0; background: var(--color-paper); }
 .faq { border-bottom:1px solid var(--line); }
 .faq summary { padding:14px 0; font-size:16.500px; font-weight:600; line-height:26px; cursor:pointer; }
 .rs .faq > p { padding:0 0 18px 18px; color:var(--ink-2); font-size:16px; line-height:28px; }
-@container rs (max-width:600px) {
-  .rs .pl-cards { grid-template-columns:minmax(0,1fr); gap:8px; }
-}
 
 /* 지도 화면. 왼쪽이 목록이고 오른쪽이 지도다 */
 .mapg { position:relative; height:calc(100vh - var(--header-height)); height:calc(100dvh - var(--header-height)); min-height:480px; display:grid; grid-template-columns:390px minmax(0,1fr); }
