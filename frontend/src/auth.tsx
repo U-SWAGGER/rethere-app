@@ -7,7 +7,7 @@ import { api, ApiError } from '@/shared/api';
 import type { Me } from '@/shared/api';
 
 // 옛 화면이 쓰는 자리. 새 코드는 '@/entities/user'에서 바로 가져온다
-export { rememberPage, takeReturnTo, takeSavePlace, useAuth, useMember } from '@/entities/user';
+export { useAuth, useMember } from '@/entities/user';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>();
