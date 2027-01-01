@@ -1,0 +1,102 @@
+.open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.form {
+  display: grid;
+  gap: 16px;
+}
+.form label {
+  min-width: 0;
+  font-weight: 600;
+  display: grid;
+  gap: 6px;
+}
+.form small {
+  color: var(--color-brown);
+  font-size: 14px;
+  font-weight: 400;
+}
+.form input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--color-brown);
+  border-radius: 12px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 400;
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.form legend {
+  padding: 0;
+  font-weight: 600;
+}
+.form fieldset p {
+  color: var(--color-brown-dark);
+  font-size: 15px;
+}
+.form ul {
+  max-height: 300px;
+  margin-top: 8px;
+  border-block: 1px solid var(--color-line);
+  overflow-y: auto;
+}
+.form li + li {
+  border-top: 1px solid var(--color-line);
+}
+.form li label {
+  min-height: 56px;
+  padding: 8px 4px;
+  font-weight: 500;
+  cursor: pointer;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.form li input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-ink);
+}
+.form li small {
+  display: block;
+}
+.form [data-off='true'] {
+  color: var(--color-brown);
+  cursor: default;
+}
+
+.error {
+  color: var(--color-brick);
+}
+.left {
+  display: grid;
+  gap: 16px;
+}
+.left ul {
+  margin-top: 8px;
+  padding-left: 20px;
+  list-style: disc;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}

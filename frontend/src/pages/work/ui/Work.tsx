@@ -8,6 +8,7 @@ import { GroupedPins } from '@/widgets/place-map';
 import { pickPlaces, pinsOf, stateChips } from '../model/placeGroups';
 import type { Picked } from '../model/placeGroups';
 import { useWork } from '../model/useWork';
+import MakeTrip from './MakeTrip';
 import SceneCard from './SceneCard';
 import styles from './Work.module.css';
 
@@ -63,12 +64,15 @@ function Detail({ work }: { work: WorkDetail }) {
         <section>
           <div className={styles.head}>
             <h2>촬영지 {work.places.length}곳</h2>
-            {pins.length > 0 && (
-              <ButtonLink to={`/map?work=${work.id}`}>
-                <Icon name="map" size={19} stroke={1.6} />
-                지도에서 모두 보기
-              </ButtonLink>
-            )}
+            <div className={styles.links}>
+              {pins.length > 0 && (
+                <ButtonLink to={`/map?work=${work.id}`}>
+                  <Icon name="map" size={19} stroke={1.6} />
+                  지도에서 모두 보기
+                </ButtonLink>
+              )}
+              <MakeTrip work={work} />
+            </div>
           </div>
           <Chips label="상태로 거르기" options={stateChips(work.places)} value={picked} onChange={setPicked} />
           <ul className={styles.list}>

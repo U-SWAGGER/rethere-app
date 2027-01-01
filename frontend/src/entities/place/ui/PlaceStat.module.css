@@ -1,0 +1,31 @@
+.stat {
+  color: var(--color-brown);
+  font-size: 15px;
+  line-height: 1.5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+.stat strong {
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stat strong::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.stat [data-s='ok'] {
+  color: var(--color-green);
+}
+.stat [data-s='wait'] {
+  color: var(--color-mustard);
+}
+.stat [data-s='gone'] {
+  color: var(--color-brick);
+}
