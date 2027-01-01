@@ -133,8 +133,16 @@
 	header @private X-Robots-Tag noindex
 
 	# 주소를 바꾸지 않고 그대로 넘긴다. /api를 떼지 않는다
-	@backend path /api /api/* /actuator/health /sitemap.xml
+	@backend path /api /api/* /sitemap.xml
 	handle @backend {
+		reverse_proxy backend:8080 {
+			import to_backend
+		}
+	}
+
+	# 백엔드의 /actuator는 관리 포트에만 있다. 그 포트는 API가 멈춰도 UP이라고 할 수 있어서, API의 포트에 둔 것을 본다
+	handle /actuator/health {
+		rewrite * /healthz
 		reverse_proxy backend:8080 {
 			import to_backend
 		}

@@ -319,8 +319,9 @@ class RequestLogFilterTest {
     @Test
     void 상태_확인은_남기지_않는다() throws Exception {
         assertThat(get("/actuator/health").statusCode()).isEqualTo(200);
+        assertThat(get("/healthz").statusCode()).isEqualTo(200);
         logs.end(id(get("/t/ok/a")));
-        assertThat(logs.text()).doesNotContain("/actuator/health");
+        assertThat(logs.text()).doesNotContain("/actuator/health", "/healthz");
     }
 
     private static String id(HttpResponse<?> response) {

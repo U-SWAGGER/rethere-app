@@ -1,0 +1,37 @@
+# 한 서버에서만 쓴다. 로그인은 없고, 포트를 밖으로 열지 않는다
+auth_enabled: false
+server:
+  http_listen_port: 3100
+  log_level: warn
+common:
+  path_prefix: /loki
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+schema_config:
+  configs:
+    - from: 2027-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+compactor:
+  working_directory: /loki/compactor
+  # 켜지 않으면 아래의 기간이 지나도 지워지지 않는다
+  retention_enabled: true
+  delete_request_store: filesystem
+limits_config:
+  retention_period: 14d
+  # 라벨은 app, server, level만 쓴다 (docs/22 2장). 저절로 붙는 것을 끈다
+  discover_service_name: []
+  discover_log_levels: false
+# Grafana Labs로 사용 통계를 보내지 않는다
+analytics:
+  reporting_enabled: false

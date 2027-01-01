@@ -1,0 +1,8 @@
+# 화면에서 고친 것은 저장되지 않는다. infra/monitor/grafana/dashboards의 파일을 고친다
+apiVersion: 1
+providers:
+  - name: rethere
+    type: file
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

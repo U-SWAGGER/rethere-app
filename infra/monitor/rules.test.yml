@@ -1,0 +1,56 @@
+# promtool test rules로 돌린다
+rule_files: [rules.yml]
+evaluation_interval: 15s
+tests:
+  # 평소에 없던 5xx 6건이 한 번에 났다
+  - interval: 15s
+    input_series:
+      - series: http_server_requests_seconds_count{uri="/a",status="200"}
+        values: 100x40
+      - series: http_server_requests_seconds_count{uri="/a",status="500"}
+        values: _x29 6x40
+      - series: http_server_requests_seconds_count{uri="/healthz",status="503"}
+        values: 0+1x70
+    promql_expr_test:
+      - { expr: "rethere:http_5xx:5m", eval_time: 7m, exp_samples: [{ labels: "rethere:http_5xx:5m", value: 0 }] }
+      - { expr: "rethere:http_5xx:5m", eval_time: 8m, exp_samples: [{ labels: "rethere:http_5xx:5m", value: 6 }] }
+      # 5분이 지나면 다시 0이다
+      - { expr: "rethere:http_5xx:5m", eval_time: 14m, exp_samples: [{ labels: "rethere:http_5xx:5m", value: 0 }] }
+  # 알고 있는 아쉬운 점: 모니터링을 켜기 전에 난 것도 처음 5분은 센다
+  - interval: 15s
+    input_series:
+      - series: http_server_requests_seconds_count{uri="/a",status="500"}
+        values: 6x40
+    promql_expr_test:
+      - { expr: "rethere:http_5xx:5m", eval_time: 3m, exp_samples: [{ labels: "rethere:http_5xx:5m", value: 6 }] }
+      - { expr: "rethere:http_5xx:5m", eval_time: 6m, exp_samples: [{ labels: "rethere:http_5xx:5m", value: 0 }] }
+  # 1분에 4건씩 이어진다. 그 가운데 1건이 5xx다
+  - interval: 15s
+    input_series:
+      - series: http_server_requests_seconds_count{uri="/a",status="200"}
+        values: 0+3x80
+      - series: http_server_requests_seconds_count{uri="/a",status="500"}
+        values: 0+1x80
+    promql_expr_test:
+      - { expr: "round(rethere:http_5xx:5m)", eval_time: 15m, exp_samples: [{ labels: "{}", value: 20 }] }
+      - { expr: "round(rethere:http_requests:5m)", eval_time: 15m, exp_samples: [{ labels: "{}", value: 80 }] }
+  # 서버를 다시 켜서 숫자가 0부터 다시 시작했다. 음수가 되거나 옛것을 다시 세지 않는다
+  - interval: 15s
+    input_series:
+      - series: http_server_requests_seconds_count{uri="/a",status="500"}
+        values: 1000x40 0x40
+    promql_expr_test:
+      - { expr: "rethere:http_5xx:5m", eval_time: 11m, exp_samples: [{ labels: "rethere:http_5xx:5m", value: 0 }] }
+  # 실시간 연결이 p95를 망치지 않는다
+  - interval: 15s
+    input_series:
+      - series: http_server_requests_seconds_bucket{uri="/a",le="0.1"}
+        values: 0+1x80
+      - series: http_server_requests_seconds_bucket{uri="/a",le="+Inf"}
+        values: 0+1x80
+      - series: http_server_requests_seconds_bucket{uri="/api/trips/{tripId}/events",le="0.1"}
+        values: 0x80
+      - series: http_server_requests_seconds_bucket{uri="/api/trips/{tripId}/events",le="+Inf"}
+        values: 0+9x80
+    promql_expr_test:
+      - { expr: "rethere:http_p95_seconds:5m < bool 0.11", eval_time: 15m, exp_samples: [{ labels: "{}", value: 1 }] }

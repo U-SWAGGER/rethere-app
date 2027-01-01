@@ -75,6 +75,10 @@ expect "없는 화면 파일" 404 "$HTTP/assets/none.js"
 get "$HTTP/actuator/health" | grep -q '"status":"UP"' || fail "서버가 UP이 아니다"
 ok "서버 UP"
 expect "다른 관리용 주소는 닫혀 있다" 404 "$HTTP/actuator/env"
+expect "백엔드의 안쪽 상태 주소는 밖에서 열리지 않는다" 404 "$HTTP/healthz"
+expect "메트릭은 밖에서 열리지 않는다" 404 "$HTTP/actuator/prometheus"
+dc exec -T web wget -qO- http://backend:8082/actuator/prometheus | grep '^rethere_login_failures_total{company="kakao"} 0' >/dev/null || fail "관리 포트에 메트릭이 없다"
+ok "메트릭은 컨테이너끼리만 본다"
 
 for path in /api /api/me; do
   expect "로그인하지 않은 $path" 401 "$HTTP$path"
@@ -138,6 +142,11 @@ logs=$(dc logs --no-log-prefix --no-color backend 2>/dev/null | tr -d '\r')
 if echo "$logs" | grep -v '^{.*}$' >/dev/null; then fail "백엔드 로그에 JSON이 아닌 줄이 있다"; fi
 echo "$logs" | grep -F "\"requestId\":\"$id\"" | grep -F '"route":"/api/shared/{key}"' >/dev/null || fail "요청 번호로 로그를 찾을 수 없다"
 if echo "$logs" | grep -F "$key" >/dev/null; then fail "백엔드 로그에 주소의 열쇠가 있다"; fi
+# 모니터링이 읽는 파일도 같은 모양이어야 한다 (#239)
+file=$(dc exec -T backend sh -c 'cat /logs/backend.json' | tr -d '\r')
+if echo "$file" | grep -v '^{.*}$' >/dev/null; then fail "로그 파일에 JSON이 아닌 줄이 있다"; fi
+echo "$file" | grep -F "\"requestId\":\"$id\"" >/dev/null || fail "로그 파일에 같은 요청이 없다"
+if echo "$file" | grep -F "$key" >/dev/null; then fail "로그 파일에 주소의 열쇠가 있다"; fi
 ok "백엔드 로그는 JSON이고 요청 번호가 있고 열쇠가 없다"
 
 # 접속 기록에는 정한 칸만 있고, 비밀값은 어디에도 없고, IP는 접속 기록에만 있다. 자세한 경우는 access-log-test.sh가 본다

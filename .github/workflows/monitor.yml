@@ -1,0 +1,36 @@
+# 모니터링을 서비스와 함께 켜서, 백엔드를 끄면 알림이 오고 다시 켜면 풀리는지 본다 (#239). 진짜 Slack으로 보내지 않는다.
+# 알림을 기다리느라 5분 넘게 걸려서 아래 파일이 바뀐 PR에서만 돌린다. 합치는 데 꼭 필요한 검사는 아니다.
+# 손으로 켤 때: GitHub의 Actions > Monitoring > Run workflow. 설정만 보는 가벼운 검사는 ci.yml에 있다
+name: Monitoring
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - infra/monitor/**
+      - infra/monitor-test.sh
+      - infra/compose.monitor.yaml
+      - infra/compose.deploy.yaml
+      # 메트릭, 관리 포트, 로그 파일의 모양이 바뀔 수 있는 곳
+      - backend/Dockerfile
+      - backend/build.gradle
+      - backend/src/main/resources/application.yaml
+      - backend/src/main/java/com/rethere/global/log/**
+      - backend/src/main/java/com/rethere/user/SecurityConfig.java
+      - frontend/Caddyfile
+      - .github/workflows/monitor.yml
+permissions:
+  contents: read
+# 같은 PR에 다시 올리면 앞의 것을 멈춘다
+concurrency:
+  group: monitoring-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  monitoring:
+    name: monitoring test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # 비밀번호나 웹훅이 필요 없다. 한 번 쓰는 값을 스스로 만들고, 컨테이너와 볼륨은 끝나면 지운다
+      - run: bash infra/monitor-test.sh

@@ -1,8 +1,14 @@
 package com.rethere.user;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.DispatcherType;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
@@ -50,13 +56,18 @@ class SecurityConfig {
 
     @Bean
     SecurityFilterChain security(HttpSecurity http, CurrentUser currentUser, SocialUserService socialUsers,
-            AdminAccessLog adminAccess) throws Exception {
+            AdminAccessLog adminAccess, MeterRegistry meters) throws Exception {
+        // 처음부터 0으로 만들어 둔다. 첫 실패 때 만들면 Prometheus는 그 한 번을 늘어난 것으로 세지 못한다
+        Map<String, Counter> loginFailures = List.of("kakao", "naver", "google", "other").stream().collect(
+                Collectors.toMap(Function.identity(), c -> meters.counter("rethere.login.failures", "company", c)));
         return http
                 .authorizeHttpRequests(requests -> requests
                         // 404나 500을 만드는 내부 이동까지 막으면 모두 401로 바뀐다.
                         // ASYNC는 이미 허락한 연결(TripEvents)이 끝날 때 한 번 더 지나가는 것이다
                         .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
-                        .requestMatchers("/actuator/health").permitAll()
+                        .requestMatchers("/actuator/health", "/healthz").permitAll()
+                        // 배포용 구성에서만 관리 포트로 연다 (infra/compose.deploy.yaml). 그 포트는 컨테이너끼리만 통한다
+                        .requestMatchers(HttpMethod.GET, "/actuator/prometheus").permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_GET).permitAll()
                         .requestMatchers(HttpMethod.GET, PAGES).permitAll()
                         .requestMatchers(HttpMethod.HEAD, PAGES).permitAll()
@@ -94,6 +105,9 @@ class SecurityConfig {
                             boolean cancelled = code.equals("access_denied");
                             if (!cancelled) {
                                 log.warn("로그인 실패: {}", code);
+                                String uri = request.getRequestURI();
+                                loginFailures.getOrDefault(uri.substring(uri.lastIndexOf('/') + 1), loginFailures.get("other"))
+                                        .increment();
                             }
                             response.sendRedirect("/login/done?failed" + (cancelled ? "=cancelled" : ""));
                         }))

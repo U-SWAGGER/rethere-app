@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import com.rethere.CopiedDb;
 import com.rethere.user.TestUsers;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.Filter;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.InputStream;
@@ -98,6 +99,9 @@ class TripEventsTest {
 
     @Autowired
     TripEvents events;
+
+    @Autowired
+    MeterRegistry meters;
 
     @LocalServerPort
     int port;
@@ -246,6 +250,21 @@ class TripEventsTest {
         jdbc.update("UPDATE users SET blocked_at = now(), blocked_reason = '지어낸 까닭' WHERE id = ?", friend);
         events.keepAlive();
         next(lines, CLOSED);
+    }
+
+    @Test
+    void 열려_있는_연결의_수를_센다() throws Exception {
+        var connections = meters.get("rethere.trip.events.connections").gauge();
+        // 앞의 시험이 닫은 연결은 다음에 보낼 때 정리된다
+        Awaitility.await().until(() -> {
+            events.close();
+            return connections.value() == 0;
+        });
+        open(friend, trip);
+        open(owner, trip);
+        assertThat(connections.value()).isEqualTo(2);
+        events.close();
+        Awaitility.await().until(() -> connections.value() == 0);
     }
 
     /** 보내는 일은 다른 스레드가 한다. 실패했을 때 어느 요청이었는지 알 수 있어야 한다 (docs/22). */

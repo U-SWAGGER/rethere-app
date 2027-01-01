@@ -1,5 +1,7 @@
 package com.rethere.photo;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Metrics;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -29,6 +31,10 @@ public class PhotoStorage {
     private static final Logger log = LoggerFactory.getLogger(PhotoStorage.class);
 
     private final Path dir;
+    // 디스크의 문제만 센다. 없는 사진을 연 것은 세지 않는다 (docs/22 4장). Spring Boot가 같은 곳으로 모아 준다
+    private final Counter saveFailures = failures("save");
+    private final Counter readFailures = failures("read");
+    private final Counter deleteFailures = failures("delete");
 
     PhotoStorage(@Value("${rethere.photo-dir}") String dir) {
         if (dir.isBlank()) {
@@ -59,6 +65,7 @@ public class PhotoStorage {
             return name;
         } catch (IOException e) {
             deleteTemp(temp, e);
+            saveFailures.increment();
             throw new UncheckedIOException("사진을 저장하지 못했다", e);
         }
     }
@@ -68,9 +75,10 @@ public class PhotoStorage {
         try {
             return Optional.of(Files.readAllBytes(file(name)));
         } catch (NoSuchFileException e) {
-            requireDir(e);
+            requireDir(e, readFailures);
             return Optional.empty();
         } catch (IOException e) {
+            readFailures.increment();
             throw new UncheckedIOException("사진을 읽지 못했다", e);
         }
     }
@@ -79,9 +87,10 @@ public class PhotoStorage {
     public void delete(UUID name) {
         try {
             if (!Files.deleteIfExists(file(name))) {
-                requireDir(null);
+                requireDir(null, deleteFailures);
             }
         } catch (IOException e) {
+            deleteFailures.increment();
             throw new UncheckedIOException("사진을 지우지 못했다", e);
         }
     }
@@ -115,11 +124,16 @@ public class PhotoStorage {
     }
 
     /** 폴더째 없으면 사진이 없는 것이 아니라 디스크가 연결되지 않은 것이다. */
-    private void requireDir(NoSuchFileException cause) {
+    private void requireDir(NoSuchFileException cause, Counter failures) {
         if (!Files.isDirectory(dir)) {
+            failures.increment();
             throw new UncheckedIOException("사진 폴더가 없다",
                     cause != null ? cause : new NoSuchFileException(dir.toString()));
         }
+    }
+
+    private static Counter failures(String operation) {
+        return Metrics.counter("rethere.photo.failures", "operation", operation);
     }
 
     private static void deleteTemp(Path temp, IOException cause) {
