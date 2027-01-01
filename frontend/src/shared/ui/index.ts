@@ -1,5 +1,6 @@
 export { Button, ButtonLink } from './Button';
 export { Chips } from './Chips';
+export { ConfirmDialog } from './ConfirmDialog';
 export { Crumb } from './Crumb';
 export { Dialog } from './Dialog';
 export { default as FilterInput } from './FilterInput';
