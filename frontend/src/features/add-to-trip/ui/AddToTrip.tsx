@@ -16,7 +16,7 @@ export function AddToTrip({ place, className }: { place: PlaceDetail; className?
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button look="ink" className={`${styles.open} ${className ?? ''}`} onClick={() => asMember(() => setOpen(true))}>
+      <Button look="ink" className={`${styles.open} ${className ?? ''}`} onClick={() => asMember(() => setOpen(true), '여행에 담으려면')}>
         <Icon name="calendar-plus" size={19} />
         여행에 담기
       </Button>

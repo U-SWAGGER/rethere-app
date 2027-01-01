@@ -9,7 +9,7 @@ export function useReport(): [(target: Target) => void, ReactNode] {
   const asMember = useAsMember();
   const [target, setTarget] = useState<Target>();
   return [
-    (next) => asMember(() => setTarget(next)),
+    (next) => asMember(() => setTarget(next), 'reviewId' in next ? '리뷰를 신고하려면' : '수정을 요청하려면'),
     target && <ReportDialog target={target} onClose={() => setTarget(undefined)} />,
   ];
 }

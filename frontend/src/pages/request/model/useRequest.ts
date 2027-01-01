@@ -26,7 +26,7 @@ export function useRequest() {
   // 로그인하고 돌아오면 이어서 쓴다
   const login = (note?: string) => {
     sessionStorage.setItem(DRAFT, JSON.stringify(form));
-    openLogin(note);
+    openLogin(note, undefined, note ? undefined : '촬영지 찾기를 요청하려면');
   };
 
   const post = async (url: string, body?: object) => {

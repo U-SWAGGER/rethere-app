@@ -66,7 +66,7 @@ export function useSaved(): Saved {
       else if (me) {
         rememberPage(placeId);
         navigate('/join');
-      } else openLogin(undefined, placeId);
+      } else openLogin(undefined, placeId, '장소를 저장하려면');
     },
   };
 }

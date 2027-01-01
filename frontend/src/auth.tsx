@@ -11,7 +11,7 @@ export { useAuth, useMember } from '@/entities/user';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<Me | null>();
-  const [login, setLogin] = useState<{ error?: string; savePlaceId?: number }>();
+  const [login, setLogin] = useState<{ error?: string; savePlaceId?: number; why?: string }>();
 
   const reload = useCallback(async () => {
     const user = await api<Me>('/api/me').catch((e) => {
@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       me,
       reload,
-      openLogin: (error, savePlaceId) => setLogin({ error, savePlaceId }),
+      openLogin: (error, savePlaceId, why) => setLogin({ error, savePlaceId, why }),
       logout: async () => {
         await api('/api/logout', 'POST');
         setMe(null);
