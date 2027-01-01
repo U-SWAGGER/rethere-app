@@ -16,7 +16,7 @@ export default function LegalDialog({ title, onClose, children }: { title: strin
   };
 
   return (
-    <Dialog ref={ref} title={title} onClose={onClose}>
+    <Dialog ref={ref} title={title} onClose={onClose} wide>
       <div className={styles.legal} tabIndex={0} role="region" aria-label={`${title} 전문`} onClickCapture={openOutside}>
         {children}
       </div>

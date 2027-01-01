@@ -20,7 +20,6 @@ components/InviteFriends.tsx
 components/ItineraryImageDialog.tsx
 components/JustJoined.tsx
 components/Layout.tsx
-components/LegalDialog.tsx
 components/LinkMemberDialog.tsx
 components/LinkMyselfDialog.tsx
 components/ListDialog.tsx
@@ -73,7 +72,6 @@ old-pages/Been.tsx
 old-pages/Friends.tsx
 old-pages/Home.tsx
 old-pages/Invite.tsx
-old-pages/Join.tsx
 old-pages/Landing.tsx
 old-pages/LoginDone.tsx
 old-pages/MapView.tsx

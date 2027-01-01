@@ -85,19 +85,6 @@ body { margin: 0; background: var(--color-paper); }
 .ck { width:22px; height:22px; border:1px solid var(--line-dark); border-radius:4px; color:transparent; display:flex; align-items:center; justify-content:center; }
 .ck[data-on='true'] { border-color:var(--red); background:var(--red); color:white; }
 .agr { flex:1; min-height:48px; padding:0; border:0; background:transparent; text-align:left; display:flex; align-items:center; gap:10px; }
-.agA { width:100%; padding-bottom:4px; border-bottom:1px solid var(--line); }
-.agw { display:flex; align-items:center; gap:12px; }
-.agw .txt { justify-content:flex-end; }
-/* 가입할 때의 약관 동의 */
-.form > .ags { padding:0; border:0; }
-.ags .agr { min-height:52px; font-size:16px; }
-.ags .agA { margin-bottom:6px; padding-bottom:8px; font-size:17.500px; }
-.ags strong { font-weight:700; }
-.ags b { margin-right:4px; color:var(--muted); font-weight:700; }
-.ags b.must { color:var(--red); }
-.ags .ib { flex:none; margin-right:-10px; }
-.ags ~ .btn:disabled { opacity:.45; cursor:not-allowed; }
-.rs .agn { margin:-6px 34px 8px 32px; color:var(--muted); font-size:14px; line-height:21px; }
 
 /* 로그인 창. 디자인의 .dim은 <dialog>의 ::backdrop으로 대신한다 */
 .dlg { position:fixed; width:calc(100% - 36px); max-width:460px; margin:90px auto 0; color:var(--ink); padding:26px; border:1px solid var(--line); border-radius:7px; background:var(--sheet); box-shadow:var(--shadow); }
@@ -441,32 +428,6 @@ body { margin: 0; background: var(--color-paper); }
   .msel { left:10px; right:10px; width:auto; }
   /* 지도 동의 취소와 겹치지 않게 내린다 */
   .mm .mp-say { top:62px !important; }
-}
-
-/* 가입 화면의 창에서 읽는 글 */
-.rule { max-width:760px; margin-inline:auto; }
-.rs .rule h1 { margin-top:34px; }
-.rule h2 { display:flex; align-items:center; gap:9px; }
-/* 이용약관, 개인정보 처리방침 */
-.legal strong { font-weight:700; }
-.legal h3 { margin-top:18px; font-size:16.500px; font-weight:650; line-height:26px; }
-.legal table { width:100%; margin-top:10px; border-collapse:collapse; font-size:15px; line-height:25px; }
-.legal th, .legal td { padding:10px 12px; border:1px solid var(--line); text-align:left; vertical-align:top; }
-.legal th { font-weight:600; white-space:nowrap; }
-.legal td:first-child { width:30%; }
-.legal table + ul { margin-top:14px; }
-/* 가입 화면에서 글을 읽는 창. 제목은 두고 글만 움직인다 */
-.legal-dlg { max-width:720px; max-height:calc(100dvh - 72px); margin-block:auto; }
-.legal-dlg[open] { display:flex; flex-direction:column; }
-.legal-dlg .legal { width:100%; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
-.legal-dlg .legal .pl-lead { margin-top:0; }
-@media (max-width:640px) {
-  .legal table, .legal tbody, .legal tr, .legal td { display:block; }
-  .legal thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  .legal tr { margin-top:10px; padding:12px 14px; border:1px solid var(--line); border-radius:5px; }
-  .legal td, .legal td:first-child { width:auto; padding:0; border:0; }
-  .legal td + td { margin-top:6px; }
-  .legal td::before { content:attr(data-label); display:block; color:var(--muted); font-size:13px; line-height:20px; }
 }
 
 /* 지도 화면. 왼쪽이 목록이고 오른쪽이 지도다 */
