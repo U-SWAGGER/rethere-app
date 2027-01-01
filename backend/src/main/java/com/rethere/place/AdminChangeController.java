@@ -1,5 +1,6 @@
 package com.rethere.place;
 
+import com.rethere.global.access.AdminAccess;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -50,10 +51,12 @@ class AdminChangeController {
 
     private final JdbcClient jdbc;
     private final PlaceEdits edits;
+    private final AdminAccess access;
 
-    AdminChangeController(JdbcClient jdbc, PlaceEdits edits) {
+    AdminChangeController(JdbcClient jdbc, PlaceEdits edits, AdminAccess access) {
         this.jdbc = jdbc;
         this.edits = edits;
+        this.access = access;
     }
 
     /**
@@ -77,7 +80,9 @@ class AdminChangeController {
     @GetMapping
     List<Change> list(@RequestParam int placeId) {
         Map<String, String> now = current(placeId);
-        return steps(placeId, now).stream().map(s -> {
+        List<Step> steps = steps(placeId, now);
+        access.members(steps.stream().map(s -> s.first().userId()).toList());
+        return steps.stream().map(s -> {
             String before = text(s.field(), s.before());
             String after = text(s.field(), s.after());
             return new Change(s.first().id(), s.first().changedAt(), s.first().who(), s.field(), before, after,

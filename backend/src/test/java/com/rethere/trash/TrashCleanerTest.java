@@ -55,6 +55,19 @@ class TrashCleanerTest {
     }
 
     @Test
+    void 일_년이_지난_관리자의_접속_기록만_지운다() {
+        jdbc.update("""
+                INSERT INTO admin_access_logs (admin_id, accessed_at, ip, action)
+                VALUES (1, now() - interval '1 year', '203.0.113.7', '지난 것'),
+                       (1, now() - interval '1 year' + interval '1 minute', '203.0.113.7', '남는 것')
+                """);
+
+        cleaner.clean();
+
+        assertThat(jdbc.queryForList("SELECT action FROM admin_access_logs", String.class)).containsExactly("남는 것");
+    }
+
+    @Test
     void 지출과_메모가_있는_여행도_모두_함께_없앤다() {
         int old = trip("now() - interval '30 days'");
         int member = jdbc.queryForObject("SELECT id FROM trip_members WHERE trip_id = ?", Integer.class, old);
