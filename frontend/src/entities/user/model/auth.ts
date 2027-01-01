@@ -32,3 +32,14 @@ export function useMember() {
   }, [me === undefined]);
   return me?.joined ? me : null;
 }
+
+/** 가입한 사람만 하는 일을 단추에 건다. 로그인하지 않았으면 로그인 창을, 가입을 끝내지 않았으면 가입 화면을 연다 */
+export function useAsMember() {
+  const { me, openLogin } = useAuth();
+  const navigate = useNavigate();
+  return (run: () => void) => {
+    if (me?.joined) run();
+    else if (me) navigate('/join');
+    else openLogin();
+  };
+}
