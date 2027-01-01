@@ -1,0 +1,91 @@
+.open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.field {
+  min-width: 0;
+  font-weight: 600;
+  display: grid;
+  gap: 6px;
+}
+.field small {
+  color: var(--color-brown);
+  font-size: 14px;
+  font-weight: 400;
+}
+.field input,
+.field select,
+.create > input,
+.trips select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--color-brown);
+  border-radius: 12px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.done p,
+.error {
+  margin-top: 14px;
+}
+.done {
+  color: var(--color-green);
+}
+.error {
+  color: var(--color-brick);
+}
+
+.trips {
+  margin-top: 16px;
+}
+.trips li {
+  padding: 14px 0;
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.trips li > div {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.trips strong {
+  font-size: 17px;
+  font-weight: 600;
+  display: block;
+}
+.trips small {
+  color: var(--color-brown);
+  font-size: 14px;
+}
+.trips select {
+  width: auto;
+  flex: 0 1 auto;
+}
+
+.create {
+  margin-top: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-line);
+  display: grid;
+  gap: 12px;
+}
+.create h3 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}

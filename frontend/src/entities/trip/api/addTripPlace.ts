@@ -2,7 +2,7 @@ import { api, ApiError } from '@/shared/api';
 import type { TripPlace, Warning } from '@/shared/api';
 
 /** day가 null이면 "날짜를 안 정한 곳"에 넣는다. confirmed는 경고를 보고도 넣겠다고 했을 때만 참이다 */
-type Add = { placeId: number; day: number | null; confirmed?: boolean };
+type Add = { placeId: number; day: number | null; memo?: string | null; confirmed?: boolean };
 
 /**
  * 촬영지 한 곳을 여행에 담는다. 쉬는 날이나 사유지, 통제면 담지 않고 경고를 돌려준다. 물어보고 confirmed로 다시 부른다.
