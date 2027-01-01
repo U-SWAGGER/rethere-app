@@ -47,6 +47,18 @@ const check = (more: Record<string, string> = {}, legacy = LEGACY) =>
 
 test('지킨 예시는 통과한다', () => assert.deepEqual(check(), []));
 
+/** 여행 화면의 묶음. pages/trip에는 index.ts를 두지 않고, 그 아래의 폴더 하나가 슬라이스 하나다 */
+const TRIP = {
+  'pages/trip/plan/index.ts': "export { Trip } from './ui/Trip';",
+  'pages/trip/plan/ui/Trip.tsx': "import { events } from '../model/events';\nexport const Trip = events;",
+  'pages/trip/plan/model/events.ts': "export const events = () => new EventSource('/api');",
+  'pages/trip/form/index.ts': "export { TripForm } from './ui/TripForm';",
+  'pages/trip/form/ui/TripForm.tsx': 'export const TripForm = 1;',
+};
+
+test('묶음 안의 화면도 index.ts로 가져온다', () =>
+  assert.deepEqual(check({ ...TRIP, 'components/Old.tsx': "import { Trip } from '@/pages/trip/plan';\nexport default Trip;" }), []));
+
 const BAD: [string, Record<string, string>, RegExp][] = [
   ['옛 폴더에 새 컴포넌트', { 'components/New.tsx': '' }, /^components\/New\.tsx: 새 파일은/],
   ['옛 폴더에 새 화면', { 'pages/New.tsx': '' }, /^pages\/New\.tsx: 새 파일은/],
@@ -59,6 +71,8 @@ const BAD: [string, Record<string, string>, RegExp][] = [
   ['백틱으로 옛 파일을 가져옴', { 'pages/works/ui/Lazy.tsx': 'export default import(`../../../dates.ts`);' }, /옮기지 않은 dates\.ts/],
   ['변수로 가져옴', { 'pages/works/ui/Lazy.tsx': 'export default (p: string) => import(p);' }, /따옴표로 적은 경로만/],
   ['옛 파일이 슬라이스의 안쪽을 가져옴', { 'components/Old.tsx': "import '@/entities/place/ui/Card';" }, /index\.ts로 가져온다/],
+  ['옛 파일이 묶음 안 화면의 안쪽을 가져옴', { ...TRIP, 'components/Old.tsx': "import '@/pages/trip/plan/ui/Trip';" }, /index\.ts로 가져온다/],
+  ['여행 일정이 아닌 여행 화면에서 EventSource', { ...TRIP, 'pages/trip/form/model/x.ts': "export default new EventSource('/api');" }, /EventSource를 바로 쓴다/],
   ['화면에서 fetch', { 'pages/works/ui/Lazy.tsx': "export default fetch('/api/works');" }, /fetch를 바로 쓴다/],
   ['화면에서 localStorage', { 'pages/works/ui/Lazy.tsx': "export default localStorage.getItem('a');" }, /브라우저 저장소를 바로 쓴다/],
   ['화면에서 EventSource', { 'pages/works/ui/Lazy.tsx': "export default new EventSource('/api');" }, /EventSource를 바로 쓴다/],
@@ -99,11 +113,26 @@ function steiger(name: string, files: Record<string, string>) {
 
 test('Steiger는 지킨 예시를 통과시킨다', () => assert.deepEqual(steiger('good', GOOD), { status: 0, rules: [] }));
 
+/** pages에 바로 둔 폴더가 모두 n개가 되게 더한다. GOOD에 works가 있다 */
+const pages = (n: number) =>
+  Object.fromEntries(
+    Array.from({ length: n - 1 }, (_, i) => [
+      [`pages/screen-${i}/index.ts`, "export { A } from './ui/A';"],
+      [`pages/screen-${i}/ui/A.tsx`, 'export const A = 1;'],
+    ]).flat(),
+  );
+
+test('Steiger는 묶음 안의 화면을 pages의 20개에 세지 않는다', () =>
+  assert.deepEqual(steiger('group', { ...GOOD, ...pages(20), ...TRIP }), { status: 0, rules: [] }));
+
 for (const [name, files, rule] of [
   ['up', { 'entities/place/ui/Card.tsx': "import { save } from '@/features/save';\nexport const Card = save;" }, 'fsd/forbidden-imports'],
   ['across', { 'features/other/index.ts': "export { a } from './model/a';", 'features/other/model/a.ts': "import { save } from '@/features/save';\nexport const a = save;" }, 'fsd/forbidden-imports'],
   ['inside', { 'pages/works/ui/Lazy.tsx': "import { Card } from '@/entities/place/ui/Card';\nexport default Card;" }, 'fsd/no-public-api-sidestep'],
   ['inside-relative', { 'pages/works/ui/Lazy.tsx': "import { Card } from '../../../entities/place/ui/Card';\nexport default Card;" }, 'fsd/no-public-api-sidestep'],
+  ['many', pages(21), 'fsd/excessive-slicing'],
+  ['across-in-group', { ...TRIP, 'pages/trip/form/ui/TripForm.tsx': "import { Trip } from '@/pages/trip/plan';\nexport const TripForm = Trip;" }, 'fsd/forbidden-imports'],
+  ['index-in-group', { ...TRIP, 'pages/trip/index.ts': "export { Trip } from './plan';" }, 'fsd/no-segmentless-slices'],
   ['no-index', { 'entities/work/ui/Row.tsx': 'export const Row = 1;' }, 'fsd/public-api'],
 ] as [string, Record<string, string>, string][])
   test(`Steiger가 잡는다: ${name}`, () => {

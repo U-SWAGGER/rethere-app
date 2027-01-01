@@ -5,15 +5,15 @@ import { posix } from 'node:path';
 
 /** 새 구조로 옮긴 파일. 옛 화면은 old-pages에 있고, pages에는 폴더만 둔다 */
 const MOVED = /^(app|widgets|features|entities|shared|pages\/[^/]+)\//;
-/** 밖에서 가져와도 되는 파일. app과 shared는 슬라이스 없이 바로 나눈다 */
-const DOOR = /^(app|pages|widgets|features|entities|shared)\/[^/]+\/index\.tsx?$/;
+/** 밖에서 가져와도 되는 파일. app과 shared는 슬라이스 없이 바로 나눈다. pages/trip은 여행 화면의 묶음이라 한 단계 더 들어간다 */
+const DOOR = /^((app|pages|widgets|features|entities|shared)\/[^/]+|pages\/trip\/[^/]+)\/index\.tsx?$/;
 const CODE = /\.(tsx?|css)$/;
 const IMAGE = /\.(png|jpe?g|webp|svg|gif|avif)$/;
 
 /** 브라우저의 기능을 바로 써도 되는 파일. 앞은 옮기기 전, 뒤는 옮긴 뒤의 자리다. 더하려면 PR에 까닭을 적는다 */
 const BROWSER: [string, RegExp, RegExp][] = [
   ['fetch', /\bfetch\s*\(/, /^shared\/api\/.+$/],
-  ['EventSource', /\bEventSource\b/, /^(useTripEvents\.ts|pages\/trip\/model\/.+)$/],
+  ['EventSource', /\bEventSource\b/, /^(useTripEvents\.ts|pages\/trip\/plan\/model\/.+)$/],
   [
     '브라우저 저장소',
     /\b(local|session)Storage\b/,
