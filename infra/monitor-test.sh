@@ -56,7 +56,7 @@ loki() { # LogQL. 최근 한 시간
 slack() { docker logs rethere-montest-slack 2>/dev/null; }
 
 clean
-service build -q
+built=$(service build 2>&1) || { echo "$built" | tail -40; fail "이미지를 만들지 못했다"; }
 service up -d --wait --wait-timeout 180 >/dev/null 2>&1 || fail "서비스가 켜지지 않는다"
 monitor up -d --wait --wait-timeout 180 >/dev/null 2>&1 || fail "모니터링이 켜지지 않는다"
 docker run -d --name rethere-montest-slack --network rethere-montest-monitor_default --network-alias fake-slack "$NODE_IMAGE" \
