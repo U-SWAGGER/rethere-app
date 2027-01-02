@@ -6,7 +6,7 @@ import { PlaceCards, WorkCards } from './Picks';
 import PlaceIndex from './PlaceIndex';
 import Section from './Section';
 
-// 로그인 전 첫 화면. 첫 문구는 팀이 아직 정하지 않아 전의 것을 그대로 쓴다 [미정] (#264)
+// 로그인 전 첫 화면. 첫 문구는 SNS, 발표와 같은 말을 쓴다. 줄이면 모든 곳이 확인된 것처럼 읽힌다 (docs/01, #264)
 export default function Landing() {
   const data = useHomeData(4);
   const others = data?.places.slice(1) ?? [];
@@ -17,15 +17,18 @@ export default function Landing() {
         kick="장면을 채집하는 여행"
         title={
           <>
-            화면을 지나
-            <br />그 장소까지.
+            추억 속 그 장면,
+            <br />
+            진짜 찍은 곳인지
+            <br />
+            확인하고 떠나요.
           </>
         }
         lead={
           <>
-            오래 기억하고 싶은 장면이 있나요?
+            드라마와 영화의 촬영지를 찾고,
             <br />
-            화면 밖으로 나와, 지금의 그 자리를 찾아갑니다.
+            함께 갈 일정까지 짜 보세요.
           </>
         }
         placeholder="작품이나 장소 이름을 입력해 보세요"
