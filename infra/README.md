@@ -257,7 +257,43 @@ TRUSTED_PROXIES=<CloudFront가 들어오는 IP 범위>
 
 8. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. 브라우저의 개발자 도구에서 `XSRF-TOKEN` 쿠키에 `Secure`가 있는지 본다. DB에 밖에서 접속되지 않는 것도 본다.
 
-**새 코드를 올릴 때**는 서버의 `/opt/rethere`에서 `git pull --ff-only`를 하고 6번을 다시 한다. 저장소에 병합해도 서버는 저절로 바뀌지 않는다. 자동 배포는 #248에서 만든다. 켜 둔 채로 이미지를 만들면 메모리가 빠듯할 수 있다. 4GB 서버에서 이미지 두 개를 만드는 데 최대 3.0GB(PC에서 잰 값), 백엔드가 0.6GB쯤 쓴다. 그래서 스왑 2GB를 둔다. **켜 둔 채로 다시 만드는 것은 아직 해 보지 않았다.**
+## 새 버전 올리기와 되돌리기
+
+저장소에 병합해도 서버는 저절로 바뀌지 않는다. 자동 배포는 #248에서 만든다. 그전까지는 `develop`의 CI가 통과한 것을 모아서 손으로 올린다. 서버에 Session Manager로 들어가 `sudo -i`를 하고 `/opt/rethere`에서 한다.
+
+**올리기.** 1번은 이미지를 만들기 전에 한다. 만든 뒤에 하면 되돌릴 것이 새 버전으로 덮인다.
+
+```bash
+# 1. 지금 버전을 보관한다
+docker tag rethere-deploy-backend:latest rethere-deploy-backend:prev
+docker tag rethere-deploy-web:latest rethere-deploy-web:prev
+
+# 2. 새 코드를 받아 이미지를 만든다. 이때는 사이트가 켜져 있다
+git log -1 --oneline
+git pull --ff-only
+docker compose --env-file .env -f infra/compose.deploy.yaml build
+
+# 3. 바꾼다. 여기서 잠깐 끊긴다
+docker compose --env-file .env -f infra/compose.deploy.yaml up -d --wait
+```
+
+- 바뀐 것만 새로 켜진다. 화면만 바뀌면 백엔드는 그대로다. **백엔드가 바뀌면 로그인한 사람이 모두 로그아웃된다.** 로그인 정보가 백엔드의 메모리에 있다.
+- 새 `V….sql`이 있으면 켜질 때 DB의 표도 바뀐다. 올리기 전에 `git fetch && git diff --stat HEAD..origin/develop -- backend/src/main/resources/db`로 보고, 있으면 RDS에서 스냅샷을 먼저 찍는다.
+
+**되돌리기.** 보관한 이미지를 쓰므로 다시 만들지 않는다.
+
+```bash
+docker tag rethere-deploy-backend:prev rethere-deploy-backend:latest
+docker tag rethere-deploy-web:prev rethere-deploy-web:latest
+docker compose --env-file .env -f infra/compose.deploy.yaml up -d --wait
+```
+
+- 코드는 새것이고 켜진 것만 옛것이다. 이 상태에서 `build`를 하면 다시 새 버전이 된다.
+- **DB는 되돌아가지 않는다.** 표가 바뀐 버전에서 되돌리는 것은 해 보지 않았다. 그때는 옛 코드가 새 표에서 켜지는지부터 본다.
+
+2027-01-02에 화면만 바뀐 버전으로 올리고, 되돌리고, 다시 올려 봤다 (#51). 세 번 모두 6초쯤 걸렸다. 켜 둔 채로 화면의 이미지를 만든 뒤에도 메모리가 2.6GB 남았다. 백엔드까지 함께 만드는 것은 아직 해 보지 않았다. PC에서 재니 두 이미지를 만드는 데 최대 3.0GB를 썼고 백엔드가 0.6GB쯤 쓰므로, 4GB 서버에서는 스왑 2GB까지 쓸 수 있다.
+
+## 서버에서 지우면 안 되는 것
 
 인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다. 올린 사진이 모두 사라지고 되돌릴 수 없다.** 인증서도 다시 받아야 하는데, 자주 받으면 발급이 한동안 막힌다.
 
