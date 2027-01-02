@@ -295,6 +295,8 @@ docker compose --env-file .env -f infra/compose.deploy.yaml up -d --wait
 
 ## 서버에서 지우면 안 되는 것
 
+사이트가 이상하거나 DB를 되살려야 하면 [장애 대응과 복구](../docs/27-장애대응과복구.md)를 본다.
+
 인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다. 올린 사진이 모두 사라지고 되돌릴 수 없다.** 인증서도 다시 받아야 하는데, 자주 받으면 발급이 한동안 막힌다.
 
 접속 기록(`web_logs` 볼륨)도 `down -v`를 하면 사라진다. 전체 IP가 있으므로 다른 컨테이너에 연결하지 않고 백업에서 뺀다. web의 상태가 `unhealthy`이면 `logs web`에서 `access-log`를 본다. 지우는 일이 멈춘 것일 수 있다.
