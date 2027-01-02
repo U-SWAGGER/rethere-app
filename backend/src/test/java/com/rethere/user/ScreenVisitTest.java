@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.rethere.SharedDb;
+import jakarta.persistence.EntityManager;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,6 +38,9 @@ class ScreenVisitTest {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    EntityManager entities;
 
     @Test
     void 동의한_사람의_방문만_날짜와_화면마다_센다() throws Exception {
@@ -153,6 +157,8 @@ class ScreenVisitTest {
         int blocked = TestUsers.member(jdbc);
         agree(blocked);
         jdbc.update("UPDATE users SET blocked_at = now(), blocked_reason = '지어낸 까닭' WHERE id = ?", blocked);
+        // 이 시험은 한 트랜잭션이라, 동의할 때 읽은 회원이 남아 있으면 정지한 것이 보이지 않는다. 서버는 요청마다 새로 읽는다
+        entities.clear();
 
         for (int id : new int[] {off, notJoined, blocked}) {
             send(id, "{\"screen\":\"HOME\",\"channel\":\"THREADS\"}").andExpect(status().isNoContent());
