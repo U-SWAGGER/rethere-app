@@ -2,21 +2,21 @@
 
 **Re:There("다시 그곳에")** 는 예전 드라마와 영화의 촬영지를 찾아, 그때의 장면과 지금의 모습을 이어 주는 서비스다. 이 저장소에는 서비스의 코드와 문서를 둔다.
 
-**지금은 문서, 개발용 DB, 백엔드와 프론트엔드의 뼈대가 있다.** 기능은 아직 없다. 자세한 상태는 [HANDOFF.md](HANDOFF.md)에 있다.
+**작품과 장소 찾기, 지도, 여행 일정과 함께 편집, 정산, 방문 리뷰, 여행 기록, 알림, 운영 화면이 있다.** 중간발표(2027-01-14)를 준비하고 있다. 자세한 상태는 [HANDOFF.md](HANDOFF.md)에 있다.
 
 ## 구조
 
 | 위치 | 내용 | 지금 |
 | --- | --- | --- |
-| `backend/` | Spring Boot. Flyway 파일도 여기에 둔다 | 뼈대와 `V1`만 있음 |
-| `frontend/` | React + Vite | 머리말, 꼬리말, 빈 화면만 있음 |
-| `infra/` | 개발용 DB, 배포용 구성 | 있음. AWS에는 아직 올리지 않음 |
-| `contracts/` | 초기 데이터를 받는 약속, 표 초안 | 있음 |
+| `backend/` | Spring Boot. Flyway 파일도 여기에 둔다 | 기능이 있음. 정산과 리뷰는 수업의 4계층으로 옮겼고 나머지는 발표 뒤에 옮긴다 ([20](docs/20-이벤트스토밍과백엔드구조.md)) |
+| `frontend/` | React + Vite | 사용자 화면은 모두 새 디자인과 FSD 구조로 옮김. 운영 화면은 발표 뒤에 옮긴다 ([23](docs/23-프론트구조.md)) |
+| `infra/` | 개발용 DB, 배포용 구성, 모니터링 | 있음. 2027-01-02에 AWS에 처음 올렸다. 자동 배포는 아직 없다 |
+| `contracts/` | 초기 데이터를 받는 약속 | `data-v6`까지 받음 |
 | `docs/` | 기획과 설계 | 있음 |
 
 ## 개발용 DB 켜기
 
-Docker가 필요하다. 저장소 맨 위에서 실행한다.
+Docker가 필요하다. 저장소 맨 위에서 실행한다. 표와 초기 데이터는 백엔드를 처음 켤 때 들어간다.
 
 ```bash
 cp .env.example .env      # 비밀번호를 채운다
@@ -39,14 +39,24 @@ cd backend
 
 ## 프론트엔드 켜기
 
-Node.js 24가 필요하다. 아직 API를 부르지 않아서 백엔드 없이도 켜진다.
+Node.js 24가 필요하다. 작품과 장소는 백엔드에서 받으므로 백엔드를 먼저 켠다. 개발할 때는 `/api`로 가는 요청이 8080으로 넘어간다.
 
 ```bash
 cd frontend
 npm ci
 npm run dev            # http://localhost:5173
+npm test               # 시험
+npm run fsd            # 구조 검사
 npm run build          # 타입 검사와 빌드
 ```
+
+작품과 장소는 키가 없어도 볼 수 있다. 아래는 저장소 맨 위의 `.env`에 키를 적어야 나온다. 키는 팀원에게 받고, 적은 뒤에는 백엔드와 프론트엔드를 다시 켠다.
+
+| 기능 | 적을 것 |
+| --- | --- |
+| 로그인 | `KAKAO_CLIENT_ID`와 `KAKAO_CLIENT_SECRET`. 네이버와 구글도 같은 모양이다 |
+| 지도 | `VITE_NAVER_MAP_CLIENT_ID` |
+| 카카오톡으로 보내기 | `VITE_KAKAO_JAVASCRIPT_KEY` |
 
 ## 배포할 때와 같은 모양으로 켜기
 
@@ -82,4 +92,4 @@ npm run build          # 타입 검사와 빌드
 
 ## 데이터 버전
 
-받은 데이터가 아직 없다. 받으면 `contracts/data.lock.json`에 버전이 적힌다.
+`data-v6`까지 받았다 (2026-12-29). 작품 209편과 장소 108곳이 있다. 버전은 `contracts/data.lock.json`에, 받는 방법은 [contracts](contracts/README.md)에 있다.

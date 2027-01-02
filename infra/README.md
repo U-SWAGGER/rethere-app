@@ -201,7 +201,7 @@ TRUSTED_PROXIES=<CloudFront가 들어오는 IP 범위>
 
    | 칸 | 고를 것 |
    | --- | --- |
-   | 엔진, 크기 | PostgreSQL 18, `db.t4g.micro`, 단일 AZ, gp3 20GB, 자동 조정 끄기 |
+   | 엔진, 크기 | PostgreSQL 18, `db.t4g.micro`, 단일 AZ, gp3 20GB, 자동 조정 끄기, 암호화 켜기 |
    | 마스터 사용자, 비밀번호 | `rethere`, **자체 관리**. Secrets Manager가 관리하게 하면 기본으로 7일마다 비밀번호가 바뀌어 서버가 DB에 들어가지 못한다 |
    | 네트워크 | 퍼블릭 액세스 **아니요**, `team-swagger-db-sg`만 |
    | 추가 구성 | 초기 데이터베이스 이름 `rethere`(비우면 DB가 없어 켜지지 않는다), 백업 7일, 삭제 방지 켜기 |
@@ -278,7 +278,7 @@ docker compose --env-file .env -f infra/compose.deploy.yaml up -d --wait
 ```
 
 - 바뀐 것만 새로 켜진다. 화면만 바뀌면 백엔드는 그대로다. **백엔드가 바뀌면 로그인한 사람이 모두 로그아웃된다.** 로그인 정보가 백엔드의 메모리에 있다.
-- 새 `V….sql`이 있으면 켜질 때 DB의 표도 바뀐다. 올리기 전에 `git fetch && git diff --stat HEAD..origin/develop -- backend/src/main/resources/db`로 보고, 있으면 RDS에서 스냅샷을 먼저 찍는다.
+- 새 `V….sql`이 있으면 켜질 때 DB의 표도 바뀐다. 올리기 전에 `git fetch && git diff --stat HEAD..origin/develop -- backend/src/main/resources/db`로 보고, 있으면 RDS에서 스냅샷을 먼저 찍는다. **직접 찍은 스냅샷은 저절로 지워지지 않는다.** 배포를 확인하면 지우고, 늦어도 찍은 날부터 7일 안에 지운다. 처리방침에 지운 정보가 백업에 최대 7일 남는다고 적었기 때문이다 (#197).
 
 **되돌리기.** 보관한 이미지를 쓰므로 다시 만들지 않는다.
 
