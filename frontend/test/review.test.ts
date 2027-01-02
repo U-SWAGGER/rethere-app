@@ -15,9 +15,8 @@ test('작품 고르기: 처음에 5편, 나머지는 찾아야 나오고 고른 
 
 test('리뷰: 꼭 고르는 것이 빠지면 이름을 알려준다', () => {
   const draft = { visitedOn: '2027-01-14', workIds: [1], noWork: false, rating: 4, status: 'SAME', statusNote: '' } as const;
-  const check = (change: object) => missing({ ...draft, workIds: [1], ...change }, '2027-01-14');
+  const check = (change: object) => missing({ ...draft, workIds: [1], ...change });
   assert.deepEqual(check({}), []);
-  assert.deepEqual(check({ visitedOn: '2027-01-15' }), ['오늘까지의 다녀온 날짜']);
   assert.deepEqual(check({ workIds: [], noWork: true }), []);
   assert.deepEqual(check({ status: 'OTHER', statusNote: ' ' }), ['기타에 적을 한 줄']);
   assert.deepEqual(check({ visitedOn: '', workIds: [], rating: 0, status: '' }), [

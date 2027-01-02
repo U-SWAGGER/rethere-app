@@ -13,12 +13,14 @@ const CONTENT_MAX = 500;
 
 export default function Form({ place, review }: { place: PlaceDetail; review?: MyReview }) {
   const r = useReviewForm(place, review);
-  const { today, visitedOn, status } = r;
+  const { today, visitedOn, late, status } = r;
 
   if (r.done) return <Done place={place} tripId={r.tripId} waiting={r.waiting} saving={r.saving} onResend={r.resend} />;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    // 단추는 화면 아래에 붙어 있어서, 눌러도 안 되는 까닭이 보이게 올려 준다
+    if (late) document.getElementById('visited-late')?.scrollIntoView({ block: 'center' });
     void r.save();
   };
 
@@ -46,7 +48,7 @@ export default function Form({ place, review }: { place: PlaceDetail; review?: M
               type="date"
               className={styles.date}
               aria-label="다녀온 날짜"
-              aria-invalid={visitedOn > today}
+              aria-invalid={late}
               aria-describedby="visited-late"
               max={today}
               value={visitedOn}
@@ -54,7 +56,7 @@ export default function Form({ place, review }: { place: PlaceDetail; review?: M
             />
           </div>
           <p id="visited-late" role="alert" className={styles.late}>
-            {visitedOn > today && '오늘까지의 날짜만 고를 수 있어요.'}
+            {late && '오늘까지의 날짜만 고를 수 있어요.'}
           </p>
         </fieldset>
 
@@ -178,7 +180,7 @@ export default function Form({ place, review }: { place: PlaceDetail; review?: M
         <div className={styles.send}>
           {r.problem && <p role="alert">{r.problem}</p>}
           <div>
-            <Button look="ink" type="submit" aria-disabled={r.saving}>
+            <Button look="ink" type="submit" aria-disabled={r.saving || late}>
               {r.saving ? '저장하는 중' : review ? '고친 내용 저장' : '기록 남기기'}
             </Button>
             <ButtonLink to={review ? '/records' : `/places/${place.id}`}>그만두기</ButtonLink>
