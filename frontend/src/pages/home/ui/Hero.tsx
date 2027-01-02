@@ -1,39 +1,60 @@
-import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router';
-import { SearchBox, TRY_WORDS } from '@/features/search';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { SearchBox } from '@/features/search';
+import { ButtonLink, Icon } from '@/shared/ui';
+import { Logo } from '@/widgets/layout';
 import type { HomeData } from '../model/useHomeData';
+import Film from './Film';
 import styles from './Hero.module.css';
-import PlaceFrame from './PlaceFrame';
+import Postmark from './Postmark';
 
-type Props = { kick: string; title: ReactNode; lead: ReactNode; placeholder: string; tryLabel?: string; data?: HomeData };
+type Props = { title: string; lead?: string; data?: HomeData };
 
-// 첫 자리. 왼쪽은 글과 찾기 칸, 오른쪽은 고정한 첫 장소다. 장소를 받지 못하면 왼쪽만 남는다
-export default function Hero({ kick, title, lead, placeholder, tryLabel, data }: Props) {
+// 첫 자리. 왼쪽은 글, 오른쪽은 필름이고 그 아래에 찾기 칸과 인기 작품이 있다
+export default function Hero({ title, lead, data }: Props) {
   const navigate = useNavigate();
+  const [scene, setScene] = useState(0);
   const find = (q: string) => navigate(`/search?q=${encodeURIComponent(q)}`);
-  const main = data?.places[0];
+  const works = data?.works.slice(0, 5) ?? [];
 
   return (
-    <section className={styles.hero} data-solo={data && !main}>
+    <section className={styles.hero}>
+      <Film works={data?.works} no={scene} onScene={setScene} />
+      <Postmark id="hero-mark" className={styles.mark} />
       <div className={styles.copy}>
-        <p className={styles.kick}>{kick}</p>
+        <p className={styles.kick}>TRAVEL • FILM • MEMORY</p>
+        <div className={styles.logo}>
+          <Logo />
+        </div>
         <h1>{title}</h1>
-        <p className={styles.lead}>{lead}</p>
-        <div className={styles.find}>
-          <SearchBox label="작품이나 장소 이름으로 찾기" placeholder={placeholder} value="" onSubmit={find} />
-        </div>
-        <div className={styles.words}>
-          {tryLabel && <span>{tryLabel}</span>}
-          {TRY_WORDS.map((word) => (
-            <button key={word} type="button" onClick={() => find(word)}>
-              {word}
-            </button>
-          ))}
-        </div>
+        {lead && <p className={styles.lead}>{lead}</p>}
+        <ButtonLink look="ink" to="/works" className={styles.start}>
+          지금 시작하기
+          <Icon name="arrow-right" size={20} />
+        </ButtonLink>
       </div>
-      {/* 받는 동안 자리를 비워 둔다. 글이 밀리지 않는다 */}
-      {!data && <div className={styles.wait} />}
-      {main && data.lead && <PlaceFrame place={main} work={data.lead} big />}
+      <div className={styles.search}>
+        <div className={styles.find}>
+          <SearchBox label="작품이나 장소 이름으로 찾기" placeholder="작품, 장소, 지역을 찾아보세요" value="" onSubmit={find} />
+        </div>
+        {works.length > 0 && (
+          <div className={styles.popular}>
+            <strong id="popular">인기 작품 바로가기</strong>
+            <nav aria-labelledby="popular">
+              {/* 필름의 가운데에 있는 작품을 채워 보여준다 */}
+              {works.map((w, i) => (
+                <Link key={w.id} to={`/works/${w.id}`} data-on={i === scene}>
+                  {w.title}
+                </Link>
+              ))}
+            </nav>
+            <Link to="/works" className={styles.all}>
+              전체 보기
+              <Icon name="arrow-right" size={18} stroke={1.6} />
+            </Link>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

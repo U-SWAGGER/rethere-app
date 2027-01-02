@@ -1,15 +1,17 @@
 import { Link } from 'react-router';
+import { useSaved } from '@/features/save-place';
 import type { WorkDetail, WorkItem, WorkPlace } from '@/shared/api';
-import PlaceFrame from './PlaceFrame';
 import styles from './Picks.module.css';
+import SceneCard from './SceneCard';
 
-/** 고정한 장소의 둘째부터. 첫째는 첫 자리에 있다 */
+/** 고정한 장소 네 곳. 영진해변이 맨 앞이다 (#252) */
 export function PlaceCards({ places, work }: { places: WorkPlace[]; work: WorkDetail }) {
+  const saved = useSaved();
   return (
     <ul className={styles.places}>
-      {places.map((p) => (
+      {places.map((p, i) => (
         <li key={p.id}>
-          <PlaceFrame place={p} work={work} />
+          <SceneCard place={p} work={work} no={i + 1} saved={saved} />
         </li>
       ))}
     </ul>

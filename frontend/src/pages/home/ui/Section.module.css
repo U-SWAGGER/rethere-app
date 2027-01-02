@@ -1,6 +1,6 @@
 .section {
   max-width: 1200px;
-  margin: 64px auto 0;
+  margin: 33px auto 0;
   padding: 0 32px;
 }
 .head {
@@ -12,7 +12,7 @@
   font-size: 24px;
   font-weight: 600;
   line-height: 1.35;
-  letter-spacing: 0;
+  letter-spacing: 0.01em;
 }
 .head::before {
   content: '';
@@ -20,7 +20,7 @@
   height: 1px;
   flex: 1;
   order: 1;
-  background: var(--color-line);
+  background: linear-gradient(90deg, var(--color-brown), var(--color-line) 60%, transparent);
 }
 .head a {
   min-height: 44px;
@@ -44,7 +44,7 @@
 
 @media (max-width: 700px) {
   .section {
-    margin-top: 44px;
+    margin-top: 22px;
     padding: 0 20px;
   }
   .head {
@@ -52,9 +52,12 @@
   }
   .head::before {
     min-width: 0;
+    background: none;
   }
   .head h2 {
-    font-size: 20px;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   .lead {
     font-size: 16px;

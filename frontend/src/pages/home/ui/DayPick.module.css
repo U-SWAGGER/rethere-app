@@ -1,0 +1,132 @@
+.band {
+  position: relative;
+  max-width: 1136px;
+  min-height: 148px;
+  margin: 33px auto 0;
+  padding: 36px 48px 36px 232px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 92px 44%, color-mix(in srgb, var(--color-border) 75%, var(--color-hover)), transparent 190px),
+    linear-gradient(90deg, var(--color-brown-dark), var(--color-film) 32%, var(--color-brown-dark) 62%, var(--color-film) 84%);
+  color: var(--color-paper-deep);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.band::after {
+  --corner: linear-gradient(var(--color-border), var(--color-border)) no-repeat;
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    var(--corner) 16px 16px / 21px 1px,
+    var(--corner) 16px 16px / 1px 21px,
+    var(--corner) calc(100% - 16px) 16px / 21px 1px,
+    var(--corner) calc(100% - 16px) 16px / 1px 21px,
+    var(--corner) 16px calc(100% - 16px) / 21px 1px,
+    var(--corner) 16px calc(100% - 16px) / 1px 21px,
+    var(--corner) calc(100% - 16px) calc(100% - 16px) / 21px 1px,
+    var(--corner) calc(100% - 16px) calc(100% - 16px) / 1px 21px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.camera {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 232px;
+  height: 100%;
+}
+.body {
+  fill: var(--color-film);
+}
+.hole {
+  fill: color-mix(in srgb, var(--color-border) 60%, var(--color-brown));
+}
+.text {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.text span {
+  color: var(--color-border);
+}
+.text h2 {
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+.text p {
+  font-size: 17px;
+  font-weight: 500;
+}
+.choice {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choice button,
+.choice a {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font-size: 16px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.choice button:hover,
+.choice a:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choice a {
+    animation: pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.choice :focus-visible {
+  outline: 2px solid var(--color-on-dark);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1200px) {
+  .band {
+    margin-inline: 32px;
+  }
+}
+@media (max-width: 960px) {
+  .band {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 700px) {
+  .band {
+    margin: 26px 20px 0;
+    padding: 24px 20px 24px 136px;
+    gap: 12px;
+  }
+  .camera {
+    left: -34px;
+    width: 176px;
+  }
+  .text h2 {
+    font-size: 21px;
+  }
+}

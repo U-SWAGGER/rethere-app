@@ -1,0 +1,50 @@
+.last {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-brown-dark);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.photo {
+  width: 84px;
+  height: 72px;
+  flex: none;
+  border-radius: 14px;
+  background: linear-gradient(140deg, var(--color-paper-deep), color-mix(in srgb, var(--color-paper-deep) 70%, var(--color-brown)));
+  color: color-mix(in srgb, var(--color-brown-dark) 55%, transparent);
+  font-size: 32px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.text {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.45;
+  display: grid;
+  gap: 4px;
+}
+.text > span:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+.text > span > strong {
+  color: var(--color-ink);
+  font-size: 18px;
+  line-height: 1.2;
+}
+.text small {
+  font-size: 15px;
+  line-height: 1.2;
+}
+.story {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
