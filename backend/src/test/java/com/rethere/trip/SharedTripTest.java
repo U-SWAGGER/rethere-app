@@ -109,8 +109,8 @@ class SharedTripTest {
 
     @Test
     void 정산과_공유_메모와_일행_이름과_숙소를_주지_않고_촬영지의_메모만_준다() throws Exception {
-        jdbc.update("UPDATE users SET nickname = '만든이닉네임' WHERE id = ?", owner);
-        jdbc.update("UPDATE users SET nickname = '일행닉네임' WHERE id = ?", friend);
+        jdbc.update("UPDATE users SET nickname = '만든이닉네임', tag = 'P4R7TW' WHERE id = ?", owner);
+        jdbc.update("UPDATE users SET nickname = '일행닉네임', tag = 'M9N3VX' WHERE id = ?", friend);
         jdbc.update("INSERT INTO trip_members (trip_id, name, status) VALUES (?, '이름만일행', 'NAME_ONLY')", trip);
         as(post("/api/trips/" + trip + "/memos"), "{\"content\":\"공유메모\"}").andExpect(status().isCreated());
         as(post("/api/trips/" + trip + "/expenses"), "{\"name\":\"지출항목\",\"amount\":98765}").andExpect(status().isCreated());
@@ -121,7 +121,7 @@ class SharedTripTest {
 
         String key = share();
         assertThat(body(key)).contains("지어낸 장소", "항목메모").doesNotContain("만든이닉네임", "일행닉네임", "이름만일행", "공유메모",
-                "지출항목", "98765", "식사메모", "숙소메모", "지어낸숙소", "지어낸기타", "LODGING", "ETC");
+                "지출항목", "98765", "식사메모", "숙소메모", "지어낸숙소", "지어낸기타", "LODGING", "ETC", "P4R7TW", "M9N3VX");
         shared(key).andExpect(jsonPath("$.places", hasSize(2)));
     }
 

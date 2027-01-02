@@ -49,6 +49,9 @@ class PageTest {
                 .contains("드라마 지어낸 &lt;작품&gt; $1의 촬영지 1곳: 가짜 카페\"")
                 .contains("<h1>지어낸 &lt;작품&gt; $1</h1>")
                 .contains("<a href=\"/places/" + place + "\">가짜 카페</a>")
+                .contains("<meta property=\"og:title\" content=\"지어낸 &lt;작품&gt; $1 촬영지 | Re:There\" />")
+                .contains("<meta property=\"og:description\" content=\"드라마 지어낸 &lt;작품&gt; $1의 촬영지 1곳: 가짜 카페\" />")
+                .containsOnlyOnce("og:title").containsOnlyOnce("og:description").containsOnlyOnce("\"og:image\"")
                 .containsOnlyOnce("name=\"description\"").contains("/src/main.tsx").doesNotContain("<작품>");
     }
 
@@ -62,6 +65,8 @@ class PageTest {
 
         assertThat(body("/places/" + place, 200))
                 .contains("<title data-first>가짜 하숙집 | Re:There</title>", "가짜 하숙집: 지어낸 작품 촬영지")
+                .contains("<meta property=\"og:title\" content=\"가짜 하숙집 | Re:There\" />")
+                .contains("<meta property=\"og:description\" content=\"가짜 하숙집: 지어낸 작품 촬영지\" />")
                 .contains("<a href=\"/works/" + work + "\">지어낸 작품</a>").doesNotContain("금지");
     }
 
@@ -76,6 +81,7 @@ class PageTest {
         TestPlaces.appearance(jdbc, hiddenWork, shown, "숨김");
 
         String missing = body("/places/999999999", 404);
+        assertThat(missing).contains("<meta property=\"og:title\" content=\"Re:There 다시 그곳에\" />").doesNotContain("금지");
         assertThat(body("/places/" + hidden, 404)).isEqualTo(missing);
         assertThat(body("/works/" + hiddenWork, 404)).isEqualTo(missing);
         assertThat(body("/works/" + work, 200)).contains("없어진 카페", "촬영지 1곳").doesNotContain("금지");

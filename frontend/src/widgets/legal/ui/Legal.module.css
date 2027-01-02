@@ -1,0 +1,79 @@
+.blank {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--color-paper-deep);
+  color: var(--color-mustard);
+}
+
+/* 합친 선은 표 밖으로 반 칸 나간다. 창 안에서 오른쪽 선이 잘리지 않게 한 칸 줄인다 */
+.table {
+  width: calc(100% - 1px);
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.table th,
+.table td {
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+.table th {
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.table td:first-child {
+  width: 30%;
+  color: var(--color-ink);
+}
+.table.table + ul {
+  margin-top: 14px;
+}
+
+/* 좁으면 줄마다 쌓고, 칸의 이름을 위에 적는다 */
+@media (max-width: 700px) {
+  /* 아래에서 숨긴 thead를 표 안에 가둔다. 창 밖까지 나가면 창에 스크롤이 하나 더 생긴다 */
+  .table {
+    position: relative;
+    width: 100%;
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table tr {
+    margin-top: 10px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: var(--color-card);
+  }
+  .table td,
+  .table td:first-child {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .table td + td {
+    margin-top: 8px;
+  }
+  .table td::before {
+    content: attr(data-label);
+    color: var(--color-brown);
+    font-size: 14px;
+    display: block;
+  }
+}

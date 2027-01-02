@@ -42,7 +42,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {
     "spring.security.oauth2.client.registration.kakao.client-id=fake-id",
     "spring.security.oauth2.client.registration.kakao.client-secret=fake-secret",
-    "spring.security.oauth2.client.registration.google.client-id=fake-id"})
+    "spring.security.oauth2.client.registration.google.client-id=fake-id",
+    // 배포용 구성과 같다. 앞의 Caddy가 알려 준 사용자의 IP를 쓴다
+    "server.forward-headers-strategy=native"})
 @Testcontainers
 class SocialLoginTest {
 
@@ -208,6 +210,23 @@ class SocialLoginTest {
         String after = sessionCookie(login(http, "kakao"));
         assertThat(after).contains("HttpOnly", "SameSite=Lax");
         assertThat(after.split(";")[0]).isNotEqualTo(before.split(";")[0]);
+    }
+
+    @Test
+    void 관리자가_로그인하면_접속_기록에_남고_다른_회원은_남지_않는다() throws Exception {
+        answer.set("{\"id\":300}");
+        HttpClient http = browser();
+        login(http, "kakao");
+        int me = Integer.parseInt(id(http));
+        String logs = "SELECT count(*) FROM admin_access_logs WHERE admin_id = ? AND action = '로그인' AND ip = '203.0.113.7'";
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM admin_access_logs", Integer.class)).isZero();
+
+        jdbc.update("UPDATE users SET nickname = '지어낸 관리자', role = 'ADMIN', joined_at = now(), friend_code = 'ADMIN300',"
+                + " tag = 'ADM222' WHERE id = ?", me);
+        HttpClient again = browser();
+        again.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/login/callback/kakao?code=c&state="
+                + state(again, "kakao"))).header("X-Forwarded-For", "203.0.113.7").build(), BodyHandlers.ofString());
+        assertThat(jdbc.queryForObject(logs, Integer.class, me)).isOne();
     }
 
     @Test

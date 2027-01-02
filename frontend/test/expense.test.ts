@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Expense } from '../src/api.ts';
-import { amountText, changes, EMPTY, problem, toBody, toForm } from '../src/expense.ts';
+import { amountText, changes, EMPTY, problem, toBody, toForm } from '../src/pages/trip/plan/model/expense.ts';
 
 // 이름과 금액은 지어낸 것이다
 const lodging: Expense = {

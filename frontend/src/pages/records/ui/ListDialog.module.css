@@ -1,0 +1,61 @@
+.pick {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  background: none;
+  color: var(--color-ink);
+  font-size: 16px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pick i {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid var(--color-brown);
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+}
+.pick[aria-checked='true'] i {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+.pick span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pick small {
+  flex: none;
+  color: var(--color-brown);
+  font-size: 15px;
+}
+.form {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+}
+.form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--color-brown);
+  border-radius: 14px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  font-size: 16px;
+}
+.form button {
+  flex: none;
+}
+.error {
+  margin-top: 12px;
+  color: var(--color-brick);
+}

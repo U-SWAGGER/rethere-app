@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { apiQuery, pageQuery, readPlaceFilter } from '../src/placeFilter.ts';
+import { apiQuery, pageQuery, readPlaceFilter } from '../src/entities/place/lib/placeFilter.ts';
 
 const read = (query: string) => readPlaceFilter(new URLSearchParams(query));
 

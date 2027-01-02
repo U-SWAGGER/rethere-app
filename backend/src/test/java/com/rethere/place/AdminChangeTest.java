@@ -119,14 +119,45 @@ class AdminChangeTest {
     }
 
     @Test
-    void 자동으로_붙은_확인_아이콘을_뗀_것을_되돌리면_다시_자동이다() throws Exception {
+    void 공식을_뗀_것을_되돌리면_다시_공식이다() throws Exception {
         jdbc.update("UPDATE places SET check_icon = '자동' WHERE id = ?", place);
-        change("{\"checked\":false}");
+        int source = officialSource();
+        change("{\"check\":\"UNVERIFIED\"}");
         list().andExpect(jsonPath("$[0].field").value("CHECK")).andExpect(jsonPath("$[0].before").value("자동"))
                 .andExpect(jsonPath("$[0].after").value("없음")).andExpect(jsonPath("$[0].canUndo").value(true));
 
         undo(id(0), false).andExpect(status().isNoContent());
-        assertThat(jdbc.queryForObject("SELECT check_icon FROM places WHERE id = ?", String.class, place)).isEqualTo("자동");
+        assertThat(icon()).isEqualTo("자동");
+
+        // 공식 자료가 없어졌으면 되돌리기로도 공식을 붙일 수 없다
+        change("{\"check\":\"UNVERIFIED\"}");
+        jdbc.update("DELETE FROM sources WHERE id = ?", source);
+        list().andExpect(jsonPath("$[0].canUndo").value(false));
+        undo(id(0), true).andExpect(status().isBadRequest());
+        assertThat(icon()).isEqualTo("없음");
+    }
+
+    @Test
+    void 비공식을_뗀_것을_되돌린다() throws Exception {
+        change("{\"check\":\"UNOFFICIAL\"}");
+        change("{\"check\":\"UNVERIFIED\"}");
+
+        undo(id(0), false).andExpect(status().isNoContent());
+        assertThat(icon()).isEqualTo("관리자");
+        // 공식 자료가 생기면 비공식으로 되돌릴 수 없다
+        change("{\"check\":\"UNVERIFIED\"}");
+        officialSource();
+        undo(id(0), false).andExpect(status().isBadRequest());
+    }
+
+    private String icon() {
+        return jdbc.queryForObject("SELECT check_icon FROM places WHERE id = ?", String.class, place);
+    }
+
+    private int officialSource() {
+        int appearance = TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "지어낸 작품", null), place, "보임");
+        return jdbc.queryForObject("INSERT INTO sources (appearance_id, url, source_type, is_official)"
+                + " VALUES (?, 'https://example.com', '공식', true) RETURNING id", Integer.class, appearance);
     }
 
     @Test

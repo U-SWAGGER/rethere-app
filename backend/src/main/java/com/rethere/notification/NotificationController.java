@@ -56,10 +56,11 @@ class NotificationController {
                 FROM notifications n
                 LEFT JOIN users a ON a.id = n.actor_id
                 LEFT JOIN trips t ON n.type IN ('REVIEW_REQUEST', 'TRIP_INVITE', 'TRIP_JOINED', 'TRIP_EDITED',
-                        'TRIP_HANDED_OVER') AND t.id = n.target_id AND t.deleted_at IS NULL AND EXISTS (
+                        'TRIP_HANDED_OVER', 'EDIT_REQUESTED', 'EDIT_APPROVED') AND t.id = n.target_id AND t.deleted_at IS NULL AND EXISTS (
                         SELECT 1 FROM trip_members m WHERE m.trip_id = t.id AND m.user_id = n.user_id
-                            AND (m.status = 'JOINED' OR m.status = 'INVITED' AND m.invited_until > now()
-                                AND n.type = 'TRIP_INVITE'))
+                            AND (m.status = 'JOINED' OR n.type = 'TRIP_INVITE' AND (
+                                m.status = 'INVITED' AND m.invited_until > now()
+                                OR m.status = 'LEFT' AND m.in_settlement AND m.reinvited_until > now())))
                 LEFT JOIN works w ON n.type = 'ANNIVERSARY' AND w.id = n.target_id
                 LEFT JOIN friendships f ON n.type = 'FRIEND_REQUEST' AND f.requester_id = n.actor_id
                     AND f.receiver_id = n.user_id

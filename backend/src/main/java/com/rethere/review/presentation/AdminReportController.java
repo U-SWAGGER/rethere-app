@@ -1,5 +1,6 @@
 package com.rethere.review.presentation;
 
+import com.rethere.global.access.AdminAccess;
 import com.rethere.review.application.command.ResolveReportCommand;
 import com.rethere.review.application.usecase.ReportCommandUseCase;
 import com.rethere.review.application.usecase.ReportQueryUseCase;
@@ -22,15 +23,19 @@ class AdminReportController {
 
     private final ReportCommandUseCase commands;
     private final ReportQueryUseCase queries;
+    private final AdminAccess access;
 
-    AdminReportController(ReportCommandUseCase commands, ReportQueryUseCase queries) {
+    AdminReportController(ReportCommandUseCase commands, ReportQueryUseCase queries, AdminAccess access) {
         this.commands = commands;
         this.queries = queries;
+        this.access = access;
     }
 
     @GetMapping
     List<ReportView> list() {
-        return queries.waiting();
+        List<ReportView> found = queries.waiting();
+        access.members(found.stream().map(ReportView::userId).toList());
+        return found;
     }
 
     /**

@@ -1,17 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lotLink, mapLinks, openApp, parkingSearch, phoneOf } from '../src/mapLinks.ts';
+import { lotLink, mapLinks, openApp, parkingSearch, phoneOf } from '../src/entities/place/lib/mapLinks.ts';
 
 // 지어낸 장소다
 const place = { name: '가짜 역, 앞', address: '지어낸시 1', addressOld: false, latitude: 10.5, longitude: 20.25 };
 const hrefs = (p = {}) => mapLinks({ ...place, ...p }).map((m) => decodeURIComponent(m.href));
 
-test('길찾기: 카카오와 구글은 좌표로, 네이버는 주소로 연다', () => {
+test('길찾기: 카카오는 좌표로, 네이버와 구글은 주소로 연다', () => {
   assert.deepEqual(hrefs(), [
     'https://map.kakao.com/link/to/가짜 역  앞,10.5,20.25',
     'https://map.naver.com/p/search/지어낸시 1',
-    'https://www.google.com/maps/dir/?api=1&destination=10.5,20.25',
+    'https://www.google.com/maps/dir/?api=1&destination=지어낸시 1',
   ]);
+});
+
+test('길찾기: 주소가 없거나 옛 이름이면 구글은 좌표로 연다', () => {
+  for (const p of [{ address: null }, { addressOld: true }])
+    assert.equal(hrefs(p)[2], 'https://www.google.com/maps/dir/?api=1&destination=10.5,20.25');
 });
 
 test('길찾기: 좌표가 없거나 주소가 옛 이름이면 이름으로 찾는다', () => {

@@ -12,6 +12,9 @@ export const STATES: Record<AdminPlace['state'], string> = {
   '없어진 촬영지': '없어진 촬영지',
 };
 
+// 새 코드는 '@/entities/place'에서 바로 가져온다
+export { CHECKS } from '@/entities/place';
+
 export const LEVELS: Record<AdminPlace['locationVisibility'], string> = {
   EXACT: '정확히 공개',
   AREA_ONLY: '동네까지만',

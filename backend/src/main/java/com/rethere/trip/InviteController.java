@@ -3,10 +3,12 @@ package com.rethere.trip;
 import com.rethere.notification.NotificationSender;
 import com.rethere.notification.NotificationType;
 import com.rethere.user.CurrentUser;
+import com.rethere.user.User;
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.UUID;
+import java.util.Locale;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,92 +21,63 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * 일행 초대. 만든 사람만 부르고, 받은 사람이 로그인하고 수락하면 일행이 된다.
- * 링크는 받은 사람 누구나, 친구 초대는 그 친구만 수락한다. 둘 다 7일 뒤에 끝나고, 한쪽이 끝나도 다른 쪽은 남는다.
+ * 일행 초대. 만든 사람만 친구를 고르거나 고유 코드(친구 코드)를 적어 부른다. 알림을 받은 그 사람만 수락하고, 7일 뒤에 끝난다.
+ * 링크로 부르는 것은 없앴다 (#224).
  */
 @RestController
 class InviteController {
 
     static final int VALID_DAYS = 7;
 
-    // 끝났거나 지운 여행의 링크는 없는 것과 같다
-    private static final String OPEN = " invite_key::text = ? AND invite_expires_at > now() AND deleted_at IS NULL ";
+    /** 고유 코드로 부르는 것과 없는 코드를 적는 것은 저마다 하루에 이만큼까지다. */
+    static final int DAILY_MAX = 10;
+
+    /** 아직 수락할 수 있는 초대인가. m은 trip_members다. 나갔지만 정산에 남은 사람은 LEFT인 채로 부른다. */
+    static final String PENDING = "(m.status = 'INVITED' AND m.invited_until > now()"
+            + " OR m.status = 'LEFT' AND m.in_settlement AND m.reinvited_until > now())";
 
     private final JdbcClient jdbc;
     private final CurrentUser currentUser;
     private final TripAccess access;
     private final TripLock lock;
+    private final TripJoin trips;
     private final NotificationSender notifications;
 
     InviteController(JdbcClient jdbc, CurrentUser currentUser, TripAccess access, TripLock lock,
-            NotificationSender notifications) {
+            TripJoin trips, NotificationSender notifications) {
         this.jdbc = jdbc;
         this.currentUser = currentUser;
         this.access = access;
         this.lock = lock;
+        this.trips = trips;
         this.notifications = notifications;
     }
 
-    /** renew가 참이면 쓸 수 있는 링크가 있어도 새로 만든다. 비워도 된다. */
-    record InviteInput(Boolean renew) {
+    record CodeInput(String code) {
     }
 
-    record InviteLink(UUID key, OffsetDateTime expiresAt) {
+    /** sent가 거짓이면 이미 불러서 답을 기다리는 사람이다. tag는 닉네임이 같은 사람을 구분하고, 부르는 데는 쓰지 못한다 (#226). */
+    record Invited(String nickname, String tag, boolean sent) {
     }
 
-    /** 수락하기 전에는 누구나 보는 것이다. 여행 제목과 초대한 사람 말고는 여행에 대한 것을 넣지 않는다. 이미 수락한 친구 초대는 expiresAt이 null이다. */
+    private record Found(Integer id, String nickname, String tag) {
+    }
+
+    private record Counts(int sent, int missed) {
+    }
+
+    /** 수락하기 전에 보는 것이다. 여행 제목과 초대한 사람 말고는 여행에 대한 것을 넣지 않는다. 이미 수락했으면 expiresAt이 null이다. */
     record Invite(String title, String inviterName, OffsetDateTime expiresAt) {
     }
 
     record Accepted(int tripId) {
     }
 
-    /** NONE은 부를 수 있는 친구(기간이 끝난 사람도), INVITED는 이미 부른 친구, LEFT는 나갔지만 정산에 남아 있어서 링크로만 부르는 친구다. */
-    enum State { NONE, INVITED, LEFT }
+    /** NONE은 부를 수 있는 친구(나갔거나 기간이 끝난 사람도), INVITED는 이미 부른 친구다. */
+    enum State { NONE, INVITED }
 
     /** id는 사용자가 아니라 friendships의 번호다. */
-    record Friend(Integer id, String nickname, State state) {
-    }
-
-    /** 쓸 수 있는 링크가 있으면 그대로 준다. 창을 다시 열었다고 이미 보낸 링크가 끝나지 않게 한다. */
-    @PostMapping("/api/trips/{tripId}/invites")
-    InviteLink create(@PathVariable int tripId, @RequestBody(required = false) InviteInput request) {
-        access.requireOwner(tripId);
-        return jdbc.sql("""
-                UPDATE trips t SET
-                    invite_key = CASE WHEN n.needed THEN gen_random_uuid() ELSE invite_key END,
-                    invite_expires_at = CASE WHEN n.needed THEN now() + make_interval(days => :valid) ELSE invite_expires_at END
-                FROM (SELECT id, :renew OR invite_expires_at IS NULL OR invite_expires_at <= now() AS needed
-                      FROM trips WHERE id = :id FOR NO KEY UPDATE) n
-                WHERE t.id = n.id AND deleted_at IS NULL
-                RETURNING invite_key AS key, invite_expires_at AS expires_at
-                """).param("id", tripId).param("valid", VALID_DAYS).param("renew", request != null && Boolean.TRUE.equals(request.renew()))
-                .query(InviteLink.class).optional()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-    }
-
-    /** 초대한 사람은 지금 그 여행을 만든 사람이다. 만든 사람이 탈퇴하면 이어받은 사람이 된다. */
-    @GetMapping("/api/invites/{key}")
-    Invite get(@PathVariable String key) {
-        return jdbc.sql("""
-                SELECT t.title, u.nickname AS inviter_name, t.invite_expires_at AS expires_at
-                FROM trips t JOIN trip_members m ON m.trip_id = t.id AND m.role = 'OWNER' JOIN users u ON u.id = m.user_id
-                WHERE""" + OPEN).param(key).query(Invite.class).optional()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-    }
-
-    /**
-     * 이미 일행이면 아무것도 바꾸지 않고 여행 번호만 준다. 나갔던 사람은 있던 줄로 돌아와서 적어 둔 지출과 메모가 이어진다.
-     * 참여한 일행은 모두 똑같이 나누므로, 정산에서 빠졌던 사람도 다시 들어간다.
-     */
-    @PostMapping("/api/invites/{key}/accept")
-    @Transactional(isolation = Isolation.READ_COMMITTED)
-    public Accepted accept(@PathVariable String key) {
-        // 여행의 줄부터 잠근다 (docs/18). 기다리는 사이에 새 링크를 만들었거나 여행을 지웠으면 조건을 다시 보고 404가 된다
-        int tripId = jdbc.sql("SELECT id FROM trips WHERE" + OPEN + "FOR NO KEY UPDATE").param(key)
-                .query(Integer.class).optional()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        return join(tripId, currentUser.get().getId());
+    record Friend(Integer id, String nickname, String tag, State state) {
     }
 
     /** 부를 친구를 고르는 목록. 이미 참여한 친구는 뺀다. */
@@ -112,20 +85,18 @@ class InviteController {
     List<Friend> friends(@PathVariable int tripId) {
         access.requireOwner(tripId);
         return jdbc.sql("""
-                SELECT f.id, u.nickname, CASE WHEN m.status = 'INVITED' AND m.invited_until > now() THEN 'INVITED'
-                    WHEN m.status = 'LEFT' AND m.in_settlement THEN 'LEFT' ELSE 'NONE' END AS state
+                SELECT f.id, u.nickname, u.tag, CASE WHEN %s THEN 'INVITED' ELSE 'NONE' END AS state
                 FROM friendships f
                 JOIN users u ON u.id = CASE WHEN f.requester_id = :me THEN f.receiver_id ELSE f.requester_id END
                 LEFT JOIN trip_members m ON m.trip_id = :trip AND m.user_id = u.id
                 WHERE :me IN (f.requester_id, f.receiver_id) AND f.accepted_at IS NOT NULL
                     AND m.status IS DISTINCT FROM 'JOINED'
                 ORDER BY u.nickname, f.id
-                """).param("trip", tripId).param("me", currentUser.get().getId()).query(Friend.class).list();
+                """.formatted(PENDING)).param("trip", tripId).param("me", currentUser.get().getId()).query(Friend.class).list();
     }
 
     /**
-     * 친구를 부르고 알린다. 이미 불렀으면 기간이 끝난 뒤에만 다시 부르고 알린다. 내 친구가 아니면 404다.
-     * 이미 일행이거나, 나갔지만 정산에 남아 있으면 409다. 정산에 남은 사람을 초대 상태로 바꾸면 나눈 금액이 달라진다.
+     * 친구를 부르고 알린다. 이미 불렀으면 기간이 끝난 뒤에만 다시 부르고 알린다. 내 친구가 아니면 404, 이미 일행이면 409다.
      */
     @PostMapping("/api/trips/{tripId}/invites/friends/{friendId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -142,30 +113,92 @@ class InviteController {
                 FOR KEY SHARE OF u
                 """).param("id", friendId).param("me", me).query(Integer.class).optional()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        invite(tripId, friend, me);
+    }
+
+    /**
+     * 고유 코드로 부르고 알린다. 친구가 아니어도 된다. 모양이 틀렸거나 내 코드면 400, 이미 일행이면 409다.
+     * 보낸 횟수나 없는 코드를 적은 횟수가 하루 한도에 닿으면, 코드가 맞는지 알려 주지 않고 429다.
+     */
+    @PostMapping("/api/trips/{tripId}/invites")
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public ResponseEntity<Invited> inviteByCode(@PathVariable int tripId, @RequestBody CodeInput request) {
+        lock.requireMember(tripId);
+        access.requireOwner(tripId);
+        User me = currentUser.get();
+        String code = request.code() == null ? "" : request.code().strip().toUpperCase(Locale.ROOT);
+        // 닉네임 태그는 여섯 자리라서 여기서 걸린다
+        if (!code.matches("[A-HJ-NP-Z2-9]{8}") || code.equals(me.getFriendCode())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "부를 수 없는 코드다");
+        }
+        Counts today = lockCounts(me.getId());
+        if (today.sent() >= DAILY_MAX || today.missed() >= DAILY_MAX) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "오늘은 더 부를 수 없다");
+        }
+        // 탈퇴하는 중이면 기다렸다가 404가 된다
+        Found found = jdbc.sql("SELECT id, nickname, tag FROM users WHERE friend_code = ? FOR KEY SHARE").param(code)
+                .query(Found.class).optional().orElse(null);
+        if (found == null) {
+            count(me.getId(), "missed");
+            // 예외를 던지면 센 것까지 취소된다
+            return ResponseEntity.notFound().build();
+        }
+        boolean sent = invite(tripId, found.id(), me.getId());
+        if (sent) {
+            count(me.getId(), "sent");
+        }
+        return ResponseEntity.ok(new Invited(found.nickname(), found.tag(), sent));
+    }
+
+    /** 오늘 센 것. 같은 사람이 한꺼번에 여러 번 보내도 한도를 넘지 않게 줄을 잠근다. 날이 바뀌었으면 0부터다. */
+    private Counts lockCounts(int userId) {
+        return jdbc.sql("""
+                INSERT INTO invite_counts AS c (user_id, day, sent, missed)
+                VALUES (?, (now() AT TIME ZONE 'Asia/Seoul')::date, 0, 0)
+                ON CONFLICT (user_id) DO UPDATE SET day = EXCLUDED.day,
+                    sent = CASE WHEN c.day = EXCLUDED.day THEN c.sent ELSE 0 END,
+                    missed = CASE WHEN c.day = EXCLUDED.day THEN c.missed ELSE 0 END
+                RETURNING sent, missed
+                """).param(userId).query(Counts.class).single();
+    }
+
+    private void count(int userId, String column) {
+        jdbc.sql("UPDATE invite_counts SET %1$s = %1$s + 1 WHERE user_id = ?".formatted(column)).param(userId).update();
+    }
+
+    /**
+     * 여행의 줄을 잠근 뒤에 부른다. 이미 일행이면 409다. 정산에 남은 사람은 LEFT인 채로 불러서 수락하기 전까지 나눈 금액이 그대로다.
+     *
+     * @return 새로 불렀는가. 거짓이면 이미 불러서 답을 기다리는 사람이고 다시 알리지 않는다
+     */
+    private boolean invite(int tripId, int userId, int me) {
         int invited = jdbc.sql("""
                 INSERT INTO trip_members AS m (trip_id, user_id, status, record_key, invited_until)
                 VALUES (?, ?, 'INVITED', gen_random_uuid(), now() + make_interval(days => ?))
-                ON CONFLICT (trip_id, user_id) DO UPDATE SET status = 'INVITED', invited_until = EXCLUDED.invited_until
-                WHERE (m.status = 'LEFT' AND NOT m.in_settlement)
-                    OR (m.status = 'INVITED' AND (m.invited_until > now()) IS NOT TRUE)
-                """).params(tripId, friend, VALID_DAYS).update();
+                ON CONFLICT (trip_id, user_id) DO UPDATE SET
+                    status = CASE WHEN m.status = 'LEFT' AND m.in_settlement THEN 'LEFT' ELSE 'INVITED' END,
+                    invited_until = EXCLUDED.invited_until,
+                    reinvited_until = CASE WHEN m.status = 'LEFT' AND m.in_settlement THEN EXCLUDED.invited_until END
+                WHERE m.status IN ('LEFT', 'INVITED') AND %s IS NOT TRUE
+                """.formatted(PENDING)).params(tripId, userId, VALID_DAYS).update();
         if (invited > 0) {
-            notifications.send(friend, NotificationType.TRIP_INVITE, tripId, me);
-        } else if (!"INVITED".equals(status(tripId, friend))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 일행이거나 정산에 남아 있는 사람이다");
+            notifications.send(userId, NotificationType.TRIP_INVITE, tripId, me);
+        } else if ("JOINED".equals(status(tripId, userId))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 일행이다");
         }
+        return invited > 0;
     }
 
-    /** 내가 받은 친구 초대. 부르지 않았거나, 취소했거나, 기간이 끝났으면 404다. 이미 수락했으면 그대로 보인다. */
+    /** 내가 받은 초대. 부르지 않았거나, 취소했거나, 기간이 끝났으면 404다. 이미 수락했으면 그대로 보인다. */
     @GetMapping("/api/trips/{tripId}/invites/me")
     Invite mine(@PathVariable int tripId) {
         return jdbc.sql("""
-                SELECT t.title, u.nickname AS inviter_name, CASE me.status WHEN 'INVITED' THEN me.invited_until END AS expires_at
-                FROM trips t JOIN trip_members me ON me.trip_id = t.id AND me.user_id = ?
-                    AND (me.status = 'JOINED' OR me.status = 'INVITED' AND me.invited_until > now())
-                JOIN trip_members m ON m.trip_id = t.id AND m.role = 'OWNER' JOIN users u ON u.id = m.user_id
+                SELECT t.title, u.nickname AS inviter_name, CASE m.status WHEN 'INVITED' THEN m.invited_until
+                    WHEN 'LEFT' THEN m.reinvited_until END AS expires_at
+                FROM trips t JOIN trip_members m ON m.trip_id = t.id AND m.user_id = ? AND (m.status = 'JOINED' OR %s)
+                JOIN trip_members o ON o.trip_id = t.id AND o.role = 'OWNER' JOIN users u ON u.id = o.user_id
                 WHERE t.id = ? AND t.deleted_at IS NULL
-                """).params(currentUser.get().getId(), tripId).query(Invite.class).optional()
+                """.formatted(PENDING)).params(currentUser.get().getId(), tripId).query(Invite.class).optional()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
@@ -176,28 +209,15 @@ class InviteController {
         mine(tripId);
         jdbc.sql("SELECT id FROM trips WHERE id = ? FOR NO KEY UPDATE").param(tripId).query(Integer.class).optional();
         mine(tripId);
-        return join(tripId, currentUser.get().getId());
+        int me = currentUser.get().getId();
+        if (trips.join(tripId, me)) {
+            notifications.send(trips.owner(tripId), NotificationType.TRIP_JOINED, tripId, me);
+        }
+        return new Accepted(tripId);
     }
 
     private String status(int tripId, int userId) {
         return jdbc.sql("SELECT status FROM trip_members WHERE trip_id = ? AND user_id = ?").params(tripId, userId)
                 .query(String.class).single();
-    }
-
-    /** 여행의 줄을 잠근 뒤에 부른다. */
-    private Accepted join(int tripId, int me) {
-        int joined = jdbc.sql("""
-                INSERT INTO trip_members (trip_id, user_id, status, joined_at, record_key)
-                VALUES (?, ?, 'JOINED', now(), gen_random_uuid())
-                ON CONFLICT (trip_id, user_id) DO UPDATE SET status = 'JOINED', joined_at = now(), left_at = NULL,
-                    in_settlement = true
-                WHERE trip_members.status <> 'JOINED'
-                """).params(tripId, me).update();
-        if (joined > 0) {
-            int owner = jdbc.sql("SELECT user_id FROM trip_members WHERE trip_id = ? AND role = 'OWNER'").param(tripId)
-                    .query(Integer.class).single();
-            notifications.send(owner, NotificationType.TRIP_JOINED, tripId, me);
-        }
-        return new Accepted(tripId);
     }
 }

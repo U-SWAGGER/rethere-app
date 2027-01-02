@@ -1,0 +1,28 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: none;
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+.chips button:hover {
+  border-color: var(--color-ink);
+}
+.chips button[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+.chips button[aria-pressed='true'][data-all='true'] {
+  border-color: var(--color-brown);
+  background: var(--color-paper-deep);
+  color: var(--color-ink);
+}

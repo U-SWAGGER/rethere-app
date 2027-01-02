@@ -7,6 +7,15 @@
     <!-- <title>은 화면마다 다르다. src/pages/의 각 화면에 적는다.
          작품과 장소는 백엔드(PageController)가 제목, 아래의 설명, root의 안쪽을 채워서 준다 -->
     <meta name="description" content="예전 드라마와 영화의 촬영지를 찾아 그때의 장면과 지금의 모습을 이어 주는 Re:There" />
+    <!-- 카카오톡이나 SNS에 주소를 보냈을 때 나오는 것. 작품과 장소는 PageController가 제목과 설명을 바꾼다.
+         보기 링크와 여행 기록은 이대로 나간다. 여행 제목과 장소를 넣지 않는다 (#265) -->
+    <meta property="og:site_name" content="Re:There" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Re:There 다시 그곳에" />
+    <meta property="og:description" content="예전 드라마와 영화의 촬영지를 찾아 그때의 장면과 지금의 모습을 이어 주는 Re:There" />
+    <meta property="og:image" content="%VITE_SITE_URL%/assets/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
   </head>
   <body>
     <div id="root"></div>

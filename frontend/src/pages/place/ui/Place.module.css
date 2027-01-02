@@ -1,0 +1,234 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.wait {
+  padding: 40px 0;
+  color: var(--color-brown);
+}
+
+.top {
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--color-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 32px;
+}
+.top > div:first-child {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+.name h1 {
+  margin-right: 6px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+  display: inline;
+}
+.address {
+  margin-top: 4px;
+  color: var(--color-brown-dark);
+}
+.state {
+  margin-top: 6px;
+  color: var(--color-brown);
+  font-size: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.state strong {
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.state strong::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.state [data-s='ok'] {
+  color: var(--color-green);
+}
+.state [data-s='wait'] {
+  color: var(--color-mustard);
+}
+.state [data-s='gone'] {
+  color: var(--color-brick);
+}
+.state a {
+  min-height: 44px;
+  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+}
+.state a:hover {
+  color: var(--color-hover);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.actions > button:first-child:not([aria-pressed]) {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.actions > button:first-child:not([aria-pressed]):hover {
+  color: var(--color-hover);
+}
+.actions > [role='status']:not(:empty) {
+  flex-basis: 100%;
+}
+/* 글이 없을 때도 화면 낭독기를 위해 자리는 둔다. 단추 옆에 빈틈은 만들지 않는다 */
+.actions > [role='status']:empty {
+  position: absolute;
+}
+
+.columns {
+  padding-top: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 56px;
+}
+.main {
+  min-width: 0;
+}
+.notice {
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: var(--color-card);
+  color: var(--color-mustard);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 0;
+}
+.facts > div {
+  flex: 1 1 130px;
+  min-width: 0;
+  padding: 0 20px;
+  border-left: 1px solid var(--color-line);
+}
+.facts > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.facts dt {
+  color: var(--color-brown-dark);
+  font-size: 15px;
+}
+.facts dd {
+  line-height: 1.5;
+}
+.small {
+  margin-top: 14px;
+  color: var(--color-brown);
+  font-size: 15px;
+}
+.main > section {
+  margin-top: 40px;
+}
+.main > section:first-child {
+  margin-top: 0;
+}
+
+.side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* 지도 동의 안내가 길면 칸이 늘어난다. 높이를 고정하면 단추가 잘린다 */
+.map {
+  min-height: 300px;
+  border-radius: 18px;
+}
+
+/* 흐름 안에 두어서 맨 아래까지 내리면 아무것도 가리지 않는다 */
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin: 28px -32px 0;
+  padding: 12px 32px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-card);
+  display: flex;
+  gap: 10px;
+}
+.bar > button {
+  flex: 1;
+  min-height: 52px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.bar > button + button {
+  flex: 1.5;
+}
+
+@media (max-width: 960px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+@media (max-width: 700px) {
+  .page {
+    padding: 8px 20px 0;
+    font-size: 16px;
+  }
+  .top {
+    padding-bottom: 18px;
+  }
+  .top > div:first-child {
+    flex-basis: 100%;
+  }
+  .name h1 {
+    font-size: 28px;
+  }
+  .columns {
+    padding-top: 20px;
+  }
+  .facts > div {
+    flex: 1 1 42%;
+    padding: 0 12px 0 0;
+    border-left: 0;
+  }
+  .map {
+    min-height: 260px;
+  }
+  .bar {
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+}

@@ -1,0 +1,53 @@
+/* 새 디자인의 색과 글꼴 (#287). 디자인 데모(커밋 88c3cbb)의 디자인 시스템에서 이름 붙은 것을 옮겼다.
+   새 화면은 색을 직접 적지 않고 여기의 변수를 쓴다. 옛 화면의 변수(--ink, --line 등)와 겹치지 않게 --color-로 시작한다 */
+:root {
+  /* 종이 */
+  --color-paper: #faf3ec;
+  --color-paper-light: #f9f3eb;
+  --color-paper-deep: #e4d5c6;
+  --color-card: #f7eee5;
+  --color-line: #d3c4b4;
+  --color-border: #bfae9d;
+
+  /* 잉크. on-dark는 먹이나 필름 위의 글자다 */
+  --color-ink: #241f1a;
+  --color-brown-dark: #4a3e35;
+  --color-brown: #65594f;
+  --color-film: #2f2722;
+  --color-on-dark: #fbf6ef;
+
+  /* 뜻이 있는 색 */
+  --color-green: #3d6146;
+  --color-mustard: #6b4f1d;
+  --color-brick: #9a3b24;
+  --color-alert: #b5452e;
+  --color-hover: #8a4b32;
+  /* 확인 표시의 비공식. 데모에는 셋으로 나눈 표시가 없어서 옛 화면의 색을 그대로 쓴다 (#228) */
+  --color-blue: #2f5f9e;
+
+  /* 로그인 단추. 회사마다 정한 색이라 우리 색에 맞춰 바꾸지 않는다 */
+  --color-kakao: #fee500;
+  --color-kakao-text: rgba(0, 0, 0, 0.85);
+  --color-naver: #03a94d;
+  --color-google: #fff;
+  --color-google-text: #1f1f1f;
+  --color-google-line: #747775;
+
+  /* 내용 위에 떠 있는 하단 탭 */
+  --color-float: rgba(245, 237, 228, 0.76);
+  --color-float-edge: rgba(255, 255, 255, 0.85);
+  --color-float-on: rgba(36, 31, 26, 0.14);
+  --shadow-float: 0 8px 24px rgba(47, 39, 34, 0.2), 0 1px 3px rgba(47, 39, 34, 0.14);
+
+  --font-sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif;
+
+  /* 화면을 가득 채우는 지도가 뺄 높이. 하단 탭은 700px 이하에서만 나온다 */
+  --header-height: 73px;
+  --tab-bar-height: 0px;
+}
+@media (max-width: 700px) {
+  :root {
+    --header-height: 64px;
+    --tab-bar-height: calc(82px + env(safe-area-inset-bottom));
+  }
+}

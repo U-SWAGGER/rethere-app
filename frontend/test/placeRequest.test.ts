@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { progress, sameWork } from '../src/placeRequest.ts';
+import { progress, sameWork } from '../src/entities/place-request/model/placeRequest.ts';
 
 test('찾기 요청: 띄어쓰기와 대소문자가 달라도 같은 작품이고, 한 글자로는 맞춰 보지 않는다', () => {
   assert.ok(sameWork('지어낸 Drama', '지어낸dr'));

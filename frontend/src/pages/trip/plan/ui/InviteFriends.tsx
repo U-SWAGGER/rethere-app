@@ -1,0 +1,82 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { api, ApiError } from '@/shared/api';
+import { withTag } from '@/shared/lib';
+import { Button } from '@/shared/ui';
+import styles from './InviteFriends.module.css';
+import parts from './Parts.module.css';
+
+// GET /api/trips/{id}/invites/friends. id는 사용자가 아니라 친구 줄의 번호다
+type InviteFriend = { id: number; nickname: string; tag: string; state: 'NONE' | 'INVITED' };
+
+// invited가 바뀌면 목록을 새로 불러온다
+type Props = { tripId: number; invited: number; onInvited: () => void; onLogin: () => void };
+
+// 일행 초대 창에서 친구를 골라 부르는 부분
+export default function InviteFriends({ tripId, invited, onInvited, onLogin }: Props) {
+  const [friends, setFriends] = useState<InviteFriend[]>();
+  const [message, setMessage] = useState<{ text: string; error?: boolean }>();
+  const busy = useRef(false);
+  const url = `/api/trips/${tripId}/invites/friends`;
+
+  const load = useCallback(() => api<InviteFriend[]>(url).then(setFriends), [url]);
+
+  useEffect(() => {
+    load().catch((e) => {
+      if (e instanceof ApiError && e.status === 401) onLogin();
+      else setMessage({ text: '친구를 불러오지 못했어요. 창을 닫고 다시 열어 주세요.', error: true });
+    });
+  }, [load, invited, onLogin]);
+
+  const invite = async (f: InviteFriend) => {
+    if (busy.current || f.state !== 'NONE') return;
+    busy.current = true;
+    setMessage(undefined);
+    try {
+      await api(`${url}/${f.id}`, 'POST');
+      setFriends((list) => list?.map((x) => (x.id === f.id ? { ...x, state: 'INVITED' } : x)));
+      setMessage({ text: `${f.nickname} 님을 초대했어요. 7일 안에 수락하면 일행이 돼요.` });
+      onInvited();
+    } catch (e) {
+      const status = e instanceof ApiError ? e.status : 0;
+      if (status === 401) onLogin();
+      else if (status === 404 || status === 409) {
+        // 그사이 친구를 끊었거나 이미 들어왔다
+        await load().catch(() => {});
+        setMessage({ text: '초대하지 못했어요. 그사이 바뀐 것이 있으니 목록을 다시 확인해 주세요.', error: true });
+      } else setMessage({ text: '초대하지 못했어요. 잠시 뒤에 다시 눌러 주세요.', error: true });
+    }
+    busy.current = false;
+  };
+
+  return (
+    <section aria-label="친구 초대">
+      <strong className={parts.label}>친구</strong>
+      {friends && friends.length > 0 && (
+        <ul className={`${parts.rows} ${styles.friends}`}>
+          {friends.map((f) => (
+            <li key={f.id}>
+              <span className={parts.face} aria-hidden="true">
+                {[...f.nickname][0]}
+              </span>
+              <span className={parts.grow}>
+                <strong>{withTag(f.nickname, f.tag)}</strong>
+              </span>
+              {/* 부른 뒤에 단추를 끄면 키보드의 위치가 사라져서 aria-disabled로 둔다 */}
+              <Button
+                aria-disabled={f.state === 'INVITED'}
+                aria-label={`${withTag(f.nickname, f.tag)} 님 ${f.state === 'INVITED' ? '초대함' : '초대'}`}
+                onClick={() => invite(f)}
+              >
+                {f.state === 'INVITED' ? '초대함' : '초대'}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {friends?.length === 0 && <p className={parts.hint}>부를 수 있는 친구가 없어요.</p>}
+      <p role={message?.error ? 'alert' : 'status'} className={message?.error ? parts.error : parts.sub}>
+        {message?.text}
+      </p>
+    </section>
+  );
+}

@@ -1,0 +1,110 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.head h2 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.summary {
+  margin-top: 10px;
+  color: var(--color-brown-dark);
+  font-size: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.summary b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.empty {
+  margin-top: 14px;
+  padding: 24px 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  color: var(--color-brown);
+  text-align: center;
+}
+.empty b {
+  color: var(--color-ink);
+  font-weight: 600;
+  display: block;
+}
+
+.reviews article {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.reviews article > p {
+  margin-top: 10px;
+  color: var(--color-brown-dark);
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.reviews small {
+  color: var(--color-brown);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.who {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.who > div {
+  min-width: 0;
+}
+.who > [role='img'] {
+  padding-top: 5px;
+}
+.who b {
+  font-weight: 600;
+}
+.who small {
+  display: block;
+}
+.foot {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.foot button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--color-brown);
+  font-size: 15px;
+  text-align: right;
+}
+.foot button:hover {
+  color: var(--color-hover);
+}
+.error {
+  margin-top: 14px;
+  color: var(--color-brick);
+}
+.more {
+  margin-top: 18px;
+}
+
+@media (max-width: 700px) {
+  .head h2 {
+    font-size: 19px;
+  }
+}

@@ -1,11 +1,18 @@
 # 배포용 구성. PC에서 확인할 때와 서버에 올릴 때 같은 파일을 쓴다. 쓰는 방법은 infra/README.md에 있다
 # 개발용 DB(compose.yaml)와 프로젝트 이름이 달라 컨테이너와 볼륨이 섞이지 않는다
 name: rethere-deploy
+
+# docker compose logs에 나오는 것. 정하지 않으면 디스크가 찰 때까지 쌓인다
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 20m, max-file: "5" }
+
 services:
   # PC에서 확인할 때만 켠다 (--profile local-db). 서버에서는 바깥 DB를 쓴다
   db:
     profiles: [local-db]
     image: postgres:18-alpine
+    logging: *logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-rethere}
       POSTGRES_USER: ${POSTGRES_USER:-rethere}
@@ -20,6 +27,7 @@ services:
   backend:
     build: ../backend
     restart: unless-stopped
+    logging: *logging
     environment:
       SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:-jdbc:postgresql://db:5432/${POSTGRES_DB:-rethere}}
       POSTGRES_USER: ${POSTGRES_USER:-rethere}
@@ -39,15 +47,29 @@ services:
       PHOTO_DIR: /photos
       # 작품과 장소의 이름을 넣어 줄 화면. web이 컨테이너끼리만 여는 포트다
       INDEX_HTML: http://web:8081/index.html
+      # 로그를 한 줄에 하나씩 JSON으로 남긴다. 예외의 글처럼 개인정보가 들어갈 수 있는 것은 빠진다 (docs/22)
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+      # Caddy가 만든 요청 번호를 쓴다. 백엔드의 포트를 밖으로 열지 않아야 믿을 수 있다
+      TRUST_REQUEST_ID: "true"
+      # 메트릭과 자세한 상태는 이 포트로만 나온다. 컨테이너끼리만 통하고 web도 밖으로 넘기지 않는다 (docs/22 4장)
+      MANAGEMENT_SERVER_PORT: "8082"
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,prometheus
+      # 위의 JSON 로그를 파일에도 남긴다. 모니터링(compose.monitor.yaml)이 이 파일만 읽는다
+      LOGGING_FILE_NAME: /logs/backend.json
+      LOGGING_STRUCTURED_FORMAT_FILE: logstash
+      LOGGING_LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE: 20MB
+      LOGGING_LOGBACK_ROLLINGPOLICY_MAX_HISTORY: "14"
+      LOGGING_LOGBACK_ROLLINGPOLICY_TOTAL_SIZE_CAP: 500MB
     volumes:
       # 올린 사진. 지우면 되돌릴 수 없다. 백엔드에만 연결한다
       - photos:/photos
+      - backend_logs:/logs
     depends_on:
       db:
         condition: service_healthy
         required: false
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz | grep -q '\"status\":\"UP\"'"]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -59,9 +81,13 @@ services:
       args:
         VITE_NAVER_MAP_CLIENT_ID: ${VITE_NAVER_MAP_CLIENT_ID:-}
         VITE_KAKAO_JAVASCRIPT_KEY: ${VITE_KAKAO_JAVASCRIPT_KEY:-}
+        VITE_SITE_URL: ${VITE_SITE_URL:-}
     restart: unless-stopped
+    logging: *logging
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+      # 앞에 둔 CloudFront가 들어오는 IP 범위. 여기서 온 요청만 원래 IP와 https라는 말을 믿는다. 비우면 아무도 믿지 않는다
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-255.255.255.255/32}
     ports:
       - "${WEB_BIND:-127.0.0.1}:${HTTP_PORT:-80}:80"
       - "${WEB_BIND:-127.0.0.1}:${HTTPS_PORT:-443}:443"
@@ -69,12 +95,14 @@ services:
       # 인증서와 키. 지우면 다시 받아야 하고, 자주 받으면 발급이 막힌다
       - caddy_data:/data
       - caddy_config:/config
+      # 접속 기록. 전체 IP가 있으므로 다른 컨테이너에 연결하지 않고 백업하지 않는다 (docs/22)
+      - web_logs:/var/log/caddy
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      # Caddy의 관리 주소. 컨테이너 안에서만 열린다
-      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:2019/config/"]
+      # Caddy의 관리 주소(컨테이너 안에서만 열린다)와, 석 달이 지난 접속 기록을 지우는 일
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:2019/config/ && web-start check"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -82,5 +110,7 @@ services:
 volumes:
   db:
   photos:
+  backend_logs:
   caddy_data:
   caddy_config:
+  web_logs:

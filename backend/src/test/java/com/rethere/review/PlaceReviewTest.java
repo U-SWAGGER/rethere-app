@@ -117,6 +117,15 @@ class PlaceReviewTest {
     }
 
     @Test
+    void 공개되는_리뷰에는_닉네임_태그가_없다() throws Exception {
+        jdbc.update("UPDATE users SET tag = 'P4R7TW' WHERE id = ?", me);
+        write("2026-04-01", "SAME");
+
+        list().andExpect(jsonPath("$.items[0].nickname").value("지어낸 회원"))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("P4R7TW"))));
+    }
+
+    @Test
     void 현장_상태는_사람_수로_세고_지운_리뷰는_빼고_센다() throws Exception {
         write("2026-04-01", "SAME");
         write("2026-05-01", "SAME");

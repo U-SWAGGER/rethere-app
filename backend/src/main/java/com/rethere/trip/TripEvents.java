@@ -1,8 +1,10 @@
 package com.rethere.trip;
 
+import com.rethere.global.log.RequestId;
 import com.rethere.notification.NotificationSender;
 import com.rethere.notification.NotificationType;
 import com.rethere.user.CurrentUser;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.util.List;
@@ -48,11 +50,13 @@ public class TripEvents {
     private final CurrentUser currentUser;
     private final NotificationSender notifications;
 
-    TripEvents(JdbcClient jdbc, TripAccess access, CurrentUser currentUser, NotificationSender notifications) {
+    TripEvents(JdbcClient jdbc, TripAccess access, CurrentUser currentUser, NotificationSender notifications,
+            MeterRegistry meters) {
         this.jdbc = jdbc;
         this.access = access;
         this.currentUser = currentUser;
         this.notifications = notifications;
+        meters.gauge("rethere.trip.events.connections", connections, Set::size);
     }
 
     /** 참여한 일행만 연결한다. 끊길 때까지 열어 두고, 바뀔 때마다 "changed"를 보낸다. */
@@ -91,7 +95,9 @@ public class TripEvents {
      * 나갔거나 내보내진 사람의 연결과 지운 여행의 연결은 이때 끊는다.
      */
     public void changed(int tripId) {
-        Runnable send = () -> sender.execute(() -> push(tripId, SseEmitter.event().data("changed")));
+        // 다른 스레드에서 보내다 실패해도 어느 요청이었는지 알 수 있게 번호를 함께 넘긴다
+        Runnable push = RequestId.carry(() -> push(tripId, SseEmitter.event().data("changed")));
+        Runnable send = () -> sender.execute(push);
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override

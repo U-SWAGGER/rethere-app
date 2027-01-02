@@ -1,41 +1,38 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import Layout from './components/Layout';
-import Admin from './pages/Admin';
-import AdminChecks from './pages/AdminChecks';
-import AdminNews from './pages/AdminNews';
-import AdminPlaces from './pages/AdminPlaces';
-import AdminReports from './pages/AdminReports';
-import AdminRequests from './pages/AdminRequests';
-import AdminUsers from './pages/AdminUsers';
-import AdminVisits from './pages/AdminVisits';
-import Been from './pages/Been';
-import Friends from './pages/Friends';
-import Help from './pages/Help';
-import Home from './pages/Home';
-import Invite, { FriendInvite } from './pages/Invite';
-import Join from './pages/Join';
-import LoginDone from './pages/LoginDone';
-import MapView from './pages/MapView';
-import MyInfo from './pages/MyInfo';
-import NotFound from './pages/NotFound';
-import Notifications from './pages/Notifications';
-import Place from './pages/Place';
-import Privacy from './pages/Privacy';
-import Records from './pages/Records';
-import Request from './pages/Request';
-import Review, { ReviewEdit } from './pages/Review';
-import Rule from './pages/Rule';
-import Saved from './pages/Saved';
-import Search from './pages/Search';
-import Settlement from './pages/Settlement';
-import SharedTrip from './pages/SharedTrip';
-import Terms from './pages/Terms';
-import Trip from './pages/Trip';
-import TripLog from './pages/TripLog';
-import TripForm, { TripEdit } from './pages/TripForm';
-import Trips from './pages/Trips';
-import Work from './pages/Work';
-import Works from './pages/Works';
+import Admin from './old-pages/Admin';
+import AdminChecks from './old-pages/AdminChecks';
+import AdminNews from './old-pages/AdminNews';
+import AdminPlaces from './old-pages/AdminPlaces';
+import AdminReports from './old-pages/AdminReports';
+import AdminRequests from './old-pages/AdminRequests';
+import AdminUsers from './old-pages/AdminUsers';
+import AdminVisits from './old-pages/AdminVisits';
+import { Friends } from './pages/friends';
+import { Help } from './pages/help';
+import { Home } from './pages/home';
+import { Join } from './pages/join';
+import { LoginDone } from './pages/login-done';
+import { MapView } from './pages/map';
+import { MyInfo } from './pages/my-info';
+import { Notifications } from './pages/notifications';
+import { Place } from './pages/place';
+import { Privacy } from './pages/privacy';
+import { Been, Records, Saved, Trips } from './pages/records';
+import { Request } from './pages/request';
+import { Review, ReviewEdit } from './pages/review';
+import { Rule } from './pages/rule';
+import { Search } from './pages/search';
+import { Settlement } from './pages/settlement';
+import { Terms } from './pages/terms';
+import { TripEdit, TripNew } from './pages/trip/form';
+import { Invite, OldInvite } from './pages/trip/invite';
+import { Trip } from './pages/trip/plan';
+import { SharedTrip } from './pages/trip/shared-trip';
+import { TripLog } from './pages/trip-log';
+import { Work } from './pages/work';
+import { Works } from './pages/works';
+import { NotFound } from './shared/ui';
 
 export const router = createBrowserRouter([
   {
@@ -62,13 +59,13 @@ export const router = createBrowserRouter([
           { path: 'trips', element: <Trips /> },
         ],
       },
-      { path: '/trips/new', element: <TripForm /> },
+      { path: '/trips/new', element: <TripNew /> },
       { path: '/trips/:tripId', element: <Trip /> },
       { path: '/trips/:tripId/edit', element: <TripEdit /> },
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
-      { path: '/trips/:tripId/invite', element: <FriendInvite /> },
+      { path: '/trips/:tripId/invite', element: <Invite /> },
       { path: '/shared/:key', element: <SharedTrip /> },
-      { path: '/invites/:key', element: <Invite /> },
+      { path: '/invites/:key', element: <OldInvite /> },
       { path: '/logs/:key', element: <TripLog /> },
 
       { path: '/search', element: <Search /> },

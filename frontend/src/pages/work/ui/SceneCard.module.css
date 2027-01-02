@@ -1,0 +1,94 @@
+.card {
+  position: relative;
+  padding: 16px 64px 16px 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: var(--color-card);
+  color: var(--color-brown-dark);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.card:hover {
+  border-color: var(--color-border);
+  background: var(--color-paper-light);
+}
+.name h3 {
+  color: var(--color-ink);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  display: inline;
+}
+.name a {
+  text-decoration: none;
+}
+.name a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.card:hover .name a {
+  color: var(--color-hover);
+}
+
+.state {
+  margin: 2px 0 6px;
+  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+}
+.state strong {
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.state strong::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.state [data-s='ok'] {
+  color: var(--color-green);
+}
+.state [data-s='wait'] {
+  color: var(--color-mustard);
+}
+.state [data-s='gone'] {
+  color: var(--color-brick);
+}
+.state span {
+  color: var(--color-brown);
+}
+
+.address {
+  margin-top: 6px;
+  color: var(--color-brown);
+  font-size: 15px;
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+}
+.address svg {
+  margin-top: 4px;
+}
+.save {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+@media (max-width: 700px) {
+  .card {
+    padding: 14px 58px 14px 16px;
+  }
+  .name h3 {
+    font-size: 18px;
+  }
+}

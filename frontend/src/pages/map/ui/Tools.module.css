@@ -1,0 +1,188 @@
+.tools {
+  padding: 24px 28px 10px;
+  border-bottom: 1px solid var(--color-line);
+  display: grid;
+  gap: 12px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.head h1 {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.text {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.text:hover {
+  color: var(--color-hover);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.work {
+  padding: 2px 8px 2px 16px;
+  border-radius: 18px;
+  background: var(--color-paper-deep);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.work span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.search {
+  padding: 0 16px;
+  border: 1px solid var(--color-brown);
+  border-radius: 999px;
+  color: var(--color-brown);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.search:focus-within {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--color-ink);
+  font-size: 17px;
+  font-weight: 500;
+}
+.search input::placeholder {
+  color: var(--color-brown);
+  opacity: 1;
+}
+
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* 내 주변 1km. 모바일에서만 켠다. 켠 채로 화면이 넓어지면 끌 수 있게 남긴다 */
+.near {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: none;
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.near[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+}
+.near[aria-pressed='false'],
+.view {
+  display: none;
+}
+.note {
+  color: var(--color-brown-dark);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.count {
+  min-height: 24px;
+  color: var(--color-brown);
+  font-size: 15px;
+}
+
+@media (max-width: 960px) {
+  .tools {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 700px) {
+  .tools {
+    padding-top: 16px;
+  }
+  .head h1 {
+    font-size: 22px;
+  }
+  /* 한 줄로 두고 옆으로 민다 */
+  .states {
+    margin-inline: -20px;
+    padding-inline: 20px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  /* 내 주변은 밀지 않아도 보이게 맨 앞에 둔다 */
+  .near {
+    order: -1;
+  }
+  .states > div {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  /* 지도를 볼 때는 지도를 넓게 쓴다. 화면 낭독기는 그대로 읽는다 */
+  .tools[data-v='map'] .count {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .near[aria-pressed='false'] {
+    display: inline-flex;
+  }
+  .view {
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--color-paper-deep);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .view button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-ink);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .view [aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-on-dark);
+  }
+}

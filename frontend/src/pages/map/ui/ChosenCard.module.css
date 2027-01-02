@@ -1,0 +1,92 @@
+/* 아래에 네이버 로고와 저작권 표시가 보이게 띄운다 */
+.card {
+  position: absolute;
+  bottom: 38px;
+  left: 18px;
+  z-index: 6;
+  width: min(400px, calc(100% - 96px));
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  background: var(--color-paper-light);
+  box-shadow: var(--shadow-float);
+}
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.head h2 {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.head button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -10px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.card p {
+  margin-bottom: 2px;
+  color: var(--color-brown);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.card ul {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.card li a {
+  min-height: 44px;
+  font-size: 16px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+.card li a:hover,
+.head button:hover {
+  color: var(--color-hover);
+}
+.go {
+  width: 100%;
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  /* 카드가 낮아야 고른 핀을 가리지 않는다. 작품과 단추를 한 줄에 놓는다 */
+  .card {
+    right: 10px;
+    bottom: 28px;
+    left: 10px;
+    width: auto;
+    padding: 12px 14px 14px;
+  }
+  .foot {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .card ul {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .go {
+    flex: none;
+    width: auto;
+    margin: 0;
+  }
+}

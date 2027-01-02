@@ -1,0 +1,20 @@
+.change {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--color-card);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px 16px;
+}
+.change dt {
+  color: var(--color-brown);
+}
+.change dd {
+  margin: 0;
+}
+.change small {
+  color: var(--color-brown);
+  font-size: 14px;
+  display: block;
+}

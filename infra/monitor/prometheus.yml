@@ -1,0 +1,11 @@
+# 이름과 계산하는 법은 docs/22의 4장에 있다
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files: [rules.yml]
+scrape_configs:
+  - job_name: backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      # 배포용 구성에서만 여는 관리 포트다
+      - targets: [backend:8082]

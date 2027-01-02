@@ -1,8 +1,8 @@
 // npm test로 돌린다. Node가 TypeScript를 바로 읽어서 시험 도구를 따로 설치하지 않는다
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { basicMessage, blanks, KAKAO_LIMIT, KINDS, settlementToKakao, toKakao } from '../src/message.ts';
-import type { MessageTrip } from '../src/message.ts';
+import { basicMessage, blanks, KAKAO_LIMIT, KINDS, settlementToKakao, toKakao } from '../src/features/send-message/lib/message.ts';
+import type { MessageTrip } from '../src/features/send-message/lib/message.ts';
 
 // 총액, 인원, 보낼 돈은 docs/02의 계산 예와 같다. 지출 이름은 지어냈다
 const trip: MessageTrip = {

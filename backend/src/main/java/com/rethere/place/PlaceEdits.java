@@ -26,6 +26,11 @@ class PlaceEdits {
             CASE WHEN p.visibility = '없어진 촬영지' OR s.existence = '없어짐' THEN '없어진 촬영지'
                  ELSE COALESCE(s.access, '모름') END""";
 
+    /** 공식 자료가 있는가를 구하는 SQL. places는 p로 부른다. 숨긴 촬영 사실의 출처는 세지 않는다. */
+    static final String HAS_OFFICIAL = """
+            EXISTS (SELECT 1 FROM appearances a JOIN sources o ON o.appearance_id = a.id
+                    WHERE a.place_id = p.id AND a.visibility <> '숨김' AND o.is_official)""";
+
     private static final String GONE = "없어진 촬영지";
     private static final Set<String> ACCESS = Set.of("자유", "유료·예약", "사유지", "통제", "불가", "모름");
 
@@ -44,6 +49,11 @@ class PlaceEdits {
     public void lock(int placeId) {
         jdbc.sql("SELECT id FROM places WHERE id = ? FOR UPDATE").param(placeId).query(Integer.class).optional()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    /** 확인 아이콘을 이것으로 바꿔도 되는가. 공식 자료가 있으면 공식만, 없으면 비공식만 붙일 수 있다. 미분류로는 늘 바꿀 수 있다. */
+    static boolean allowed(Place.Check check, boolean hasOfficial) {
+        return check == Place.Check.UNVERIFIED || (check == Place.Check.OFFICIAL) == hasOfficial;
     }
 
     /** 값이 다를 때만 고치고 기록한다. table은 places나 place_status다. */

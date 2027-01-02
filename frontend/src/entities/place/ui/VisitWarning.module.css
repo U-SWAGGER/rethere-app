@@ -1,0 +1,21 @@
+.text {
+  line-height: 1.6;
+  display: grid;
+  gap: 8px;
+}
+.text strong {
+  font-weight: 700;
+}
+.text small {
+  color: var(--color-brown);
+  font-size: 14px;
+}
+.pick {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pick button {
+  padding-inline: 8px;
+}

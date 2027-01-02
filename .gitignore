@@ -21,6 +21,7 @@ out/
 !.vscode/extensions.json
 .DS_Store
 CLAUDE.local.md
+.claude/settings.local.json
 # VS Code가 백엔드를 열 때 만드는 폴더
 /backend/bin/
 

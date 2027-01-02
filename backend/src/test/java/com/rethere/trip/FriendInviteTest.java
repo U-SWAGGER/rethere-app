@@ -47,7 +47,7 @@ class FriendInviteTest {
         owner = TestUsers.member(jdbc);
         friend = TestUsers.member(jdbc);
         jdbc.update("UPDATE users SET nickname = '주희' WHERE id = ?", owner);
-        jdbc.update("UPDATE users SET nickname = '지은' WHERE id = ?", friend);
+        jdbc.update("UPDATE users SET nickname = '지은', tag = 'P4R7TW' WHERE id = ?", friend);
         trip = jdbc.queryForObject("INSERT INTO trips (title, start_date, days) VALUES ('지어낸 여행', '2027-01-30', 2)"
                 + " RETURNING id", Integer.class);
         join(owner, "OWNER", "JOINED", true);
@@ -125,7 +125,8 @@ class FriendInviteTest {
 
         list(owner).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(friendship)).andExpect(jsonPath("$[0].nickname").value("지은"))
-                .andExpect(jsonPath("$[0].state").value("NONE")).andExpect(jsonPath("$[0].length()").value(3));
+                .andExpect(jsonPath("$[0].tag").value("P4R7TW"))
+                .andExpect(jsonPath("$[0].state").value("NONE")).andExpect(jsonPath("$[0].length()").value(4));
         invite(owner, friendship);
         list(owner).andExpect(jsonPath("$[0].state").value("INVITED"));
         accept(friend);
@@ -168,26 +169,22 @@ class FriendInviteTest {
     }
 
     @Test
-    void 링크가_끝나도_친구_초대는_남는다() throws Exception {
-        invite(owner, friendship);
-        jdbc.update("UPDATE trips SET invite_key = gen_random_uuid(), invite_expires_at = now() WHERE id = ?", trip);
-        accept(friend).andExpect(status().isOk());
-    }
-
-    @Test
-    void 이미_일행이거나_정산에_남은_사람은_부르지_않는다() throws Exception {
-        int row = join(friend, "MEMBER", "LEFT", true);
+    void 이미_일행이면_부르지_않고_정산에_남은_사람은_다시_부른다() throws Exception {
+        int row = join(friend, "MEMBER", "JOINED", true);
         long revision = revision();
-        list(owner).andExpect(jsonPath("$[0].state").value("LEFT"));
-        invite(owner, friendship).andExpect(status().isConflict());
-        assertThat(state()).isEqualTo("LEFT");
-        mine(friend).andExpect(status().isNotFound());
-
-        jdbc.update("UPDATE trip_members SET status = 'JOINED', joined_at = now() WHERE id = ?", row);
         invite(owner, friendship).andExpect(status().isConflict());
         assertThat(state()).isEqualTo("JOINED");
-        assertThat(revision()).isEqualTo(revision);
         assertThat(notified()).isEmpty();
+
+        jdbc.update("UPDATE trip_members SET status = 'LEFT', left_at = now() WHERE id = ?", row);
+        list(owner).andExpect(jsonPath("$[0].state").value("NONE"));
+        invite(owner, friendship).andExpect(status().isNoContent());
+        list(owner).andExpect(jsonPath("$[0].state").value("INVITED"));
+        assertThat(state()).isEqualTo("LEFT");
+        accept(friend).andExpect(status().isOk());
+        assertThat(state()).isEqualTo("JOINED");
+        // 나가 있는 동안에도 정산에 들어 있었으므로 금액이 바뀌지 않는다
+        assertThat(revision()).isEqualTo(revision);
     }
 
     @Test

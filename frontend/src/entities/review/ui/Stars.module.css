@@ -1,0 +1,14 @@
+.stars {
+  flex: none;
+  display: inline-flex;
+  gap: 2px;
+}
+.stars i {
+  color: var(--color-border);
+}
+.stars [data-on='true'] {
+  color: var(--color-ink);
+}
+.stars [data-on='true'] svg {
+  fill: currentColor;
+}

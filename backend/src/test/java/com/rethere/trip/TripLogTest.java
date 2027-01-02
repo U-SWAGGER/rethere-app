@@ -95,6 +95,20 @@ class TripLogTest {
                 .andExpect(jsonPath("$.reviews[1].then").value(nullValue()));
     }
 
+    @Test
+    void 쓴_사람에게도_다른_사람에게도_닉네임_태그를_주지_않는다() throws Exception {
+        jdbc.update("UPDATE users SET tag = 'P4R7TW' WHERE id = ?", me);
+        jdbc.update("UPDATE users SET tag = 'M9N3VX' WHERE id = ?", friend);
+        review(me, place, trip, "2026-03-10");
+        String key = key(trip, me);
+
+        String mine = mvc.perform(get("/api/logs/" + key).with(TestUsers.login(me))).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        for (String body : List.of(body(key), mine)) {
+            assertThat(body).contains("쓴사람").doesNotContain("P4R7TW", "M9N3VX");
+        }
+    }
+
     /** 새 칸이 생기면 여기서 걸린다. 누구나 보는 것이라 넣어도 되는지 먼저 정하고 고친다. */
     @Test
     void 다른_사람에게는_정한_칸만_준다() throws Exception {

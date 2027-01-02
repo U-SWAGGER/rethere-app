@@ -1,0 +1,25 @@
+# 아직 새 구조로 옮기지 않은 파일. test/structure.test.ts가 본다 (docs/23 6장)
+# 옮기거나 지우면 여기에서도 지운다. 새 파일은 새 구조에 만들고 여기에 더하지 않는다.
+# 이미 옛 자리에 만들던 기능이면 뒤에 이슈 번호를 적고 더한다. 예: components/Foo.tsx #224
+api.ts
+auth.tsx
+components/AskDialog.tsx
+components/Layout.tsx
+components/LocationForm.tsx
+components/PlaceChanges.tsx
+components/VisitCounter.tsx
+dates.ts
+main.tsx
+old-pages/Admin.tsx
+old-pages/AdminChecks.tsx
+old-pages/AdminNews.tsx
+old-pages/AdminPlaces.tsx
+old-pages/AdminReports.tsx
+old-pages/AdminRequests.tsx
+old-pages/AdminUsers.tsx
+old-pages/AdminVisits.tsx
+old-pages/NotFound.tsx
+placeLabels.ts
+report.ts
+review.ts
+router.tsx

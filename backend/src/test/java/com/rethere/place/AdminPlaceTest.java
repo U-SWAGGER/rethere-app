@@ -131,29 +131,35 @@ class AdminPlaceTest {
     }
 
     @Test
-    void 공식_출처가_있는_장소에만_확인_아이콘을_붙이고_떼면_없음이_된다() throws Exception {
-        int appearance = TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "지어낸 작품", null), place, "보임");
-        source(appearance, false);
-        change("{\"checked\":true}").andExpect(status().isBadRequest());
-        change("{\"checked\":false}").andExpect(jsonPath("$.checkable").value(false));
+    void 공식_자료가_없으면_비공식만_붙고_관리자가_바꾼_것이_남는다() throws Exception {
+        source(TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "지어낸 작품", null), place, "보임"), false);
+
+        change("{\"check\":\"OFFICIAL\"}").andExpect(status().isBadRequest());
+        change("{\"check\":\"UNVERIFIED\"}").andExpect(jsonPath("$.hasOfficial").value(false));
         assertThat(logs()).isEmpty();
 
-        source(appearance, true);
-        change("{\"checked\":true}").andExpect(status().isOk()).andExpect(jsonPath("$.checked").value(true))
-                .andExpect(jsonPath("$.checkable").value(true));
-        change("{\"checked\":false}").andExpect(jsonPath("$.checked").value(false));
-        mvc.perform(get("/api/places/" + place)).andExpect(jsonPath("$.checked").value(false));
+        change("{\"check\":\"UNOFFICIAL\"}").andExpect(status().isOk()).andExpect(jsonPath("$.check").value("UNOFFICIAL"));
+        mvc.perform(get("/api/places/" + place)).andExpect(jsonPath("$.check").value("UNOFFICIAL"));
+        change("{\"check\":\"UNVERIFIED\"}").andExpect(jsonPath("$.check").value("UNVERIFIED"));
         assertThat(logs()).containsExactly("places.check_icon: 없음 → 관리자", "places.check_icon: 관리자 → 없음");
     }
 
     @Test
-    void 자동으로_붙은_것을_다시_붙여도_자동이고_숨긴_작품의_출처는_세지_않는다() throws Exception {
-        source(TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "지어낸 작품", null), place, "숨김"), true);
-        jdbc.update("UPDATE places SET check_icon = '자동' WHERE id = ?", place);
+    void 공식_자료가_1건_있으면_공식만_붙는다() throws Exception {
+        source(TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "지어낸 작품", null), place, "보임"), true);
 
-        change("{\"checked\":true}").andExpect(status().isOk()).andExpect(jsonPath("$.checkable").value(false));
-        assertThat(value("places", "check_icon")).isEqualTo("자동");
-        assertThat(logs()).isEmpty();
+        change("{\"check\":\"UNOFFICIAL\"}").andExpect(status().isBadRequest());
+        change("{\"check\":\"OFFICIAL\"}").andExpect(status().isOk()).andExpect(jsonPath("$.check").value("OFFICIAL"))
+                .andExpect(jsonPath("$.hasOfficial").value(true));
+        assertThat(logs()).containsExactly("places.check_icon: 없음 → 자동");
+    }
+
+    @Test
+    void 숨긴_작품의_공식_자료는_세지_않는다() throws Exception {
+        source(TestPlaces.appearance(jdbc, TestPlaces.work(jdbc, "지어낸 작품", null), place, "숨김"), true);
+
+        change("{\"check\":\"OFFICIAL\"}").andExpect(status().isBadRequest());
+        change("{\"check\":\"UNOFFICIAL\"}").andExpect(status().isOk()).andExpect(jsonPath("$.hasOfficial").value(false));
     }
 
     private void source(int appearance, boolean official) {
@@ -184,7 +190,7 @@ class AdminPlaceTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"name\":\" \"}", "{\"name\":null}", "{\"name\":1}", "{\"name\":\"가\\n나\"}",
-        "{\"address\":[]}", "{\"checked\":null}", "{\"checked\":\"자동\"}", "{\"state\":null}", "{\"state\":\"숨김\"}", "{\"latitude\":1}",
+        "{\"address\":[]}", "{\"check\":null}", "{\"check\":\"자동\"}", "{\"check\":true}", "{\"state\":null}", "{\"state\":\"숨김\"}", "{\"latitude\":1}",
         "{\"lastCheckedOn\":\"2026-01-01\"}"})
     void 잘못된_값은_400이다(String body) throws Exception {
         change(body).andExpect(status().isBadRequest());
