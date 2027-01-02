@@ -40,7 +40,9 @@ export function useReviewForm(place: PlaceDetail, review?: MyReview) {
   const [removed, setRemoved] = useState<number[]>([]);
   const [createdId, setCreatedId] = useState<number>();
 
-  const left = missing({ visitedOn, workIds, noWork, rating, status, statusNote }, today);
+  const left = missing({ visitedOn, workIds, noWork, rating, status, statusNote });
+  // iPhone의 달력은 max를 지키지 않아서 미래도 골라진다. 날짜 칸 아래에서 알리고 저장을 막는다
+  const late = visitedOn > today;
   const shown = worksToShow(place.works, workIds, q);
 
   // 글을 저장한 뒤에 부른다. 된 것은 빼 두므로 다시 부르면 남은 것만 보낸다. 모두 됐으면 참이다
@@ -84,7 +86,7 @@ export function useReviewForm(place: PlaceDetail, review?: MyReview) {
     if (saving) return;
     setTried(true);
     setError('');
-    if (left.length) return;
+    if (left.length || late) return;
     setSaving(true);
     try {
       const body = {
@@ -156,6 +158,7 @@ export function useReviewForm(place: PlaceDetail, review?: MyReview) {
       else URL.revokeObjectURL(photo.url);
     },
     tried,
+    late,
     /** 보내지 못한 까닭. 없으면 빈 글자다 */
     problem: error || (tried && left.length > 0 ? `아직 안 고른 것: ${left.join(', ')}` : ''),
     saving,
