@@ -1,4 +1,4 @@
-import type { Screen } from '@/shared/config';
+import type { Channel, Screen } from '@/shared/config';
 import type { Access, Check } from './place';
 import type { OpenRequest } from './request';
 import type { PlaceReason, ReviewReason } from './review';
@@ -16,10 +16,17 @@ export type AdminNews = {
   sent: { id: number; title: string; note: string; path: string; sentAt: string; people: number }[];
 };
 
-// GET /api/admin/visits. 관리자만 본다. agreed는 지금 동의한 사람 수이고, 많이 본 화면이 앞이다
+type Counts = { days7: number; days30: number; days90: number };
+
+// GET /api/admin/visits. 관리자만 본다. agreed는 지금 동의한 사람 수이고, 많이 본 것이 앞이다.
+// screens는 동의한 회원, guests와 channels는 로그인하지 않은 사람이 연 횟수다. 꼬리표가 없으면 NONE이다.
+// signups는 끝난 주의 채널별 가입 수다. week는 월요일이고, 동의하지 않았거나 꼬리표가 없으면 UNKNOWN이다
 export type AdminVisits = {
   agreed: number;
-  screens: { screen: Screen; days7: number; days30: number; days90: number }[];
+  screens: ({ screen: Screen } & Counts)[];
+  guests: ({ screen: Screen } & Counts)[];
+  channels: ({ channel: Channel | 'NONE' } & Counts)[];
+  signups: { week: string; channel: Channel | 'UNKNOWN'; signups: number }[];
 };
 
 // GET /api/admin/places. 관리자만 본다. 숨긴 장소도 있다. locationVisibility가 EXACT일 때만 주소를 고친다

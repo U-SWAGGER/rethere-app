@@ -73,6 +73,8 @@ class SecurityConfig {
                         .requestMatchers(HttpMethod.HEAD, PAGES).permitAll()
                         // 카카오의 서버가 부른다. 카카오인지는 컨트롤러가 키로 확인한다
                         .requestMatchers(HttpMethod.POST, KakaoWebhookController.PATH).permitAll()
+                        // 화면을 연 횟수. 로그인하지 않은 사람의 것도 합계로 센다 (#266). 회원의 동의는 컨트롤러가 본다
+                        .requestMatchers(HttpMethod.POST, "/api/visits").permitAll()
                         // 가입을 끝내지 않은 사람도 부르는 것은 이 둘뿐이다
                         .requestMatchers(HttpMethod.GET, "/api/me").access(only(currentUser, user -> true))
                         .requestMatchers(HttpMethod.POST, "/api/signup").access(only(currentUser, user -> true))

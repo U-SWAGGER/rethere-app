@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { takeReturnTo, useAuth } from '@/entities/user';
+import { forgetChannel, savedChannel, takeReturnTo, useAuth } from '@/entities/user';
 import { useMapConsent } from '@/features/show-map';
 import { api, ApiError } from '@/shared/api';
 import type { Me } from '@/shared/api';
@@ -43,8 +43,10 @@ export function useJoin() {
     if (!name.trim()) return setError('이름을 적어 주세요.');
     setSaving(true);
     try {
-      const { map, news, usage, ...required } = agreed;
-      await api('/api/signup', 'POST', { nickname: name, ...required });
+      const { map, news, ...sent } = agreed;
+      // 이용 기록 분석에 동의했을 때만 들어온 채널을 보낸다. 서버도 동의를 다시 본다 (#266)
+      await api('/api/signup', 'POST', { nickname: name, ...sent, channel: agreed.usage ? savedChannel() : undefined });
+      forgetChannel();
       if (map) {
         choose('yes');
         // 계정에 남기지 못해도 가입은 끝났다. 다른 기기에서는 지도를 열 때 다시 묻는다
@@ -52,7 +54,6 @@ export function useJoin() {
       }
       // 남기지 못하면 소식이 가지 않을 뿐이다. 내 정보에서 다시 켤 수 있다
       if (news) await api('/api/me/notification-settings', 'PATCH', { news }).catch(() => {});
-      if (usage) await api('/api/me/usage-consent', 'PUT').catch(() => {});
       // 이름을 머리말에 보여주려고 다시 읽는다. 실패해도 가입은 끝났으므로 넘어간다
       await reload().catch(() => {});
       navigate(takeReturnTo(), { replace: true });

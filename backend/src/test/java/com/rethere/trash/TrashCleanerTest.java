@@ -121,6 +121,22 @@ class TrashCleanerTest {
                 Integer.class)).containsExactly(0, 89);
     }
 
+    @Test
+    void 로그인하지_않은_방문_수와_채널별_가입_수도_90일이_지나면_지운다() {
+        jdbc.update("INSERT INTO guest_visits SELECT (now() AT TIME ZONE 'Asia/Seoul')::date - ago, 'HOME', 'NONE', 1"
+                + " FROM unnest(ARRAY[0, 89, 90, 200]) ago");
+        // 월요일만 넣을 수 있다. 12주 전의 월요일은 84~90일 전, 11주 전은 77~83일 전, 13주 전은 91~97일 전이다
+        jdbc.update("INSERT INTO signup_counts SELECT date_trunc('week', now() AT TIME ZONE 'Asia/Seoul')::date - 7 * ago,"
+                + " 'THREADS', ago + 1 FROM unnest(ARRAY[0, 11, 13]) ago");
+
+        cleaner.clean();
+
+        assertThat(jdbc.queryForList("SELECT (now() AT TIME ZONE 'Asia/Seoul')::date - day FROM guest_visits ORDER BY 1",
+                Integer.class)).containsExactly(0, 89);
+        assertThat(jdbc.queryForList("SELECT signups - 1 FROM signup_counts ORDER BY 1", Integer.class))
+                .containsExactly(0, 11);
+    }
+
     private int firstLogin(int user, String ago) {
         jdbc.update("UPDATE users SET created_at = now() - ?::interval WHERE id = ?", ago, user);
         jdbc.update("INSERT INTO user_logins (provider, provider_user_id, user_id) VALUES ('KAKAO', ?, ?)",

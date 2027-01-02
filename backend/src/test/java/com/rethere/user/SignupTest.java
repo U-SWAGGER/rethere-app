@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.rethere.SharedDb;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -180,6 +181,41 @@ class SignupTest {
         mvc.perform(delete("/api/me/map-consent").with(csrf())).andExpect(status().isUnauthorized());
         cancelMap(id).andExpect(status().isForbidden());
         assertMapConsent(id, false);
+    }
+
+    @Test
+    void 분석에_동의한_사람의_채널만_그_주의_합계에_더한다() throws Exception {
+        int agreed = TestUsers.notJoined(jdbc);
+        joinFrom(agreed, ",\"usage\":true,\"channel\":\"THREADS\"");
+        joinFrom(TestUsers.notJoined(jdbc), ",\"usage\":true,\"channel\":\"THREADS\"");
+        // 동의하지 않았으면 채널을 보내도 쓰지 않는다
+        int refused = TestUsers.notJoined(jdbc);
+        joinFrom(refused, ",\"usage\":false,\"channel\":\"THREADS\"");
+        joinFrom(TestUsers.notJoined(jdbc), ",\"channel\":\"INSTA\"");
+        // 꼬리표가 없거나 정하지 않은 이름이어도 가입은 된다
+        joinFrom(TestUsers.notJoined(jdbc), ",\"usage\":true");
+        joinFrom(TestUsers.notJoined(jdbc), ",\"usage\":true,\"channel\":\"지어낸 채널\"");
+
+        assertThat(signups()).containsExactly("THREADS 2", "UNKNOWN 4");
+        mvc.perform(get("/api/me").with(TestUsers.login(agreed))).andExpect(jsonPath("$.usageConsent").value(true));
+        mvc.perform(get("/api/me").with(TestUsers.login(refused))).andExpect(jsonPath("$.usageConsent").value(false));
+    }
+
+    @Test
+    void 가입하지_못하면_채널별_가입_수에_더하지_않는다() throws Exception {
+        signup(TestUsers.notJoined(jdbc), "지어낸 이름", true, true, false).andExpect(status().isBadRequest());
+        signup(TestUsers.member(jdbc), "지어낸 이름", true, true, true).andExpect(status().isConflict());
+        assertThat(signups()).isEmpty();
+    }
+
+    private void joinFrom(int id, String more) throws Exception {
+        send(id, "{\"nickname\":\"지어낸 이름\",\"ageOver14\":true,\"terms\":true,\"privacy\":true%s}".formatted(more))
+                .andExpect(status().isNoContent());
+    }
+
+    private List<String> signups() {
+        return jdbc.queryForList("SELECT channel || ' ' || signups FROM signup_counts"
+                + " WHERE week = date_trunc('week', now() AT TIME ZONE 'Asia/Seoul')::date ORDER BY 1", String.class);
     }
 
     private ResultActions agreeToMap(int id) throws Exception {
