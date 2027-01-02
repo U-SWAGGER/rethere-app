@@ -1,0 +1,12 @@
+.friends {
+  max-height: 250px;
+  overflow-y: auto;
+}
+.friends button {
+  min-height: 44px;
+  padding: 0 18px;
+}
+.friends button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
