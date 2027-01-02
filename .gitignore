@@ -34,3 +34,5 @@ CLAUDE.local.md
 # 부하 테스트의 결과 (infra/load-test.sh)
 infra/load/results/
 infra/load/.running
+# 화면 시험이 실패했을 때의 화면과 서버 로그 (infra/e2e.sh)
+/infra/e2e/results/

@@ -1,0 +1,44 @@
+# 시연 흐름을 브라우저로 눌러 본다 (#247). 합치는 데 꼭 필요한 검사는 아니다
+name: E2E
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - frontend/**
+      - backend/**
+      - infra/compose.deploy.yaml
+      - infra/e2e.sh
+      - infra/e2e/**
+      - infra/load/kakao.mjs
+      - .github/workflows/e2e.yml
+      - '!**/*.md'
+  push:
+    branches: [main, develop]
+permissions:
+  contents: read
+jobs:
+  demo:
+    name: demo flow
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # 라이브러리를 받는 단계는 Smoke가 GitHub에 저장해 둔 것을 쓴다. 까닭은 smoke.yml에 있다
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: backend
+          target: build
+          load: true
+          cache-from: type=gha
+      - run: bash infra/e2e.sh
+      # 어디에서 멈췄는지 그림으로 본다
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-results
+          path: infra/e2e/results
+          retention-days: 7
