@@ -1,0 +1,139 @@
+.card {
+  position: relative;
+  width: 286px;
+  align-self: start;
+  min-height: 308px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--color-card);
+  box-shadow: 2px 5px 14px color-mix(in srgb, var(--color-ink) 20%, transparent);
+  color: var(--color-ink);
+  text-decoration: none;
+  display: flex;
+}
+.page {
+  position: relative;
+  flex: 1;
+  padding: 20px;
+  border: 1px solid var(--color-line);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+/* 네 모서리를 안으로 접는다 */
+.page::before,
+.page::after {
+  content: '';
+  position: absolute;
+  inset: -1px auto -1px -1px;
+  width: 7px;
+  border: solid var(--color-line);
+  border-width: 1px 1px 1px 0;
+  background: var(--color-card);
+  clip-path: polygon(0 0, 100% 0, 100% 7px, 0 7px, 0 calc(100% - 7px), 100% calc(100% - 7px), 100% 100%, 0 100%);
+  box-shadow: none;
+  background:
+    linear-gradient(var(--color-line), var(--color-line)) 0 6px / 100% 1px no-repeat,
+    linear-gradient(var(--color-line), var(--color-line)) 0 calc(100% - 6px) / 100% 1px no-repeat,
+    var(--color-card);
+  border-width: 0 1px 0 0;
+}
+.page::after {
+  inset: -1px -1px -1px auto;
+  border-width: 0 0 0 1px;
+}
+.title {
+  width: 100%;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 20px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.title > span {
+  display: grid;
+  gap: 8px;
+}
+.title > span svg {
+  width: 119px;
+  height: 17px;
+}
+.lines {
+  margin: 12px 0 auto;
+  line-height: 31px;
+  display: grid;
+  justify-items: start;
+}
+.lines span:nth-child(2) {
+  border-bottom: 1px solid var(--color-border);
+  line-height: 27px;
+}
+.card strong {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--color-brown-dark);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--color-brown-dark) 24%, transparent);
+  color: var(--color-on-dark);
+  font-size: 16px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.card:hover strong {
+  background: var(--color-film);
+}
+/* 비스듬히 붙인 즉석 사진 */
+.photo {
+  position: absolute;
+  top: 34px;
+  right: -70px;
+  width: 134px;
+  height: 184px;
+  padding: 10px 10px 32px;
+  background: var(--color-on-dark);
+  box-shadow: 1px 4px 12px color-mix(in srgb, var(--color-ink) 26%, transparent);
+  transform: rotate(7deg);
+}
+.photo > span {
+  height: 100%;
+  background: linear-gradient(170deg, var(--color-paper-deep), var(--color-border));
+  color: var(--color-brown-dark);
+  display: grid;
+  place-items: center;
+}
+/* 붙인 테이프 */
+.photo::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 38px;
+  width: 58px;
+  height: 20px;
+  background: color-mix(in srgb, var(--color-paper-deep) 78%, transparent);
+  transform: rotate(-3deg);
+}
+/* 클립 */
+.photo > svg {
+  position: absolute;
+  top: -28px;
+  left: 54px;
+  fill: none;
+  stroke: var(--color-brown-dark);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+  transform: rotate(8deg);
+}
+
+@media (max-width: 700px) {
+  .card {
+    width: 288px;
+    max-width: calc(100% - 96px);
+    min-height: 236px;
+    margin: 32px 20px 40px;
+  }
+}

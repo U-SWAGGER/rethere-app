@@ -1,15 +1,16 @@
 .places,
 .works {
-  margin-top: 18px;
+  margin-top: 8px;
   display: grid;
 }
 .places {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 .works {
+  margin-top: 15px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px 20px;
+  gap: 28px 24px;
 }
 .works a {
   color: var(--color-ink);
@@ -20,9 +21,9 @@
   height: 146px;
   margin-bottom: 12px;
   border-radius: 18px;
-  background: var(--color-paper-deep);
+  background: linear-gradient(140deg, var(--color-paper-deep), color-mix(in srgb, var(--color-paper-deep) 78%, var(--color-brown)));
   color: transparent;
-  -webkit-text-stroke: 1.4px var(--color-brown);
+  -webkit-text-stroke: 1.4px var(--color-brown-dark);
   font-size: 72px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -31,45 +32,54 @@
 }
 .works strong {
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
 }
 .works a:hover strong {
   color: var(--color-hover);
 }
 .sub {
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--color-brown-dark);
   font-size: 16px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0 12px;
+  gap: 0 10px;
 }
 
+@media (max-width: 1160px) {
+  .places {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 960px) {
   .works {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* 옆으로 넘긴다. 화면 끝까지 이어지게 바깥 여백만큼 넓힌다 */
 @media (max-width: 700px) {
+  .places,
+  .works {
+    margin: 0 -20px;
+    padding: 2px 20px 8px;
+    overflow-x: auto;
+    scroll-padding-inline: 20px;
+    scroll-snap-type: x proximity;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    gap: 12px;
+  }
+  .places > li,
+  .works > li {
+    scroll-snap-align: start;
+  }
   .places {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    padding-bottom: 16px;
+    grid-auto-columns: 288px;
   }
   .works {
-    gap: 22px 14px;
-  }
-  .year {
-    height: 104px;
-    margin-bottom: 8px;
-    font-size: 50px;
-    -webkit-text-stroke-width: 1.1px;
-  }
-  .works strong {
-    font-size: 18px;
-  }
-  .sub {
-    font-size: 15px;
+    grid-auto-columns: 232px;
   }
 }

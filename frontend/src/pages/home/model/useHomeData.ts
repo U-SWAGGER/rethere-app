@@ -5,6 +5,8 @@ import { PINNED_WORK, pickPlaces, pickWorks } from './homePicks';
 
 export type HomeData = {
   works: WorkItem[];
+  /** 작품이 모두 몇 편인지. 받지 못했으면 0이다 */
+  total: number;
   /** 아래 장소들의 작품. 장소를 받지 못했으면 없다 */
   lead?: WorkDetail;
   places: WorkPlace[];
@@ -19,16 +21,15 @@ export function useHomeData(works: number): HomeData | undefined {
   useEffect(() => {
     let old = false;
     (async () => {
-      const [top, pinned] = await Promise.all([
+      const [{ items: top, total }, pinned] = await Promise.all([
         api<WorkList>('/api/works?sort=places')
-          .then((list) => list.items)
-          .catch(() => []),
+          .catch((): WorkList => ({ items: [], total: 0, pages: 0 })),
         detail(PINNED_WORK),
       ]);
       // 고정한 작품을 받지 못하면 촬영지가 가장 많은 다른 작품의 장소를 쓴다
       const other = top.find((w) => w.id !== PINNED_WORK);
       const lead = pinned ?? (other && (await detail(other.id)));
-      if (!old) setData({ works: pickWorks(top, pinned, works), lead, places: pickPlaces(lead?.places ?? [], PLACES) });
+      if (!old) setData({ works: pickWorks(top, pinned, works), total, lead, places: pickPlaces(lead?.places ?? [], PLACES) });
     })();
     return () => {
       old = true;

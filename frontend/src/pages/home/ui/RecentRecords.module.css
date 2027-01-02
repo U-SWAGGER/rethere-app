@@ -1,0 +1,80 @@
+.side {
+  position: relative;
+  min-width: 0;
+}
+.tape {
+  position: absolute;
+  top: -34px;
+  right: -72px;
+  fill: color-mix(in srgb, var(--color-border) 45%, transparent);
+  stroke: color-mix(in srgb, var(--color-border) 70%, transparent);
+  stroke-width: 0.8px;
+  pointer-events: none;
+}
+.tape path:last-child {
+  stroke: color-mix(in srgb, var(--color-paper-light) 55%, transparent);
+}
+.side h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+.side ul {
+  margin-top: 20px;
+  display: grid;
+  gap: 20px;
+}
+.side a {
+  color: var(--color-brown-dark);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.photo {
+  width: 120px;
+  height: 92px;
+  flex: none;
+  border-radius: 14px;
+  background: linear-gradient(140deg, var(--color-paper-deep), color-mix(in srgb, var(--color-paper-deep) 70%, var(--color-brown)));
+  color: color-mix(in srgb, var(--color-brown-dark) 55%, transparent);
+  font-size: 44px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.text {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.text strong {
+  color: var(--color-ink);
+  font-size: 18px;
+  line-height: 1.2;
+}
+.side a:hover strong {
+  color: var(--color-hover);
+}
+.when {
+  font-size: 15px;
+  line-height: 1.2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+}
+.story {
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (max-width: 1360px) {
+  .tape {
+    display: none;
+  }
+}
