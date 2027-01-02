@@ -1,0 +1,16 @@
+# 화면 시험을 할 때만 compose.deploy.yaml 위에 겹친다 (infra/e2e.sh). 배포 서버에서는 쓰지 않는다
+services:
+  backend:
+    environment:
+      KAKAO_CLIENT_ID: e2e
+      KAKAO_CLIENT_SECRET: e2e
+      # 로그인은 가짜 카카오로 한다. 앱의 코드는 그대로다. 첫 주소는 브라우저가, 나머지는 백엔드가 연다
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KAKAO_AUTHORIZATIONURI: http://localhost:${KAKAO_PORT:?}/authorize
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KAKAO_TOKENURI: http://kakao:8000/token
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KAKAO_USERINFOURI: http://kakao:8000/me
+  kakao:
+    image: node:24-slim
+    command: [node, /kakao.mjs]
+    init: true
+    volumes: ["./load/kakao.mjs:/kakao.mjs:ro"]
+    ports: ["127.0.0.1:${KAKAO_PORT:?}:8000"]

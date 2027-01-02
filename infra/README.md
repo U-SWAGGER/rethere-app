@@ -8,6 +8,7 @@
 | 모니터링 | `compose.monitor.yaml` | 배포용 구성의 메트릭과 로그를 볼 때. 아래의 "모니터링" | `rethere-monitor` |
 | 부하 테스트 | `load-test.sh` | PC에서 몇 명까지 버티는지 잴 때. 배포한 서버에는 하지 않는다 ([docs/26](../docs/26-부하테스트.md)) | `rethere-load` |
 | 자동 확인 | `smoke.sh` | 배포용 구성을 빈 DB로 켜서 확인하고 지운다. GitHub에서도 이것을 돌린다(`.github/workflows/smoke.yml`) | `rethere-smoke` |
+| 화면 시험 | `e2e.sh` | 배포용 구성을 빈 DB로 켜고 시연 흐름을 Chrome으로 눌러 본 뒤 지운다. GitHub에서도 돌린다(`.github/workflows/e2e.yml`) | `rethere-e2e` |
 
 프로젝트 이름이 달라 컨테이너와 DB 볼륨이 섞이지 않는다. 배포용 구성을 지워도 개발용 데이터는 남는다.
 
@@ -38,6 +39,7 @@ docker compose --env-file .env -f infra/compose.deploy.yaml --profile local-db d
 
 ```bash
 bash infra/smoke.sh
+bash infra/e2e.sh               # 시연 흐름을 Chrome으로. Node.js 24와 Chrome이 있어야 한다. 실패하면 infra/e2e/results에 그때의 화면이 남는다
 bash infra/access-log-test.sh   # 접속 기록의 보관 기간과 Caddy의 로그만. Caddy의 버전이나 설정을 고쳤을 때
 bash infra/monitor-check.sh     # 모니터링의 설정만. 금방 끝난다. CI도 돌린다
 bash infra/monitor-test.sh      # 모니터링을 켜서 Slack 알림까지. 5분쯤 걸린다. GitHub에서는 관련 파일이 바뀐 PR과 손으로 켤 때만 돈다(`.github/workflows/monitor.yml`)
