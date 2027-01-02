@@ -1,0 +1,92 @@
+/* 넓으면 지도가 오른쪽이다. 좁으면 지도가 일정 위에 온다 */
+.columns[data-map='true'] {
+  display: grid;
+  grid-template: 'days side' auto / minmax(0, 1fr) minmax(0, 420px);
+  align-items: start;
+  gap: 32px 48px;
+}
+.side {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+  grid-area: side;
+}
+.days {
+  min-width: 0;
+  max-width: 760px;
+  grid-area: days;
+}
+.days > section {
+  margin-bottom: 40px;
+}
+.days h2 {
+  margin-bottom: 12px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.days h2 small {
+  margin-left: 6px;
+  color: var(--color-brown);
+  font-size: 16px;
+  font-weight: 400;
+}
+.rows {
+  display: grid;
+  gap: 12px;
+}
+.empty {
+  color: var(--color-brown);
+}
+.add {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 없어진 곳과 가기 전에 확인할 곳 */
+.news {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: var(--color-card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.news > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.news strong {
+  font-weight: 700;
+}
+.lost {
+  position: fixed;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 40;
+  width: max-content;
+  max-width: calc(100% - 36px);
+  padding: 11px 18px;
+  transform: translateX(-50%);
+  border-radius: 14px;
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+  font-size: 15px;
+}
+
+@media (max-width: 960px) {
+  .columns[data-map='true'] {
+    grid-template: 'side' auto 'days' auto / minmax(0, 1fr);
+  }
+  .side {
+    position: static;
+  }
+  .days {
+    max-width: none;
+  }
+}

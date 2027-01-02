@@ -1,0 +1,59 @@
+.card {
+  padding: 16px 18px 8px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+}
+.card > a,
+.card > strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+.card > a {
+  text-decoration: none;
+}
+.card > a:hover {
+  color: var(--color-hover);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.card > small {
+  color: var(--color-brown);
+  font-size: 15px;
+  display: block;
+}
+.card > .closed {
+  color: var(--color-brick);
+  font-weight: 600;
+}
+.card > p {
+  margin-top: 6px;
+}
+.card[data-gone='true'] > a {
+  color: var(--color-brown);
+  text-decoration: line-through;
+}
+.card .hidden {
+  color: var(--color-brown);
+}
+.tools {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.time {
+  margin-right: auto;
+  color: var(--color-brown-dark);
+  font-variant-numeric: tabular-nums;
+}
+.tools > button:last-child {
+  margin-left: 6px;
+}
+.card > form {
+  margin: 4px 0 10px;
+}
+.gap {
+  padding: 8px 18px 0;
+  color: var(--color-brown);
+  font-size: 14px;
+}

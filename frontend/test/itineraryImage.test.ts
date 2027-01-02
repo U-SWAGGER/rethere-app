@@ -1,7 +1,7 @@
 // npm test로 돌린다. Node가 TypeScript를 바로 읽어서 시험 도구를 따로 설치하지 않는다
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { layout, wrap } from '../src/itineraryImage.ts';
+import { layout, wrap } from '../src/pages/trip/plan/model/itineraryImage.ts';
 
 const upTo = (max: number) => (line: string) => line.length <= max;
 

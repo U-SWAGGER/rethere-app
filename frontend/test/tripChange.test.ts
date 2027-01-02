@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { tripChangeText } from '../src/tripChange.ts';
+import { tripChangeText } from '../src/pages/trip/plan/model/tripChange.ts';
 
 test('누가 어디에서 무엇을 했는지 한 줄로 적는다', () => {
   assert.equal(tripChangeText({ name: '민지', area: 'PLAN', action: 'ADDED' }), '민지 님이 일정을 추가했어요');
