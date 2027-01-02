@@ -1,0 +1,32 @@
+.kinds {
+  margin-top: 14px;
+}
+.title {
+  min-height: 44px;
+  margin-top: 14px;
+}
+.message {
+  min-height: 230px;
+  padding: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  display: block;
+}
+.notes p {
+  margin-top: 8px;
+  color: var(--color-brown-dark);
+  font-size: 15px;
+}
+.send {
+  margin: 14px 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.send button {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}

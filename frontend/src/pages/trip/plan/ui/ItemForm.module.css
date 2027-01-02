@@ -1,0 +1,27 @@
+.form {
+  margin-top: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--color-card);
+  display: grid;
+  gap: 16px;
+}
+.form input,
+.form select {
+  background: var(--color-paper);
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 10px;
+}
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+/* 빼기는 저장과 떨어뜨려서 잘못 누르지 않게 한다 */
+.done > :nth-child(3) {
+  margin-left: auto;
+}

@@ -1,0 +1,39 @@
+.stops {
+  margin-top: 4px;
+}
+.stops li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-line);
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+}
+.time {
+  padding-top: 1px;
+  color: var(--color-brown-dark);
+  font-variant-numeric: tabular-nums;
+}
+.stops a,
+.stops strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+.stops a {
+  text-decoration: none;
+}
+.stops a:hover {
+  color: var(--color-hover);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.stops small {
+  color: var(--color-brown);
+  font-size: 15px;
+  display: block;
+}
+.stops p {
+  margin: 4px 0;
+}
+.stops .gap {
+  margin-top: 8px;
+}

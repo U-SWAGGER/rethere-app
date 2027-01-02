@@ -165,8 +165,9 @@
   flex-direction: column;
   gap: 20px;
 }
+/* 지도 동의 안내가 길면 칸이 늘어난다. 높이를 고정하면 단추가 잘린다 */
 .map {
-  height: 300px;
+  min-height: 300px;
   border-radius: 18px;
 }
 
@@ -224,7 +225,7 @@
     border-left: 0;
   }
   .map {
-    height: 260px;
+    min-height: 260px;
   }
   .bar {
     margin-inline: -20px;

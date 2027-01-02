@@ -72,6 +72,16 @@ expect "없는 주소" 404 "$HTTP/none"
 get -D - -o /dev/null "$HTTP/shared/none" | grep -qi '^x-robots-tag: noindex' || fail "보기 링크가 검색엔진에 나올 수 있다"
 ok "보기 링크는 검색엔진에 나오지 않는다"
 expect "없는 화면 파일" 404 "$HTTP/assets/none.js"
+guarded() { # 언제, 주소들. 백엔드도 붙이는 머리말이라 두 번 붙지 않았는지도 본다
+  local when=$1 path got
+  shift
+  for path in "$@"; do
+    got=$(get -D - -o /dev/null "$HTTP$path" | tr -d '\r' | grep -iE '^(x-frame-options|x-content-type-options):' | tr 'A-Z' 'a-z' | sort | tr '\n' ' ') || true
+    [ "$got" = "x-content-type-options: nosniff x-frame-options: deny " ] || fail "$when: $path 의 보안 머리말이 다르다: $got"
+  done
+  ok "$when: 화면과 API에 보안 머리말이 한 번씩 있다"
+}
+guarded "백엔드가 켜졌을 때" / /map /works /works/1 /places/999999999 /none /assets/share.png /assets/none.js /robots.txt /sitemap.xml /api/works /api/me /actuator/health
 get "$HTTP/actuator/health" | grep -q '"status":"UP"' || fail "서버가 UP이 아니다"
 ok "서버 UP"
 expect "다른 관리용 주소는 닫혀 있다" 404 "$HTTP/actuator/env"
@@ -202,6 +212,14 @@ ok "사진은 백엔드만 쓰고, 껐다 켜도 남는다"
 ok "접속 기록은 껐다 켜도 남고, 새 파일과 나뉜다"
 dc stop backend >/dev/null 2>&1
 expect "백엔드가 꺼졌을 때의 API" 502 "$HTTP/api/shared/$key"
+guarded "백엔드가 꺼졌을 때" / /works/1 /api/works
+for path in /works/1 /api/works; do # 오류를 본 사람이 알려 준 번호로 접속 기록을 찾을 수 있어야 한다
+  id=$(get -D - -o /dev/null -H "X-Request-Id: $theirs" "$HTTP$path" | tr -d '\r' | grep -i '^x-request-id: ' | cut -d' ' -f2) || true
+  [[ $id =~ ^[0-9a-f-]{36}$ ]] && [ "$id" != "$theirs" ] || fail "백엔드가 꺼졌을 때 $path 의 요청 번호가 하나가 아니거나 밖에서 보낸 것이다: $id"
+  sleep 1
+  [ "$(in_web "grep -c '\"status\":502,.*\"requestId\":\"$id\"' /var/log/caddy/access.log")" = 1 ] || fail "백엔드가 꺼졌을 때 $path 의 요청 번호가 접속 기록에 없다"
+done
+ok "백엔드가 꺼졌을 때도 답과 접속 기록의 요청 번호가 같다"
 visit
 no_leak "백엔드가 꺼졌을 때"
 echo "모두 통과"

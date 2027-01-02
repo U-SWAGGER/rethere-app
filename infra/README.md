@@ -4,6 +4,7 @@
 | --- | --- | --- | --- |
 | 개발용 DB | `compose.yaml` | 매일 개발할 때. 백엔드와 화면은 PC에서 바로 켠다 ([README](../README.md)) | `rethere` |
 | 배포용 구성 | `compose.deploy.yaml` | 배포할 때와 같은 모양을 PC에서 확인할 때, 서버에 올릴 때 | `rethere-deploy` |
+| 서버 준비 | `server-setup.sh` | 새 EC2를 만들 때 붙여 넣는다. Docker, Compose, 스왑을 준비한다. 아래의 "서버에 올리는 순서" | - |
 | 모니터링 | `compose.monitor.yaml` | 배포용 구성의 메트릭과 로그를 볼 때. 아래의 "모니터링" | `rethere-monitor` |
 | 부하 테스트 | `load-test.sh` | PC에서 몇 명까지 버티는지 잴 때. 배포한 서버에는 하지 않는다 ([docs/26](../docs/26-부하테스트.md)) | `rethere-load` |
 | 자동 확인 | `smoke.sh` | 배포용 구성을 빈 DB로 켜서 확인하고 지운다. GitHub에서도 이것을 돌린다(`.github/workflows/smoke.yml`) | `rethere-smoke` |
@@ -61,9 +62,9 @@ bash infra/monitor-test.sh      # 모니터링을 켜서 Slack 알림까지. 5�
 
 ## 모니터링
 
-Prometheus, Loki, Alloy, Grafana를 켠다. 무엇을 모으고 언제 알리는지는 [docs/22](../docs/22-메트릭과로그.md) 7장에 있다. **배포 서버에는 아직 올리지 않았다** (#72).
+Prometheus, Loki, Alloy, Grafana를 켠다. 무엇을 모으고 언제 알리는지는 [docs/22](../docs/22-메트릭과로그.md) 7장에 있다. PC와 배포 서버에서 방법이 같다. 배포 서버에는 2027-01-02에 켰다 (#239).
 
-1. `.env`에 `GRAFANA_PASSWORD`를 적는다. 비우면 켜지지 않는다. 처음 켤 때 정해지므로, 나중에 바꾸려면 Grafana의 화면에서 바꾼다.
+1. `.env`에 `GRAFANA_PASSWORD`를 적는다. 영문과 숫자만 쓴다. `$`나 `#`는 다르게 읽힐 수 있다. 비우면 켜지지 않는다. 처음 켤 때 정해지므로, 나중에 바꾸려면 Grafana의 화면에서 바꾼다.
 2. 배포용 구성을 먼저 켠다 (위).
 3. 모니터링을 켠다.
 
@@ -74,8 +75,16 @@ Prometheus, Loki, Alloy, Grafana를 켠다. 무엇을 모으고 언제 알리는
 
 4. http://localhost:3000 에서 `admin`과 위의 비밀번호로 들어간다. 켜자마자 대시보드가 나온다.
 
-- **Slack:** Slack에서 Incoming Webhook을 만들어 `.env`의 `SLACK_ALERT_WEBHOOK_URL`에 적고 `up -d`를 다시 한다. 이 주소를 아는 사람은 누구나 그 채널에 글을 쓸 수 있으므로 비밀값이다. 비우면 알림이 아무 데도 가지 않는다.
-- 밖으로 여는 포트는 없다. Grafana도 그 PC(서버) 안에서만 열린다. 서버의 것은 자기 PC로 포트를 이어서 본다.
+- **Slack:** Slack에서 Incoming Webhook을 만들어 `.env`의 `SLACK_ALERT_WEBHOOK_URL`에 적고 `up -d`를 다시 한다. 이 주소를 아는 사람은 누구나 그 채널에 글을 쓸 수 있으므로 비밀값이다. 비우면 알림이 아무 데도 가지 않는다. 켜기 전에 시험 글을 보내 본다. `ok`가 나오고 채널에 글이 오면 된다. 주소는 화면에 나오지 않는다.
+
+  ```bash
+  url=$(grep '^SLACK_ALERT_WEBHOOK_URL=' .env | cut -d= -f2- | tr -d '\r" ')
+  curl -sS -X POST -H 'Content-type: application/json' --data '{"text":"test"}' "$url"; echo
+  unset url
+  ```
+
+- **서버에서는** `.env`에 `SERVER_NAME=aws`도 적는다. 켠 뒤 메모리가 2.2GB 남았다 (`t4g.medium`, 2027-01-02).
+- 밖으로 여는 포트는 없다. Grafana도 그 PC(서버) 안에서만 열린다. 서버의 것은 자기 PC로 포트를 이어서 본다. **서버의 대시보드를 이렇게 보는 것은 아직 해 보지 않았다.**
 - 배포용 구성을 끄면(`down`) 모니터링이 쓰고 있는 네트워크를 지우지 못했다는 말이 나온다. 그대로 두고 다시 켜면 된다.
 - **배포용 구성에 `down -v`를 하려면 모니터링을 먼저 끈다.** 로그의 볼륨을 함께 쓴다.
 
@@ -85,7 +94,7 @@ Prometheus, Loki, Alloy, Grafana를 켠다. 무엇을 모으고 언제 알리는
 
 | 이름 | 비우면 | 서버에서 |
 | --- | --- | --- |
-| `POSTGRES_PASSWORD` | 켜지지 않는다 | DB 비밀번호 |
+| `POSTGRES_PASSWORD` | 켜지지 않는다 | RDS의 마스터 암호. PC의 `.env`에 있는 개발용 값이 아니다 |
 | `POSTGRES_USER` | `rethere` | DB 사용자 |
 | `POSTGRES_DB` | `rethere` | 쓰지 않는다. 아래 주소에 적는다 |
 | `SPRING_DATASOURCE_URL` | 확인용 DB | `jdbc:postgresql://<DB 주소>:5432/<DB 이름>?sslmode=require` |
@@ -129,7 +138,7 @@ docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 git
 
 ## 앞에 CloudFront를 둘 때
 
-CloudFront가 https로 받아 Caddy에 http로 넘긴다. Caddy가 원래 방식과 사용자의 IP를 알아야 로그인하고 돌아올 주소, 쿠키의 `Secure`, 접속 기록이 맞는다. **PC에서 CloudFront를 흉내 내어 확인했고(`smoke.sh`, `access-log-test.sh`), 진짜 CloudFront로는 아직 확인하지 않았다** (#72).
+CloudFront가 https로 받아 Caddy에 http로 넘긴다. Caddy가 원래 방식과 사용자의 IP를 알아야 로그인하고 돌아올 주소, 쿠키의 `Secure`, 접속 기록이 맞는다. PC에서는 CloudFront를 흉내 내어 확인했고(`smoke.sh`, `access-log-test.sh`), 진짜 CloudFront로는 2027-01-02에 화면, `/works`, `/actuator/health`, 쿠키의 `Secure`, 접속 기록의 IP가 맞고 로그인하고 돌아오는 것을 봤다 (#72).
 
 **서버의 `.env`**
 
@@ -141,8 +150,20 @@ TRUSTED_PROXIES=<CloudFront가 들어오는 IP 범위>
 ```
 
 - `TRUSTED_PROXIES`에 적은 곳에서 온 요청은 IP와 https라는 말을 그대로 믿는다. `0.0.0.0/0`을 적지 않는다. 누구나 IP를 지어낼 수 있다.
-- VPC Origin이면 EC2가 있는 서브넷의 범위를 적는다 [제안]. 그 서브넷에 만들어진 CloudFront의 네트워크 카드로 들어올 것으로 보는데, 문서에 분명하지 않아 배포한 뒤 접속 기록에서 확인한다.
-- 보안 그룹은 80을 CloudFront에만 연다. 다른 곳에서 바로 들어올 수 있으면 위의 범위 안에서 속일 수 있다.
+- 무엇을 적을지는 CloudFront가 EC2에 이어지는 길에 따라 다르다.
+
+  | 길 | `TRUSTED_PROXIES` | 상태 |
+  | --- | --- | --- |
+  | EC2의 퍼블릭 DNS | AWS가 공개하는 CloudFront의 IP 범위. 아래 명령으로 만든다. 50개가 넘고 바뀔 수 있다 | 지금 이것을 쓴다 |
+  | VPC 오리진 | EC2가 있는 서브넷의 범위 [제안]. 그 서브넷에 만들어진 CloudFront의 네트워크 카드로 들어올 것으로 보는데, 문서에 분명하지 않아 접속 기록에서 확인한다 | 만들 권한(`cloudfront:CreateVpcOrigin`)이 없어 요청했다 |
+
+  ```bash
+  curl -s https://ip-ranges.amazonaws.com/ip-ranges.json | python3 -c "import json,sys; print(' '.join(sorted({p['ip_prefix'] for p in json.load(sys.stdin)['prefixes'] if p['service']=='CLOUDFRONT_ORIGIN_FACING'})))"
+  ```
+
+- 퍼블릭 DNS로 이으면 CloudFront와 EC2 사이가 암호화하지 않은 http이고, 다른 사람이 만든 CloudFront도 같은 IP 범위에서 들어온다. VPC 오리진이 더 안전하다. 권한을 받으면 오리진만 바꾸고 주소는 그대로 쓴다.
+- **퍼블릭 DNS로 이었으면 EC2를 중지하지 않는다.** 다시 켜면 퍼블릭 DNS가 바뀌어 사이트가 열리지 않는다. 중지했으면 CloudFront의 오리진 도메인을 새 주소로 고친다.
+- 보안 그룹은 80을 CloudFront에만 연다. 소스에 접두사 목록 `com.amazonaws.global.cloudfront.origin-facing`을 고른다. 다른 곳에서 바로 들어올 수 있으면 위의 범위 안에서 속일 수 있다.
 
 **CloudFront의 설정**
 
@@ -152,27 +173,138 @@ TRUSTED_PROXIES=<CloudFront가 들어오는 IP 범위>
 | 캐시 정책 | `CachingDisabled` | 남의 답이 보일 수 있다. `/assets/*`만 따로 저장해도 된다 |
 | 뷰어 프로토콜 | HTTP를 HTTPS로 보내기 | http로 연 사람의 쿠키에 `Secure`가 붙지 않는다 |
 | 메서드 | `GET`부터 `DELETE`까지 모두 | 저장, 수정, 삭제가 막힌다 |
+| 오리진 | EC2의 퍼블릭 DNS. 프로토콜은 HTTP만, 포트 80 | HTTPS로 이으면 EC2에 인증서가 없어 열리지 않는다 |
+| 요금과 WAF | 종량제, WAF 끄기 | WAF를 켜면 매달 돈이 나간다 |
 
 ## 서버에 올리는 순서
 
-**아직 해 보지 않았다.** #72의 두 번째 PR에서 해 보고 고친다. 돈이 드는 것을 만들기 전에 한 달 비용을 팀에 알리고 동의를 받는다.
+2027-01-02에 이 순서로 처음 올렸다 (#72). 돈이 드는 것을 만들기 전에 한 달 비용을 팀에 알리고 동의를 받는다. 이름은 모두 `team-swagger-`로 시작하고 리전은 서울이다. 여러 팀이 한 계정을 쓰므로 다른 이름은 건드리지 않는다.
 
-1. 서버와 DB를 만든다. 서버는 CloudFront에만 80을 열고(도메인으로 바로 열면 80과 443을 모두에게), DB는 그 서버에서만 접속되게 한다.
-2. CloudFront를 만들어 주소를 받는다. 위의 "앞에 CloudFront를 둘 때"를 본다. 도메인을 사서 바로 열면 도메인이 서버를 가리키게 한다. 그래야 인증서를 받을 수 있다.
-3. 서버에서 `main`을 받고 `.env`를 만든다. 만든 사람만 읽게 한다 (`chmod 600 .env`).
-4. 켠다. `--profile local-db`를 붙이지 않는다.
+1. **보안 그룹 두 개를 만든다.** 22(SSH)와 `0.0.0.0/0`은 인바운드에 넣지 않는다.
+
+   | 이름 | 인바운드 |
+   | --- | --- |
+   | `team-swagger-web-sg` | HTTP 80, 소스는 `com.amazonaws.global.cloudfront.origin-facing` |
+   | `team-swagger-db-sg` | PostgreSQL 5432, 소스는 `team-swagger-web-sg` |
+
+2. **EC2를 만든다** (`team-swagger-web`).
+
+   | 칸 | 고를 것 |
+   | --- | --- |
+   | 이미지, 아키텍처 | Amazon Linux 2023, **64비트(Arm)**. x86이면 `t4g`를 고를 수 없다 |
+   | 유형 | `t4g.medium` (4GB) |
+   | 키 페어 | 없이 진행. 들어갈 때는 Session Manager를 쓴다 |
+   | 네트워크 | 퍼블릭 IP 자동 할당을 켜고, `team-swagger-web-sg`만 고른다 |
+   | 디스크 | 30GB gp3, 암호화(`aws/ebs`) |
+   | IAM 인스턴스 프로파일 | `student-ec2-role`. 없으면 Session Manager로 들어갈 수 없다 |
+   | 종료 방지, 크레딧 사양 | 활성화, 표준 |
+   | 사용자 데이터 | `infra/server-setup.sh`의 내용을 통째로. **Amazon Linux 2023에는 Docker Compose가 없다** |
+
+   켜지면 [연결] > [Session Manager]로 들어가 준비됐는지 본다. Compose의 버전과 2GB 스왑이 나와야 한다. 나오지 않으면 `sudo tail -n 40 /var/log/cloud-init-output.log`를 본다.
+
+   ```bash
+   sudo docker compose version && free -h
+   ```
+
+3. **RDS를 만든다** (`team-swagger-db`).
+
+   | 칸 | 고를 것 |
+   | --- | --- |
+   | 엔진, 크기 | PostgreSQL 18, `db.t4g.micro`, 단일 AZ, gp3 20GB, 자동 조정 끄기, 암호화 켜기 |
+   | 마스터 사용자, 비밀번호 | `rethere`, **자체 관리**. Secrets Manager가 관리하게 하면 기본으로 7일마다 비밀번호가 바뀌어 서버가 DB에 들어가지 못한다 |
+   | 네트워크 | 퍼블릭 액세스 **아니요**, `team-swagger-db-sg`만 |
+   | 추가 구성 | 초기 데이터베이스 이름 `rethere`(비우면 DB가 없어 켜지지 않는다), 백업 7일, 삭제 방지 켜기 |
+
+4. **CloudFront를 만들어 주소를 받는다.** 위의 "앞에 CloudFront를 둘 때"를 본다. 길이 이어지는지 앱보다 먼저 보려면 시험용 화면을 띄우고 CloudFront 주소를 연다. 본 뒤에는 지운다.
+
+   ```bash
+   sudo docker run -d --name hello -p 80:80 caddy:2.11.9-alpine
+   sudo docker rm -f hello
+   ```
+
+   앱을 켠 뒤에도 시험용 화면이 나오면 브라우저가 기억한 것이다. `Ctrl+Shift+R`로 새로 연다.
+
+   도메인을 사서 CloudFront 없이 바로 열면 80과 443을 모두에게 열고, 도메인이 서버를 가리키게 한다. 그래야 인증서를 받을 수 있다. 이 길은 해 보지 않았다.
+
+5. **서버에서 코드를 받고 `.env`를 만든다.** 운영은 `main`이 기준이다 ([docs/16](../docs/16-Git협업규칙.md) 7장). 처음에는 `main`이 뼈대뿐이라 `develop`으로 켰다.
+
+   ```bash
+   sudo -i
+   dnf install -y nano
+   git clone --branch develop https://github.com/U-SWAGGER/rethere-app.git /opt/rethere
+   cd /opt/rethere
+   touch .env && chmod 600 .env      # 만든 사람만 읽는다
+   nano .env                         # 위의 "환경 변수"와 "앞에 CloudFront를 둘 때"의 값
+   ```
+
+   켜기 전에 DB에 들어가지는지 본다. 비밀번호는 화면에 나오지 않는다.
+
+   ```bash
+   DB=$(grep ^SPRING_DATASOURCE_URL= .env | sed 's#.*//##; s#:5432.*##')
+   PGPASSWORD=$(grep ^POSTGRES_PASSWORD= .env | cut -d= -f2-) docker run --rm -e PGPASSWORD postgres:18-alpine \
+     psql "host=$DB user=rethere dbname=rethere sslmode=require" -c "select 1 as ok"
+   ```
+
+6. **켠다.** `--profile local-db`를 붙이지 않는다.
 
    ```bash
    docker compose --env-file .env -f infra/compose.deploy.yaml up -d --build --wait
    ```
 
-5. 접속 기록을 본다. 따로 켤 것은 없고 석 달이 지나면 지워진다 ([docs/22](../docs/22-메트릭과로그.md) 5장). **`client_ip`가 내 진짜 IP인지 확인한다.** `10.`, `172.`, `192.168.`로 시작하면 사용자가 아니라 앞단의 IP다. 서브넷의 것이 맞는지 보고, 그 IP가 들어가는 범위를 `TRUSTED_PROXIES`에 적고 `up -d`를 다시 한다.
+   백엔드가 `unhealthy`로 꺼지면 까닭은 로그의 `message` **맨 뒤**에 있다. 앞부분만 보면 `entityManagerFactory` 같은 말만 나온다. 처음에는 `password authentication failed`였다.
+
+   ```bash
+   docker logs rethere-deploy-backend-1 2>&1 | grep 'Exception encountered' | tail -n 1 \
+     | python3 -c "import json,sys; print(json.loads(sys.stdin.read())['message'][-900:])"
+   ```
+
+7. 접속 기록을 본다. 따로 켤 것은 없고 석 달이 지나면 지워진다 ([docs/22](../docs/22-메트릭과로그.md) 5장). **`client_ip`가 내 진짜 IP인지 확인한다.** `10.`, `172.`, `192.168.`로 시작하면 사용자가 아니라 앞단의 IP다. 서브넷의 것이 맞는지 보고, 그 IP가 들어가는 범위를 `TRUSTED_PROXIES`에 적고 `up -d`를 다시 한다.
 
    ```bash
    docker compose --env-file .env -f infra/compose.deploy.yaml exec web tail -n 3 /var/log/caddy/access.log
    ```
 
-6. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. 브라우저의 개발자 도구에서 `XSRF-TOKEN` 쿠키에 `Secure`가 있는지 본다. DB에 밖에서 접속되지 않는 것도 본다.
+8. https 주소에서 화면, `/works` 새로고침, `/actuator/health`를 본다. 브라우저의 개발자 도구에서 `XSRF-TOKEN` 쿠키에 `Secure`가 있는지 본다. DB에 밖에서 접속되지 않는 것도 본다.
+
+## 새 버전 올리기와 되돌리기
+
+저장소에 병합해도 서버는 저절로 바뀌지 않는다. 자동 배포는 #248에서 만든다. 그전까지는 `develop`의 CI가 통과한 것을 모아서 손으로 올린다. 서버에 Session Manager로 들어가 `sudo -i`를 하고 `/opt/rethere`에서 한다.
+
+**올리기.** 1번은 이미지를 만들기 전에 한다. 만든 뒤에 하면 되돌릴 것이 새 버전으로 덮인다.
+
+```bash
+# 1. 지금 버전을 보관한다
+docker tag rethere-deploy-backend:latest rethere-deploy-backend:prev
+docker tag rethere-deploy-web:latest rethere-deploy-web:prev
+
+# 2. 새 코드를 받아 이미지를 만든다. 이때는 사이트가 켜져 있다
+git log -1 --oneline
+git pull --ff-only
+docker compose --env-file .env -f infra/compose.deploy.yaml build
+
+# 3. 바꾼다. 여기서 잠깐 끊긴다
+docker compose --env-file .env -f infra/compose.deploy.yaml up -d --wait
+```
+
+- 바뀐 것만 새로 켜진다. 화면만 바뀌면 백엔드는 그대로다. **백엔드가 바뀌면 로그인한 사람이 모두 로그아웃된다.** 로그인 정보가 백엔드의 메모리에 있다.
+- 새 `V….sql`이 있으면 켜질 때 DB의 표도 바뀐다. 올리기 전에 `git fetch && git diff --stat HEAD..origin/develop -- backend/src/main/resources/db`로 보고, 있으면 RDS에서 스냅샷을 먼저 찍는다. **직접 찍은 스냅샷은 저절로 지워지지 않는다.** 배포를 확인하면 지우고, 늦어도 찍은 날부터 7일 안에 지운다. 처리방침에 지운 정보가 백업에 최대 7일 남는다고 적었기 때문이다 (#197).
+
+**되돌리기.** 보관한 이미지를 쓰므로 다시 만들지 않는다.
+
+```bash
+docker tag rethere-deploy-backend:prev rethere-deploy-backend:latest
+docker tag rethere-deploy-web:prev rethere-deploy-web:latest
+docker compose --env-file .env -f infra/compose.deploy.yaml up -d --wait
+```
+
+- 코드는 새것이고 켜진 것만 옛것이다. 이 상태에서 `build`를 하면 다시 새 버전이 된다.
+- **DB는 되돌아가지 않는다.** 표가 바뀐 버전에서 되돌리는 것은 해 보지 않았다. 그때는 옛 코드가 새 표에서 켜지는지부터 본다.
+
+2027-01-02에 화면만 바뀐 버전으로 올리고, 되돌리고, 다시 올려 봤다 (#51). 세 번 모두 6초쯤 걸렸다. 켜 둔 채로 화면의 이미지를 만든 뒤에도 메모리가 2.6GB 남았다. 백엔드까지 함께 만드는 것은 아직 해 보지 않았다. PC에서 재니 두 이미지를 만드는 데 최대 3.0GB를 썼고 백엔드가 0.6GB쯤 쓰므로, 4GB 서버에서는 스왑 2GB까지 쓸 수 있다.
+
+## 서버에서 지우면 안 되는 것
+
+사이트가 이상하거나 DB를 되살려야 하면 [장애 대응과 복구](../docs/27-장애대응과복구.md)를 본다.
 
 인증서와 키는 `caddy_data` 볼륨에 있고 Caddy가 스스로 갱신한다. **서버에서는 `down -v`를 하지 않는다. 올린 사진이 모두 사라지고 되돌릴 수 없다.** 인증서도 다시 받아야 하는데, 자주 받으면 발급이 한동안 막힌다.
 
@@ -191,7 +323,7 @@ TRUSTED_PROXIES=<CloudFront가 들어오는 IP 범위>
 
 네이버와 구글도 같다. 끝의 `kakao`를 `naver`, `google`로 바꿔 각 회사의 콘솔에 등록한다.
 
-배포용 구성을 PC에서 켠 `http://localhost`에서 카카오, 네이버, 구글 로그인이 모두 되는 것을 확인했다(2026-12-28). **서버 주소는 아직 등록하지 않았다.** 주소가 정해지면 세 콘솔에 더하고 다시 확인한다. 전에 등록한 주소는 지우지 않는다.
+배포용 구성을 PC에서 켠 `http://localhost`에서 카카오, 네이버, 구글 로그인이 모두 되는 것을 확인했다(2026-12-28). 서버 주소는 2027-01-02에 세 콘솔에 더했고, 로그인한 뒤 새로고침해도 그대로인 것을 봤다. 주소가 바뀌면 다시 더한다. 전에 등록한 주소는 지우지 않는다.
 
 탈퇴할 때 카카오와의 연결을 끊으려면 `.env`에 `KAKAO_ADMIN_KEY`도 적는다. 이 키로 누구의 연결이든 끊을 수 있으니 서버에만 둔다. **진짜 키로는 아직 확인하지 않았다.**
 

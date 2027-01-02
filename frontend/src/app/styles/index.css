@@ -2,3 +2,17 @@
 /* 옛 화면의 스타일은 legacy 레이어에 넣는다. 레이어 밖에 있는 새 화면의 CSS Modules가 언제나 이긴다.
    레이어 안의 !important는 반대로 새 스타일을 이기므로, 새 화면에 옛 클래스 이름을 쓰지 않는다 */
 @import './legacy.css' layer(legacy);
+
+/* iPhone은 기본 모양의 날짜와 시간 칸에 우리가 준 폭과 높이를 다르게 계산해서, 칸이 상자 밖으로 나가고 납작해진다.
+   기본 모양을 끄면 다른 칸과 같아진다. 화면마다 적지 않게 여기에 둔다 */
+input:is([type='date'], [type='time']) {
+  min-width: 0;
+  align-items: center;
+  -webkit-appearance: none;
+  appearance: none;
+}
+/* iPhone은 고른 값을 가운데에 적는다 */
+input::-webkit-date-and-time-value {
+  margin: 0;
+  text-align: left;
+}

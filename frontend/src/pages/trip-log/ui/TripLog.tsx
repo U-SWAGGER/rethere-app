@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { CopyTrip } from '@/features/copy-trip';
+import { useCopyTrip } from '@/features/copy-trip';
 import type { TripLog as Log } from '@/shared/api';
 import { period, useNarrow } from '@/shared/lib';
 import { Button, ButtonLink, NotFound, Notice } from '@/shared/ui';
@@ -41,6 +41,7 @@ export function TripLog() {
 function Detail({ log, path }: { log: Log; path: string }) {
   const [copied, setCopied] = useState<{ text: string; error?: boolean }>();
   const narrow = useNarrow(NARROW);
+  const [copyButton, copyDialog] = useCopyTrip(path);
   const { mine, reviews } = log;
 
   // 이 화면의 주소가 곧 기록 링크다
@@ -65,7 +66,7 @@ function Detail({ log, path }: { log: Log; path: string }) {
           </p>
         )}
         <div className={styles.actions}>
-          {!narrow && log.copyable && <CopyTrip path={path} />}
+          {!narrow && log.copyable && copyButton}
           <Button onClick={copyLink}>링크 복사</Button>
           {mine && <ButtonLink to={`/trips/${mine.tripId}`}>일정 보기</ButtonLink>}
         </div>
@@ -101,11 +102,8 @@ function Detail({ log, path }: { log: Log; path: string }) {
         </section>
       )}
 
-      {narrow && log.copyable && (
-        <div className={styles.bar}>
-          <CopyTrip path={path} />
-        </div>
-      )}
+      {narrow && log.copyable && <div className={styles.bar}>{copyButton}</div>}
+      {copyDialog}
     </div>
   );
 }

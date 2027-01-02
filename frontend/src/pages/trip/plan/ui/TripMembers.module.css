@@ -1,0 +1,19 @@
+.request {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--color-card);
+}
+.request div {
+  margin-top: 10px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.member {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.add {
+  margin-top: 16px;
+}
