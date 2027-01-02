@@ -129,7 +129,7 @@ docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.1 git
 
 ## 앞에 CloudFront를 둘 때
 
-CloudFront가 https로 받아 Caddy에 http로 넘긴다. Caddy가 원래 방식과 사용자의 IP를 알아야 로그인하고 돌아올 주소, 쿠키의 `Secure`, 접속 기록이 맞는다. PC에서는 CloudFront를 흉내 내어 확인했고(`smoke.sh`, `access-log-test.sh`), 진짜 CloudFront로는 2027-01-02에 화면이 열리는 것까지 봤다 (#72). 로그인하고 돌아오는 것, 쿠키의 `Secure`, 접속 기록의 IP는 아직 확인하지 않았다.
+CloudFront가 https로 받아 Caddy에 http로 넘긴다. Caddy가 원래 방식과 사용자의 IP를 알아야 로그인하고 돌아올 주소, 쿠키의 `Secure`, 접속 기록이 맞는다. PC에서는 CloudFront를 흉내 내어 확인했고(`smoke.sh`, `access-log-test.sh`), 진짜 CloudFront로는 2027-01-02에 화면, `/works`, `/actuator/health`, 쿠키의 `Secure`, 접속 기록의 IP가 맞고 로그인하고 돌아오는 것을 봤다 (#72).
 
 **서버의 `.env`**
 
@@ -276,7 +276,7 @@ TRUSTED_PROXIES=<CloudFront가 들어오는 IP 범위>
 
 네이버와 구글도 같다. 끝의 `kakao`를 `naver`, `google`로 바꿔 각 회사의 콘솔에 등록한다.
 
-배포용 구성을 PC에서 켠 `http://localhost`에서 카카오, 네이버, 구글 로그인이 모두 되는 것을 확인했다(2026-12-28). **서버 주소는 아직 등록하지 않았다.** 주소가 정해지면 세 콘솔에 더하고 다시 확인한다. 전에 등록한 주소는 지우지 않는다.
+배포용 구성을 PC에서 켠 `http://localhost`에서 카카오, 네이버, 구글 로그인이 모두 되는 것을 확인했다(2026-12-28). 서버 주소는 2027-01-02에 세 콘솔에 더했고, 로그인한 뒤 새로고침해도 그대로인 것을 봤다. 주소가 바뀌면 다시 더한다. 전에 등록한 주소는 지우지 않는다.
 
 탈퇴할 때 카카오와의 연결을 끊으려면 `.env`에 `KAKAO_ADMIN_KEY`도 적는다. 이 키로 누구의 연결이든 끊을 수 있으니 서버에만 둔다. **진짜 키로는 아직 확인하지 않았다.**
 
