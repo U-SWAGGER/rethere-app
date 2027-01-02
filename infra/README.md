@@ -61,9 +61,9 @@ bash infra/monitor-test.sh      # 모니터링을 켜서 Slack 알림까지. 5�
 
 ## 모니터링
 
-Prometheus, Loki, Alloy, Grafana를 켠다. 무엇을 모으고 언제 알리는지는 [docs/22](../docs/22-메트릭과로그.md) 7장에 있다. **배포 서버에는 아직 올리지 않았다** (#72).
+Prometheus, Loki, Alloy, Grafana를 켠다. 무엇을 모으고 언제 알리는지는 [docs/22](../docs/22-메트릭과로그.md) 7장에 있다. PC와 배포 서버에서 방법이 같다. 배포 서버에는 2027-01-02에 켰다 (#239).
 
-1. `.env`에 `GRAFANA_PASSWORD`를 적는다. 비우면 켜지지 않는다. 처음 켤 때 정해지므로, 나중에 바꾸려면 Grafana의 화면에서 바꾼다.
+1. `.env`에 `GRAFANA_PASSWORD`를 적는다. 영문과 숫자만 쓴다. `$`나 `#`는 다르게 읽힐 수 있다. 비우면 켜지지 않는다. 처음 켤 때 정해지므로, 나중에 바꾸려면 Grafana의 화면에서 바꾼다.
 2. 배포용 구성을 먼저 켠다 (위).
 3. 모니터링을 켠다.
 
@@ -74,8 +74,16 @@ Prometheus, Loki, Alloy, Grafana를 켠다. 무엇을 모으고 언제 알리는
 
 4. http://localhost:3000 에서 `admin`과 위의 비밀번호로 들어간다. 켜자마자 대시보드가 나온다.
 
-- **Slack:** Slack에서 Incoming Webhook을 만들어 `.env`의 `SLACK_ALERT_WEBHOOK_URL`에 적고 `up -d`를 다시 한다. 이 주소를 아는 사람은 누구나 그 채널에 글을 쓸 수 있으므로 비밀값이다. 비우면 알림이 아무 데도 가지 않는다.
-- 밖으로 여는 포트는 없다. Grafana도 그 PC(서버) 안에서만 열린다. 서버의 것은 자기 PC로 포트를 이어서 본다.
+- **Slack:** Slack에서 Incoming Webhook을 만들어 `.env`의 `SLACK_ALERT_WEBHOOK_URL`에 적고 `up -d`를 다시 한다. 이 주소를 아는 사람은 누구나 그 채널에 글을 쓸 수 있으므로 비밀값이다. 비우면 알림이 아무 데도 가지 않는다. 켜기 전에 시험 글을 보내 본다. `ok`가 나오고 채널에 글이 오면 된다. 주소는 화면에 나오지 않는다.
+
+  ```bash
+  url=$(grep '^SLACK_ALERT_WEBHOOK_URL=' .env | cut -d= -f2- | tr -d '\r" ')
+  curl -sS -X POST -H 'Content-type: application/json' --data '{"text":"test"}' "$url"; echo
+  unset url
+  ```
+
+- **서버에서는** `.env`에 `SERVER_NAME=aws`도 적는다. 켠 뒤 메모리가 2.2GB 남았다 (`t4g.medium`, 2027-01-02).
+- 밖으로 여는 포트는 없다. Grafana도 그 PC(서버) 안에서만 열린다. 서버의 것은 자기 PC로 포트를 이어서 본다. **서버의 대시보드를 이렇게 보는 것은 아직 해 보지 않았다.**
 - 배포용 구성을 끄면(`down`) 모니터링이 쓰고 있는 네트워크를 지우지 못했다는 말이 나온다. 그대로 두고 다시 켜면 된다.
 - **배포용 구성에 `down -v`를 하려면 모니터링을 먼저 끈다.** 로그의 볼륨을 함께 쓴다.
 

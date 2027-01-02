@@ -23,7 +23,7 @@
 | 받은 데이터 (#60, #136) | `data-v2`(`V13__seed.sql`)와 `data-v3`(`V30__seed_changes.sql`)를 받았다. `data-v5`(`V36__seed_changes.sql`)로 영진해변의 핀을 방사제로 옮겼다. `data-v6`(`V40__seed_changes.sql`)로 새로 조사한 작품 10편을 받았다. 작품 209편, 장소 108곳이고 도깨비는 39곳이다. 공개일은 35편에 있다. 장소가 3곳 이상인 작품은 모두 있다 | `ContractFilesTest`, `LocationSafetyTest`가 통과한다. 작품과 장소 API의 응답을 `public_view.json`과 비교하는 `PublicViewTest`가 CI에서 돈다. 장면의 회차와 드림파크의 개방 기간은 아직 API에 없어서 비교하지 않는다 |
 | CI (`.github/workflows/`) | 백엔드 시험과 프론트엔드 빌드(`ci.yml`)는 `main`과 `develop`의 PR과 병합 뒤에 돈다. 배포용 구성 확인(`smoke.yml`, 필수 아님)은 PR에서는 배포와 관련된 파일이 바뀔 때만, 병합 뒤에는 항상 돈다 | GitHub에서 통과했다 |
 | 브랜치 | `develop`이 기본 브랜치다. `main`과 `develop`에 보호 규칙이 있다 ([16 문서](docs/16-Git협업규칙.md)) | GitHub API로 적용된 규칙을 조회했다 |
-| AWS (#72) | CloudFront, EC2, RDS를 만들어 `develop`을 올렸다. CloudFront가 EC2의 퍼블릭 DNS로 이어지므로 **EC2를 중지하면 주소가 바뀌어 사이트가 끊긴다.** S3, 모니터링, 자동 배포는 아직 없다 | 2027-01-02에 PC와 휴대폰의 브라우저로 화면, 지도, 로그인을 봤다 |
+| AWS (#72) | CloudFront, EC2, RDS를 만들어 `develop`을 올렸다. CloudFront가 EC2의 퍼블릭 DNS로 이어지므로 **EC2를 중지하면 주소가 바뀌어 사이트가 끊긴다.** 모니터링도 켜서 장애를 Slack으로 알린다 (#239). S3, 자동 배포는 아직 없다 | 2027-01-02에 PC와 휴대폰의 브라우저로 화면, 지도, 로그인을 봤다 |
 
 ## 다음 순서
 
