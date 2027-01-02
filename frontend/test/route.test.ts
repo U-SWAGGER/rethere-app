@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { TripPlace } from '../src/api.ts';
-import { canShare, namesToShare } from '../src/route.ts';
+import { canShare, namesToShare } from '../src/entities/trip/lib/route.ts';
 
 const place = (more: Partial<TripPlace>): TripPlace => ({
   id: 1,

@@ -8,8 +8,6 @@ import AdminReports from './old-pages/AdminReports';
 import AdminRequests from './old-pages/AdminRequests';
 import AdminUsers from './old-pages/AdminUsers';
 import AdminVisits from './old-pages/AdminVisits';
-import Invite, { FriendInvite } from './old-pages/Invite';
-import SharedTrip from './old-pages/SharedTrip';
 import Trip from './old-pages/Trip';
 import TripForm, { TripEdit } from './old-pages/TripForm';
 import { Friends } from './pages/friends';
@@ -29,6 +27,8 @@ import { Rule } from './pages/rule';
 import { Search } from './pages/search';
 import { Settlement } from './pages/settlement';
 import { Terms } from './pages/terms';
+import { Invite, OldInvite } from './pages/trip/invite';
+import { SharedTrip } from './pages/trip/shared-trip';
 import { TripLog } from './pages/trip-log';
 import { Work } from './pages/work';
 import { Works } from './pages/works';
@@ -63,9 +63,9 @@ export const router = createBrowserRouter([
       { path: '/trips/:tripId', element: <Trip /> },
       { path: '/trips/:tripId/edit', element: <TripEdit /> },
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
-      { path: '/trips/:tripId/invite', element: <FriendInvite /> },
+      { path: '/trips/:tripId/invite', element: <Invite /> },
       { path: '/shared/:key', element: <SharedTrip /> },
-      { path: '/invites/:key', element: <Invite /> },
+      { path: '/invites/:key', element: <OldInvite /> },
       { path: '/logs/:key', element: <TripLog /> },
 
       { path: '/search', element: <Search /> },
