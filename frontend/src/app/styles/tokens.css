@@ -39,6 +39,23 @@
   --color-float-on: rgba(36, 31, 26, 0.14);
   --shadow-float: 0 8px 24px rgba(47, 39, 34, 0.2), 0 1px 3px rgba(47, 39, 34, 0.14);
 
+  /* 여행 팜플렛의 종이 (#230). 바탕 그림의 색에 맞췄다. day는 2일째부터의 색이고 첫날은 ink다 */
+  --color-pamphlet-paper: #f7eee2;
+  --color-pamphlet-light: #fffcf6;
+  --color-pamphlet-pill: #f9f0e5;
+  --color-pamphlet-line: #c4a683;
+  --color-pamphlet-line-soft: #dcc7a9;
+  --color-pamphlet-rule: #8a745c;
+  --color-pamphlet-ink: #54402f;
+  --color-pamphlet-text: #4a3a2d;
+  --color-pamphlet-muted: #6b5545;
+  --color-pamphlet-gold: #8f6a38;
+  --color-pamphlet-star: #a87f45;
+  --color-pamphlet-day-2: #a4553a;
+  --color-pamphlet-day-3: #5b7049;
+  --color-pamphlet-day-4: #456e82;
+  --color-pamphlet-day-5: #80506a;
+
   --font-sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif;
 
   /* 화면을 가득 채우는 지도가 뺄 높이. 하단 탭은 700px 이하에서만 나온다 */

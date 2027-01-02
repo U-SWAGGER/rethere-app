@@ -64,6 +64,10 @@ function Detail({ trip, reload }: { trip: TripDetail; reload: () => Promise<void
             <Icon name="pencil" size={17} />
             여행 수정
           </ButtonLink>
+          <ButtonLink to={`/trips/${trip.id}/pamphlet`}>
+            <Icon name="notebook-pen" size={17} />
+            팜플렛
+          </ButtonLink>
           {trip.owner && (
             <Button onClick={() => setDialog('share')}>
               <Icon name="share" size={17} />

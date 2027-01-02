@@ -13,7 +13,7 @@ export const SCREENS = {
   REQUEST: ['촬영지 찾기 요청', '/request'],
   TRIPS: ['내 여행', '/records/trips'],
   TRIP_FORM: ['여행 만들기와 고치기', '/trips/new', '/trips/:tripId/edit'],
-  TRIP: ['여행 일정', '/trips/:tripId'],
+  TRIP: ['여행 일정', '/trips/:tripId', '/trips/:tripId/pamphlet'],
   SETTLEMENT: ['정산 상세', '/trips/:tripId/settlement'],
   INVITE: ['일행 초대', '/trips/:tripId/invite', '/invites/:key'],
   SHARED_TRIP: ['보기 링크로 연 일정', '/shared/:key'],
