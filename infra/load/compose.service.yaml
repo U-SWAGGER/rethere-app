@@ -1,0 +1,70 @@
+# 부하 테스트할 때만 compose.deploy.yaml 위에 겹친다 (infra/load-test.sh). 배포 서버에서는 쓰지 않는다.
+# 바깥 인터넷으로 나가는 길이 없는 네트워크에서 켠다. 포트도 열지 않는다
+x-server: &server
+  # 배포 서버의 CPU 2개를 흉내 낸다. 모니터링(compose.monitor.yaml)도 같은 두 개를 쓴다
+  cpuset: ${SERVER_CPUS:-0,1}
+x-helper: &helper
+  image: node:24-slim
+  volumes: ["./load:/load:ro", "${OUT:?}:/out"]
+  cpuset: ${HELPER_CPUS:-4,5}
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "2" } }
+
+services:
+  backend:
+    <<: *server
+    mem_limit: 1900m
+    environment:
+      # 메모리 한도를 두면 JVM이 힙을 작게 잡는다. 한도 없이 4GB 서버에서 켰을 때의 기본값(4분의 1, G1)에 맞춘다
+      JAVA_TOOL_OPTIONS: -Xmx1g -XX:+UseG1GC
+      SERVER_TOMCAT_MBEANREGISTRY_ENABLED: "true" # 쓰고 있는 스레드의 수를 메트릭으로 낸다
+      KAKAO_CLIENT_ID: load
+      KAKAO_CLIENT_SECRET: load
+      # 로그인은 가짜 카카오로 한다. 앱의 코드는 그대로다
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KAKAO_AUTHORIZATIONURI: http://kakao:8000/authorize
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KAKAO_TOKENURI: http://kakao:8000/token
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KAKAO_USERINFOURI: http://kakao:8000/me
+  web:
+    <<: *server
+    mem_limit: 256m
+    ports: !reset []
+  db:
+    # 배포하면 RDS라서 서버의 CPU를 쓰지 않는다
+    cpuset: ${DB_CPUS:-2,3}
+    mem_limit: 1g
+    command: [postgres, -c, shared_preload_libraries=pg_stat_statements, -c, log_lock_waits=on]
+
+  kakao:
+    <<: *helper
+    command: [node, /load/kakao.mjs]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/').then((r) => process.exit(r.status === 404 ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      retries: 15
+  # 회원 준비, 실시간 연결. web과 네트워크를 함께 써서 http://localhost가 시험용 서비스다
+  node:
+    <<: *helper
+    network_mode: service:web
+    command: [sleep, infinity]
+    init: true
+    depends_on: { web: { condition: service_healthy }, kakao: { condition: service_healthy } }
+  k6:
+    image: grafana/k6:2.4.0
+    user: "0"
+    network_mode: service:web
+    cpuset: ${K6_CPUS:-6-11}
+    profiles: [k6]
+    volumes: ["./load:/load:ro", "${OUT:?}:/out"]
+
+  sampler:
+    image: postgres:18-alpine
+    entrypoint: [sh, /load/sampler.sh]
+    user: "0"
+    environment: { PGHOST: db, PGDATABASE: rethere, PGUSER: rethere, PGPASSWORD: "${POSTGRES_PASSWORD:?}" }
+    cpuset: ${HELPER_CPUS:-4,5}
+    init: true
+    profiles: [sampler]
+    volumes: ["./load:/load:ro", "${OUT:?}:/out"]
+
+networks:
+  default:
+    internal: true

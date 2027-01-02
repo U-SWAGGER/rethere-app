@@ -6,6 +6,7 @@
 | 배포용 구성 | `compose.deploy.yaml` | 배포할 때와 같은 모양을 PC에서 확인할 때, 서버에 올릴 때 | `rethere-deploy` |
 | 서버 준비 | `server-setup.sh` | 새 EC2를 만들 때 붙여 넣는다. Docker, Compose, 스왑을 준비한다. 아래의 "서버에 올리는 순서" | - |
 | 모니터링 | `compose.monitor.yaml` | 배포용 구성의 메트릭과 로그를 볼 때. 아래의 "모니터링" | `rethere-monitor` |
+| 부하 테스트 | `load-test.sh` | PC에서 몇 명까지 버티는지 잴 때. 배포한 서버에는 하지 않는다 ([docs/26](../docs/26-부하테스트.md)) | `rethere-load` |
 | 자동 확인 | `smoke.sh` | 배포용 구성을 빈 DB로 켜서 확인하고 지운다. GitHub에서도 이것을 돌린다(`.github/workflows/smoke.yml`) | `rethere-smoke` |
 
 프로젝트 이름이 달라 컨테이너와 DB 볼륨이 섞이지 않는다. 배포용 구성을 지워도 개발용 데이터는 남는다.

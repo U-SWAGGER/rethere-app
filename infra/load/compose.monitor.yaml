@@ -1,0 +1,9 @@
+# 부하 테스트할 때만 compose.monitor.yaml 위에 겹친다. 서비스와 같은 CPU 2개를 쓰고, 포트와 인터넷을 막는다
+services:
+  prometheus: { cpuset: "${SERVER_CPUS:-0,1}" }
+  loki: { cpuset: "${SERVER_CPUS:-0,1}" }
+  alloy: { cpuset: "${SERVER_CPUS:-0,1}" }
+  grafana: { cpuset: "${SERVER_CPUS:-0,1}", ports: !reset [] }
+networks:
+  default:
+    internal: true
