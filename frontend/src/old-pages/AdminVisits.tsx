@@ -78,6 +78,7 @@ export default function AdminVisits() {
           <h2 className="h3" style={{ marginTop: '36px' }}>채널별 가입</h2>
           <p className="sub">
             끝난 주만 보여요. 이용 기록 분석에 동의하지 않았거나 꼬리표 없이 온 사람은 “모름”이에요.
+            그래서 채널별 가입은 실제보다 적게 보여요.
           </p>
           {visits.signups.length === 0 ? (
             <p style={{ marginTop: '18px' }}>아직 끝난 주의 가입이 없어요.</p>
