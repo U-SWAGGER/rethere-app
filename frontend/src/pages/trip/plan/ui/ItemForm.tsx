@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { TripDetail, TripPlace } from '@/shared/api';
 import { countDays, dayOf, monthDay } from '@/shared/lib';
@@ -27,13 +27,15 @@ export default function ItemForm({ item, trip, draft, onChange, onSave, onClose,
   const { name, kind, day, time, memo, first } = draft;
   const set = (part: Partial<Draft>) => onChange({ ...draft, ...part });
   const [error, setError] = useState('');
+  // id를 pan으로 짓지 않는다. 카드 번호를 뜻하는 말이라 iPhone이 카드 칸으로 볼 수 있다
+  const id = useId();
 
   const save = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!isPlace && !name.trim()) return setError('할 일이나 장소를 적어 주세요.');
     if (!isPlace && !kind) return setError('숙소, 식사, 기타 가운데 하나를 골라 주세요.');
     // 덜 적은 시간은 빈 값으로 읽힌다. 그대로 두면 적어 둔 시간이 말없이 지워진다
-    if (e.currentTarget.querySelector<HTMLInputElement>('#pat')!.validity.badInput)
+    if (e.currentTarget.querySelector<HTMLInputElement>('[type=time]')!.validity.badInput)
       return setError('시간을 끝까지 적거나 모두 지워 주세요.');
     setError('');
     const fields: Fields = { ...(!isPlace && { name, kind }), ...(item && { day }), time: time || null, memo: memo || null };
@@ -48,9 +50,9 @@ export default function ItemForm({ item, trip, draft, onChange, onSave, onClose,
     <form className={styles.form} onSubmit={save} noValidate>
       {!isPlace && (
         <div className={parts.field}>
-          <label htmlFor="pan">할 일이나 장소</label>
+          <label htmlFor={`${id}-title`}>할 일이나 장소</label>
           <input
-            id="pan"
+            id={`${id}-title`}
             className={parts.input}
             maxLength={NAME_MAX}
             autoComplete="off"
@@ -64,9 +66,9 @@ export default function ItemForm({ item, trip, draft, onChange, onSave, onClose,
       <div className={item ? styles.two : undefined}>
         {item && (
           <div className={parts.field}>
-            <label htmlFor="pad">날짜</label>
+            <label htmlFor={`${id}-day`}>날짜</label>
             <select
-              id="pad"
+              id={`${id}-day`}
               className={parts.input}
               autoFocus={isPlace}
               value={day ?? ''}
@@ -82,10 +84,10 @@ export default function ItemForm({ item, trip, draft, onChange, onSave, onClose,
           </div>
         )}
         <div className={parts.field}>
-          <label htmlFor="pat">
+          <label htmlFor={`${id}-time`}>
             시간 <small>선택</small>
           </label>
-          <input id="pat" type="time" className={parts.input} value={time} onChange={(e) => set({ time: e.target.value })} />
+          <input id={`${id}-time`} type="time" className={parts.input} value={time} onChange={(e) => set({ time: e.target.value })} />
         </div>
       </div>
       {!isPlace && (
@@ -101,11 +103,11 @@ export default function ItemForm({ item, trip, draft, onChange, onSave, onClose,
         </div>
       )}
       <div className={parts.field}>
-        <label htmlFor="pam">
+        <label htmlFor={`${id}-memo`}>
           메모 <small>선택{isPlace && '. 보기 링크를 받은 사람에게도 보여요'}</small>
         </label>
         <input
-          id="pam"
+          id={`${id}-memo`}
           className={parts.input}
           maxLength={MEMO_MAX}
           autoComplete="off"
