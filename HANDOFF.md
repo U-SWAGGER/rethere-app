@@ -18,12 +18,12 @@
 | 프론트엔드 구조 (FSD) | 바닥(#284), 공통 색과 머리말, 꼬리말, 하단 탭(#289), 작품 목록(#290)을 옮겼다. 나머지 화면은 옛 모양 그대로 `src/old-pages`에 있다. 화면을 하나씩 새 구조에 새 디자인으로 바로 만든다. 순서와 화면마다 지킬 결정은 [23 문서](docs/23-프론트구조.md) 5장과 7장에 있다 | 지금 코드 137개의 자리를 정해 실제 import와 맞춰 봤다 |
 | 하네스 | 폴더별 지침(`backend/`와 `frontend/`의 `CLAUDE.md`), 고치면 안 되는 파일을 막는 훅, 스킬 네 개(`.claude/`), 구조 검사(`ArchitectureTest`, `npm run fsd`, `structure.test.ts`)가 있다 | 훅은 진짜 Claude Code에서 막히는 것까지 봤다. **훅은 `rethere-app` 폴더에서 Claude Code를 열어야 켜진다.** 구조 검사는 일부러 어긋난 예시를 잡는지 시험으로 본다. 스킬은 아직 써 보지 않았다 |
 | 개발용 DB (`infra/compose.yaml`) | 켜진다 | PC에서 PostgreSQL 18로 켜 봤다 |
-| 배포용 구성 (`infra/compose.deploy.yaml`) | PC에서 켜진다. 서버에는 올리지 않았다. 켜는 방법과 올리는 순서는 [infra](infra/README.md)에 있다 | `bash infra/smoke.sh`가 통과한다 |
+| 배포용 구성 (`infra/compose.deploy.yaml`) | PC와 AWS 서버에서 켜진다. 켜는 방법과 올리는 순서는 [infra](infra/README.md)에 있다 | `bash infra/smoke.sh`가 통과한다. 서버에서는 두 컨테이너가 `healthy`이고 https 주소에서 첫 화면이 열렸다 (2027-01-02) |
 | 표 초안 (`contracts/schema.draft.sql`) | `V1`로 대신했다. 이제 쓰지 않는다 | - |
 | 받은 데이터 (#60, #136) | `data-v2`(`V13__seed.sql`)와 `data-v3`(`V30__seed_changes.sql`)를 받았다. `data-v5`(`V36__seed_changes.sql`)로 영진해변의 핀을 방사제로 옮겼다. `data-v6`(`V40__seed_changes.sql`)로 새로 조사한 작품 10편을 받았다. 작품 209편, 장소 108곳이고 도깨비는 39곳이다. 공개일은 35편에 있다. 장소가 3곳 이상인 작품은 모두 있다 | `ContractFilesTest`, `LocationSafetyTest`가 통과한다. 작품과 장소 API의 응답을 `public_view.json`과 비교하는 `PublicViewTest`가 CI에서 돈다. 장면의 회차와 드림파크의 개방 기간은 아직 API에 없어서 비교하지 않는다 |
 | CI (`.github/workflows/`) | 백엔드 시험과 프론트엔드 빌드(`ci.yml`)는 `main`과 `develop`의 PR과 병합 뒤에 돈다. 배포용 구성 확인(`smoke.yml`, 필수 아님)은 PR에서는 배포와 관련된 파일이 바뀔 때만, 병합 뒤에는 항상 돈다 | GitHub에서 통과했다 |
 | 브랜치 | `develop`이 기본 브랜치다. `main`과 `develop`에 보호 규칙이 있다 ([16 문서](docs/16-Git협업규칙.md)) | GitHub API로 적용된 규칙을 조회했다 |
-| AWS | **없다** | - |
+| AWS (#72) | CloudFront, EC2, RDS를 만들어 `develop`을 올렸다. CloudFront가 EC2의 퍼블릭 DNS로 이어지므로 **EC2를 중지하면 주소가 바뀌어 사이트가 끊긴다.** S3, 모니터링, 자동 배포는 아직 없다 | 2027-01-02에 PC와 휴대폰의 브라우저로 화면, 지도, 로그인을 봤다 |
 
 ## 다음 순서
 
