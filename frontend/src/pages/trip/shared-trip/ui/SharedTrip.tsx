@@ -1,6 +1,6 @@
 import { useParams } from 'react-router';
 import { hasSpot } from '@/entities/trip';
-import { CopyTrip } from '@/features/copy-trip';
+import { useCopyTrip } from '@/features/copy-trip';
 import { AskToEdit } from '@/features/edit-request';
 import type { SharedTrip as Shared } from '@/shared/api';
 import { countDays, dayOf, monthDay, period, useNarrow, weekday } from '@/shared/lib';
@@ -40,6 +40,7 @@ export function SharedTrip() {
 
 function Detail({ trip, shareKey, path }: { trip: Shared; shareKey: string; path: string }) {
   const narrow = useNarrow(NARROW);
+  const [copyButton, copyDialog] = useCopyTrip(path);
   const days = Array.from({ length: countDays(trip.startDate, trip.endDate) }, (_, i) => i + 1);
   const undated = trip.places.filter((p) => p.day === null);
   const map = trip.places.some(hasSpot);
@@ -58,7 +59,7 @@ function Detail({ trip, shareKey, path }: { trip: Shared; shareKey: string; path
             {period(trip.startDate, trip.endDate)}, {trip.places.filter((p) => p.kind === 'PLACE').length}곳
           </p>
         </div>
-        {!narrow && copyable && <CopyTrip path={path} />}
+        {!narrow && copyable && copyButton}
       </header>
       <AskToEdit shareKey={shareKey} />
 
@@ -94,11 +95,8 @@ function Detail({ trip, shareKey, path }: { trip: Shared; shareKey: string; path
         </div>
       </div>
 
-      {narrow && copyable && (
-        <div className={styles.bar}>
-          <CopyTrip path={path} />
-        </div>
-      )}
+      {narrow && copyable && <div className={styles.bar}>{copyButton}</div>}
+      {copyDialog}
     </div>
   );
 }
