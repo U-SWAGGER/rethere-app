@@ -46,11 +46,16 @@ export default function Form({ place, review }: { place: PlaceDetail; review?: M
               type="date"
               className={styles.date}
               aria-label="다녀온 날짜"
+              aria-invalid={visitedOn > today}
+              aria-describedby="visited-late"
               max={today}
               value={visitedOn}
               onChange={(e) => r.setVisitedOn(e.target.value)}
             />
           </div>
+          <p id="visited-late" role="alert" className={styles.late}>
+            {visitedOn > today && '오늘까지의 날짜만 고를 수 있어요.'}
+          </p>
         </fieldset>
 
         <fieldset>

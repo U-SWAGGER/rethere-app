@@ -41,7 +41,9 @@ export type Draft = {
 /** 아직 고르지 않은 것의 이름. 비어 있으면 보낼 수 있다. 서버도 다시 확인한다 */
 export function missing(d: Draft, today: string): string[] {
   return [
-    (!d.visitedOn || d.visitedOn > today) && '다녀온 날짜',
+    !d.visitedOn && '다녀온 날짜',
+    // iPhone의 달력은 max를 지키지 않아서 미래도 골라진다
+    d.visitedOn > today && '오늘까지의 다녀온 날짜',
     !d.noWork && !d.workIds.length && '보고 온 작품',
     !d.rating && '만족도',
     !d.status && '지금 모습',
