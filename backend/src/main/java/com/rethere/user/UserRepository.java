@@ -61,6 +61,13 @@ public interface UserRepository extends JpaRepository<User, Integer> {
             + " VALUES (:id, 'AGE_14', :now), (:id, 'TERMS', :now), (:id, 'PRIVACY', :now)")
     void saveConsents(Integer id, Instant now);
 
+    /** 한국 시각으로 이번 주에 그 채널로 가입한 수에 1을 더한다. */
+    @Modifying
+    @Query(nativeQuery = true, value = "INSERT INTO signup_counts AS c (week, channel, signups)"
+            + " VALUES (CAST(date_trunc('week', now() AT TIME ZONE 'Asia/Seoul') AS date), :channel, 1)"
+            + " ON CONFLICT (week, channel) DO UPDATE SET signups = c.signups + 1")
+    void countSignup(String channel);
+
     @Query(nativeQuery = true, value = "SELECT EXISTS (SELECT 1 FROM user_consents"
             + " WHERE user_id = :id AND item = 'NAVER_MAP')")
     boolean hasMapConsent(Integer id);

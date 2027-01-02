@@ -32,7 +32,8 @@ class SignupController {
         this.users = users;
     }
 
-    record Signup(String nickname, boolean ageOver14, boolean terms, boolean privacy) {
+    /** usage는 이용 기록 분석(선택)이고 없으면 동의하지 않은 것이다. channel은 들어온 채널이고 usage가 참일 때만 쓴다. */
+    record Signup(String nickname, boolean ageOver14, boolean terms, boolean privacy, Boolean usage, String channel) {
     }
 
     @PostMapping("/api/signup")
@@ -51,6 +52,12 @@ class SignupController {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 가입했다");
         }
         users.saveConsents(id, now);
+        boolean usage = Boolean.TRUE.equals(request.usage());
+        if (usage) {
+            users.saveUsageConsent(id, now);
+        }
+        // 회원과 잇지 않고 그 주의 합계에만 더한다 (#266)
+        users.countSignup(Channel.ofSignup(usage, request.channel()));
     }
 
     /** 앞뒤 공백을 뺀 이름. 보이는 글자가 없거나, 줄바꿈 같은 제어 문자가 있거나, 12자를 넘으면 400이다. */

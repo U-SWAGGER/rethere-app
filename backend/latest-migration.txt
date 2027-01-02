@@ -1,1 +1,1 @@
-V48__admin_access_logs.sql
+V49__guest_visits.sql
