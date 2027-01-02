@@ -27,6 +27,7 @@ import { Settlement } from './pages/settlement';
 import { Terms } from './pages/terms';
 import { TripEdit, TripNew } from './pages/trip/form';
 import { Invite, OldInvite } from './pages/trip/invite';
+import { Pamphlet } from './pages/trip/pamphlet';
 import { Trip } from './pages/trip/plan';
 import { SharedTrip } from './pages/trip/shared-trip';
 import { TripLog } from './pages/trip-log';
@@ -62,6 +63,7 @@ export const router = createBrowserRouter([
       { path: '/trips/new', element: <TripNew /> },
       { path: '/trips/:tripId', element: <Trip /> },
       { path: '/trips/:tripId/edit', element: <TripEdit /> },
+      { path: '/trips/:tripId/pamphlet', element: <Pamphlet /> },
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
       { path: '/trips/:tripId/invite', element: <Invite /> },
       { path: '/shared/:key', element: <SharedTrip /> },

@@ -3,3 +3,5 @@
 assets/favicon.svg  우리 로고의 화살표로 만들었다 (#192)
 features/login/ui/google-g.png  구글 로그인 단추의 그림. 디자인 저장소에서 가져왔다 (#89)
 features/login/ui/naver-login.png  네이버 로그인 단추의 그림. 디자인 저장소에서 가져왔다 (#89)
+pages/trip/pamphlet/ui/pamphlet-inside.svg  유수가 AI로 만든 시안에서 글자를 지우고 만들었다 (#230)
+pages/trip/pamphlet/ui/pamphlet-outside.svg  유수가 AI로 만든 시안에서 글자를 지우고 만들었다 (#230)
