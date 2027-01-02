@@ -1,0 +1,48 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 72px 32px 0;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.page h1 {
+  margin: 6px 0 10px;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.page > p {
+  max-width: 560px;
+  color: var(--color-brown-dark);
+  word-break: keep-all;
+}
+.actions {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.page .error {
+  margin-top: 14px;
+  color: var(--color-brick);
+}
+.page small {
+  margin-top: 14px;
+  color: var(--color-brown);
+  font-size: 15px;
+  display: block;
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding: 48px 20px 0;
+    font-size: 17px;
+  }
+  .page h1 {
+    font-size: 32px;
+  }
+}

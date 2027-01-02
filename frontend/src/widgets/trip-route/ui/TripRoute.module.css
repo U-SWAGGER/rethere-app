@@ -1,0 +1,64 @@
+.route {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.route h2 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.route p {
+  color: var(--color-brown);
+  font-size: 15px;
+}
+.route .map {
+  height: 340px;
+  /* 네이버의 글자가 화면 아래에 붙인 막대 위로 나오지 않게 한다 */
+  isolation: isolate;
+  border-radius: 18px;
+}
+
+/* 네이버 지도는 이 칸의 왼쪽 위를 좌표에 놓는다. 동그라미의 가운데가 좌표에 오게 옮긴다 */
+.stop {
+  position: absolute;
+  top: -16px;
+  left: 0;
+  width: max-content;
+  transform: translateX(-50%);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+.stop b {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--color-on-dark);
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+}
+.stop span {
+  max-width: 150px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--color-paper-light);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 700px) {
+  .route .map {
+    height: 300px;
+  }
+}
