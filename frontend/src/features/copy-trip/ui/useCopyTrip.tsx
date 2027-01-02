@@ -1,23 +1,32 @@
 import { useId, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { useAsMember, useAuth } from '@/entities/user';
 import { api, ApiError } from '@/shared/api';
 import { Button, Dialog } from '@/shared/ui';
 import styles from './CopyTrip.module.css';
 
-// 공유받은 여행과 여행 기록의 "내 일정으로 담기". path는 /api/shared/{키}나 /api/logs/{키}다. 로그인하고 돌아오면 다시 누른다
-export function CopyTrip({ path }: { path: string }) {
+/**
+ * 공유받은 여행과 여행 기록의 "내 일정으로 담기" 단추와 창. path는 /api/shared/{키}나 /api/logs/{키}다. 로그인하고 돌아오면 다시 누른다.
+ * 단추는 폭에 따라 자리가 바뀌므로, 창은 단추와 떼어 늘 같은 자리에 그린다. 함께 옮기면 휴대폰을 돌릴 때 창이 닫힌다 (#358)
+ */
+export function useCopyTrip(path: string): [ReactNode, ReactNode] {
   const asMember = useAsMember();
+  const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Button look="ink" onClick={() => asMember(() => setOpen(true), '내 일정으로 담으려면')}>
-        내 일정으로 담기
-      </Button>
-      {open && <CopyDialog path={path} onClose={() => setOpen(false)} />}
-    </>
-  );
+
+  const close = () => {
+    setOpen(false);
+    // 그사이 단추의 자리가 바뀌었으면 브라우저는 처음 누른 단추를 찾지 못한다
+    button.current?.focus();
+  };
+
+  return [
+    <Button ref={button} look="ink" onClick={() => asMember(() => setOpen(true), '내 일정으로 담으려면')}>
+      내 일정으로 담기
+    </Button>,
+    open && <CopyDialog path={path} onClose={close} />,
+  ];
 }
 
 const FAILED: Record<number, string> = {

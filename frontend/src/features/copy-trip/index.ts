@@ -1,1 +1,1 @@
-export { CopyTrip } from './ui/CopyTrip';
+export { useCopyTrip } from './ui/useCopyTrip';
