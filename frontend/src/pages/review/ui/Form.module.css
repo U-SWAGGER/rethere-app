@@ -135,8 +135,13 @@
 .other label {
   font-weight: 600;
 }
+.date[aria-invalid='true'],
 .other input[aria-invalid='true'] {
   border-color: var(--color-brick);
+}
+.late:not(:empty) {
+  margin-top: 10px;
+  color: var(--color-brick);
 }
 .note:not(:empty) {
   margin-top: 10px;

@@ -16,3 +16,16 @@ input::-webkit-date-and-time-value {
   margin: 0;
   text-align: left;
 }
+/* 휴대폰은 고르기 전의 날짜와 시간 칸에 아무것도 적지 않아서 빈 칸으로 보인다.
+   PC는 "연도-월-일"을 적으므로 마우스가 없는 기기에만 넣는다. value는 React가 속성에도 적는다 */
+@media (hover: none) and (pointer: coarse) {
+  input:is([type='date'], [type='time'])[value='']::before {
+    flex: none;
+    color: var(--color-brown);
+    white-space: nowrap;
+    content: '날짜 고르기';
+  }
+  input[type='time'][value='']::before {
+    content: '시간 고르기';
+  }
+}
