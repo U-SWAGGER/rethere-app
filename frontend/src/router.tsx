@@ -9,7 +9,6 @@ import AdminRequests from './old-pages/AdminRequests';
 import AdminUsers from './old-pages/AdminUsers';
 import AdminVisits from './old-pages/AdminVisits';
 import Trip from './old-pages/Trip';
-import TripForm, { TripEdit } from './old-pages/TripForm';
 import { Friends } from './pages/friends';
 import { Help } from './pages/help';
 import { Home } from './pages/home';
@@ -27,6 +26,7 @@ import { Rule } from './pages/rule';
 import { Search } from './pages/search';
 import { Settlement } from './pages/settlement';
 import { Terms } from './pages/terms';
+import { TripEdit, TripNew } from './pages/trip/form';
 import { Invite, OldInvite } from './pages/trip/invite';
 import { SharedTrip } from './pages/trip/shared-trip';
 import { TripLog } from './pages/trip-log';
@@ -59,7 +59,7 @@ export const router = createBrowserRouter([
           { path: 'trips', element: <Trips /> },
         ],
       },
-      { path: '/trips/new', element: <TripForm /> },
+      { path: '/trips/new', element: <TripNew /> },
       { path: '/trips/:tripId', element: <Trip /> },
       { path: '/trips/:tripId/edit', element: <TripEdit /> },
       { path: '/trips/:tripId/settlement', element: <Settlement /> },
