@@ -124,7 +124,7 @@
 	log_append <method {log_method}
 	log_append <route {log_route}
 	log_append <requestId {http.request.uuid}
-	# 요청 번호는 여기서 만든다. 밖에서 온 X-Request-Id는 to_backend가 덮어쓴다. 백엔드가 꺼졌을 때의 답에도 붙는다
+	# 요청 번호는 여기서 만든다. 밖에서 온 X-Request-Id는 to_backend가 덮어쓴다. 오류의 답은 handle_errors에서 붙인다
 	header >X-Request-Id {http.request.uuid}
 
 	# 다른 사이트가 우리 화면을 끼워 넣지 못하게 하고, 파일을 적힌 종류와 다르게 읽지 못하게 한다 (#367).
@@ -212,6 +212,7 @@
 	handle_errors {
 		# 위에서 붙인 것은 오류의 답에 오지 않아서 다시 적는다
 		header {
+			X-Request-Id {http.request.uuid}
 			X-Frame-Options DENY
 			X-Content-Type-Options nosniff
 		}

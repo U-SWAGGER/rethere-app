@@ -213,6 +213,13 @@ ok "접속 기록은 껐다 켜도 남고, 새 파일과 나뉜다"
 dc stop backend >/dev/null 2>&1
 expect "백엔드가 꺼졌을 때의 API" 502 "$HTTP/api/shared/$key"
 guarded "백엔드가 꺼졌을 때" / /works/1 /api/works
+for path in /works/1 /api/works; do # 오류를 본 사람이 알려 준 번호로 접속 기록을 찾을 수 있어야 한다
+  id=$(get -D - -o /dev/null -H "X-Request-Id: $theirs" "$HTTP$path" | tr -d '\r' | grep -i '^x-request-id: ' | cut -d' ' -f2) || true
+  [[ $id =~ ^[0-9a-f-]{36}$ ]] && [ "$id" != "$theirs" ] || fail "백엔드가 꺼졌을 때 $path 의 요청 번호가 하나가 아니거나 밖에서 보낸 것이다: $id"
+  sleep 1
+  [ "$(in_web "grep -c '\"status\":502,.*\"requestId\":\"$id\"' /var/log/caddy/access.log")" = 1 ] || fail "백엔드가 꺼졌을 때 $path 의 요청 번호가 접속 기록에 없다"
+done
+ok "백엔드가 꺼졌을 때도 답과 접속 기록의 요청 번호가 같다"
 visit
 no_leak "백엔드가 꺼졌을 때"
 echo "모두 통과"
